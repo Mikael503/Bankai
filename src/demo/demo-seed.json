@@ -1,0 +1,2910 @@
+{
+  "schools": [
+    {
+      "id": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "name": "├ëcole D├®mo Espoir",
+      "phone": "+229 01 00 00 00 01",
+      "city": "Cotonou",
+      "subscriptionStatus": "trial",
+      "trialEndsAt": "2027-01-31",
+      "settings": {
+        "reminderRules": {
+          "daysBefore": 3,
+          "dueDay": true,
+          "repeatEveryDays": 7,
+          "maxLateReminders": 3
+        },
+        "templates": {
+          "before_due": "Bonjour {parent}, rappel de l'├®cole {ecole} : la tranche de {montant} FCFA pour {eleve} ({classe}) est due le {echeance}. Merci.",
+          "due_day": "Bonjour {parent}, la tranche de {montant} FCFA pour {eleve} ({classe}) est due aujourd'hui ├á l'├®cole {ecole}. Merci.",
+          "late": "Bonjour {parent}, sauf erreur de notre part, il reste {montant} FCFA ├á r├®gler pour {eleve} ({classe}) ├á l'├®cole {ecole}. Merci de passer r├®gulariser ou de nous contacter.",
+          "receipt": "├ëcole {ecole} : paiement de {montant} FCFA re├ºu le {date} pour {eleve}. Solde restant : {solde} FCFA. Merci."
+        }
+      },
+      "createdAt": "2026-03-15",
+      "isDemo": true
+    }
+  ],
+  "profiles": [
+    {
+      "id": "ebb64536-e5f8-4c64-b514-11883eacc2aa",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "fullName": "Directeur D├®mo",
+      "email": "directeur@demo.local",
+      "role": "director"
+    },
+    {
+      "id": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "fullName": "Secr├®taire D├®mo",
+      "email": "secretaire@demo.local",
+      "role": "secretary"
+    }
+  ],
+  "platformAdmins": [
+    {
+      "userId": "ebb64536-e5f8-4c64-b514-11883eacc2aa",
+      "email": "directeur@demo.local"
+    }
+  ],
+  "academicYears": [
+    {
+      "id": "1777428f-0335-4f6e-a71d-7aadf6673414",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "label": "2026-2027",
+      "startDate": "2026-09-01",
+      "endDate": "2027-07-31",
+      "isCurrent": true
+    }
+  ],
+  "classes": [
+    {
+      "id": "5c09674c-6665-459b-b930-f86fa9ca6c32",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "academicYearId": "1777428f-0335-4f6e-a71d-7aadf6673414",
+      "name": "6e"
+    },
+    {
+      "id": "f08a75fb-cd90-4738-84f5-fe1282cfeaee",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "academicYearId": "1777428f-0335-4f6e-a71d-7aadf6673414",
+      "name": "5e"
+    },
+    {
+      "id": "763b9003-1905-4a86-bedc-91d4eaec7819",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "academicYearId": "1777428f-0335-4f6e-a71d-7aadf6673414",
+      "name": "4e"
+    }
+  ],
+  "students": [
+    {
+      "id": "5d3358cc-7db8-4781-bc1b-9c0330b06d63",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "firstName": "Awa",
+      "lastName": "Dossou",
+      "classId": "5c09674c-6665-459b-b930-f86fa9ca6c32",
+      "status": "active",
+      "createdAt": "2026-05-04"
+    },
+    {
+      "id": "c5b8c0b1-89b4-4ddd-b673-b6e956dff1ff",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "firstName": "Kofi",
+      "lastName": "Dossou",
+      "classId": "f08a75fb-cd90-4738-84f5-fe1282cfeaee",
+      "status": "active",
+      "createdAt": "2026-05-04"
+    },
+    {
+      "id": "d4f4bc10-5d32-46fa-9a28-b09bb784ca76",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "firstName": "Marie",
+      "lastName": "Kpanou",
+      "classId": "763b9003-1905-4a86-bedc-91d4eaec7819",
+      "status": "active",
+      "createdAt": "2026-05-04"
+    },
+    {
+      "id": "57b69050-21b7-4664-830c-7f4ee357a906",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "firstName": "Yaya",
+      "lastName": "Kpanou",
+      "classId": "5c09674c-6665-459b-b930-f86fa9ca6c32",
+      "status": "active",
+      "createdAt": "2026-05-04"
+    },
+    {
+      "id": "69c2a71f-a748-4014-bd46-d55383deb5e8",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "firstName": "Chantal",
+      "lastName": "Sossou",
+      "classId": "f08a75fb-cd90-4738-84f5-fe1282cfeaee",
+      "status": "active",
+      "createdAt": "2026-05-04"
+    },
+    {
+      "id": "69cec2a3-0a95-4f1e-bd78-5752e1576490",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "firstName": "Ibrahima",
+      "lastName": "Sossou",
+      "classId": "763b9003-1905-4a86-bedc-91d4eaec7819",
+      "status": "active",
+      "createdAt": "2026-05-04"
+    },
+    {
+      "id": "1f6cd41f-76e2-43a9-a393-3df0dd9ca9fa",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "firstName": "Sarah",
+      "lastName": "Gbedo",
+      "classId": "5c09674c-6665-459b-b930-f86fa9ca6c32",
+      "status": "active",
+      "createdAt": "2026-05-04"
+    },
+    {
+      "id": "08da3a54-72be-419f-84bf-388d4f1bd758",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "firstName": "Jean",
+      "lastName": "Gbedo",
+      "classId": "f08a75fb-cd90-4738-84f5-fe1282cfeaee",
+      "status": "active",
+      "createdAt": "2026-05-04"
+    },
+    {
+      "id": "aa6ec54d-9024-4ace-aab9-7900d05c02dc",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "firstName": "Fatou",
+      "lastName": "Tossou",
+      "classId": "763b9003-1905-4a86-bedc-91d4eaec7819",
+      "status": "active",
+      "createdAt": "2026-05-04"
+    },
+    {
+      "id": "0d3bda6f-da72-4a82-82c6-724173604851",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "firstName": "Rescue",
+      "lastName": "Tossou",
+      "classId": "5c09674c-6665-459b-b930-f86fa9ca6c32",
+      "status": "active",
+      "createdAt": "2026-05-04"
+    },
+    {
+      "id": "efdaff64-d5b7-409d-9321-eb0fb23cbfe6",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "firstName": "D├®mo",
+      "lastName": "Hounkpe",
+      "classId": "f08a75fb-cd90-4738-84f5-fe1282cfeaee",
+      "status": "active",
+      "createdAt": "2026-05-04"
+    },
+    {
+      "id": "59e27500-0680-4ec1-9b98-919597e56075",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "firstName": "Luc",
+      "lastName": "Hounkpe",
+      "classId": "763b9003-1905-4a86-bedc-91d4eaec7819",
+      "status": "active",
+      "createdAt": "2026-05-04"
+    },
+    {
+      "id": "802d8797-f53b-4b48-9ec7-37bf036fefe1",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "firstName": "Nadio",
+      "lastName": "Aholou",
+      "classId": "5c09674c-6665-459b-b930-f86fa9ca6c32",
+      "status": "active",
+      "createdAt": "2026-05-04"
+    },
+    {
+      "id": "8a3b9087-c54d-409a-8f5c-bbd5843be7cd",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "firstName": "Esther",
+      "lastName": "Aholou",
+      "classId": "f08a75fb-cd90-4738-84f5-fe1282cfeaee",
+      "status": "active",
+      "createdAt": "2026-05-04"
+    },
+    {
+      "id": "7edebd62-bd64-41f4-b5a3-670d7c850fd8",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "firstName": "Omar",
+      "lastName": "Zossou",
+      "classId": "763b9003-1905-4a86-bedc-91d4eaec7819",
+      "status": "active",
+      "createdAt": "2026-05-04"
+    },
+    {
+      "id": "eac02ad4-3233-476d-a349-1afe83d5cfda",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "firstName": "B├®atrice",
+      "lastName": "Zossou",
+      "classId": "5c09674c-6665-459b-b930-f86fa9ca6c32",
+      "status": "active",
+      "createdAt": "2026-05-04"
+    },
+    {
+      "id": "e808a9c0-d1a4-4ffb-ab58-7bb815d3a009",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "firstName": "Sam",
+      "lastName": "Agbo",
+      "classId": "f08a75fb-cd90-4738-84f5-fe1282cfeaee",
+      "status": "active",
+      "createdAt": "2026-05-04"
+    },
+    {
+      "id": "f0227ccb-eaa0-4819-95b6-f1b2d551e5b5",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "firstName": "Rachid",
+      "lastName": "Agbo",
+      "classId": "763b9003-1905-4a86-bedc-91d4eaec7819",
+      "status": "active",
+      "createdAt": "2026-05-04"
+    },
+    {
+      "id": "59e76dde-d031-4621-869b-1ae8a08e6983",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "firstName": "Claire",
+      "lastName": "Yehouenou",
+      "classId": "5c09674c-6665-459b-b930-f86fa9ca6c32",
+      "status": "active",
+      "createdAt": "2026-05-04"
+    },
+    {
+      "id": "ccdf7e7b-1add-46de-8d81-e8d7cd32e0e0",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "firstName": "Moussa",
+      "lastName": "Yehouenou",
+      "classId": "f08a75fb-cd90-4738-84f5-fe1282cfeaee",
+      "status": "active",
+      "createdAt": "2026-05-04"
+    },
+    {
+      "id": "ad117cc1-5e01-4c69-b3a7-4baa3f24a32d",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "firstName": "Awa",
+      "lastName": "Djan",
+      "classId": "763b9003-1905-4a86-bedc-91d4eaec7819",
+      "status": "active",
+      "createdAt": "2026-05-04"
+    },
+    {
+      "id": "0b387b98-5e3e-4c39-ae3b-cf5cab4367df",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "firstName": "Kofi",
+      "lastName": "Djan",
+      "classId": "5c09674c-6665-459b-b930-f86fa9ca6c32",
+      "status": "active",
+      "createdAt": "2026-05-04"
+    },
+    {
+      "id": "75a2d8a4-0c7f-434f-8e1a-36b53c0dd85d",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "firstName": "Marie",
+      "lastName": "Kpokpo",
+      "classId": "f08a75fb-cd90-4738-84f5-fe1282cfeaee",
+      "status": "active",
+      "createdAt": "2026-05-04"
+    },
+    {
+      "id": "61430b3c-0829-4d98-b319-b08b5795ffda",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "firstName": "Yaya",
+      "lastName": "Kpokpo",
+      "classId": "763b9003-1905-4a86-bedc-91d4eaec7819",
+      "status": "active",
+      "createdAt": "2026-05-04"
+    },
+    {
+      "id": "553ef4eb-7e84-40de-bc5d-8a15779234f4",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "firstName": "Chantal",
+      "lastName": "Assogba",
+      "classId": "5c09674c-6665-459b-b930-f86fa9ca6c32",
+      "status": "active",
+      "createdAt": "2026-05-04"
+    },
+    {
+      "id": "6137493f-4679-4153-b3fb-a9139643b65f",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "firstName": "Ibrahima",
+      "lastName": "Assogba",
+      "classId": "f08a75fb-cd90-4738-84f5-fe1282cfeaee",
+      "status": "active",
+      "createdAt": "2026-05-04"
+    },
+    {
+      "id": "c644905c-75ee-4698-96d9-97d378612662",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "firstName": "Sarah",
+      "lastName": "Vodounou",
+      "classId": "763b9003-1905-4a86-bedc-91d4eaec7819",
+      "status": "active",
+      "createdAt": "2026-05-04"
+    },
+    {
+      "id": "df1bd21b-2dd7-4a0f-95ec-d27c22021536",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "firstName": "Jean",
+      "lastName": "Vodounou",
+      "classId": "5c09674c-6665-459b-b930-f86fa9ca6c32",
+      "status": "active",
+      "createdAt": "2026-05-04"
+    },
+    {
+      "id": "9eede9d0-d11c-4ec2-8e2e-1b5594124f71",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "firstName": "Fatou",
+      "lastName": "Lokossou",
+      "classId": "f08a75fb-cd90-4738-84f5-fe1282cfeaee",
+      "status": "active",
+      "createdAt": "2026-05-04"
+    },
+    {
+      "id": "297b311d-aa25-49f7-a801-23034fbc16d0",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "firstName": "Rescue",
+      "lastName": "Lokossou",
+      "classId": "763b9003-1905-4a86-bedc-91d4eaec7819",
+      "status": "active",
+      "createdAt": "2026-05-04"
+    },
+    {
+      "id": "2e4c65c4-7fac-4d91-8aaf-22935373d708",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "firstName": "D├®mo",
+      "lastName": "Sodjinou",
+      "classId": "5c09674c-6665-459b-b930-f86fa9ca6c32",
+      "status": "active",
+      "createdAt": "2026-05-04"
+    },
+    {
+      "id": "a9bea098-8cc8-4b14-bb64-aee1ff4319e4",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "firstName": "Luc",
+      "lastName": "Sodjinou",
+      "classId": "f08a75fb-cd90-4738-84f5-fe1282cfeaee",
+      "status": "active",
+      "createdAt": "2026-05-04"
+    },
+    {
+      "id": "b0bcc7be-b877-4e44-b6dc-9b2d37856a47",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "firstName": "Nadio",
+      "lastName": "Houessou",
+      "classId": "763b9003-1905-4a86-bedc-91d4eaec7819",
+      "status": "active",
+      "createdAt": "2026-05-04"
+    },
+    {
+      "id": "ef04815b-5f3b-4d43-938f-388bc0422f9d",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "firstName": "Esther",
+      "lastName": "Houessou",
+      "classId": "5c09674c-6665-459b-b930-f86fa9ca6c32",
+      "status": "active",
+      "createdAt": "2026-05-04"
+    },
+    {
+      "id": "01ff4de6-39db-4e39-80b2-b67cb6b6c530",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "firstName": "Omar",
+      "lastName": "Gbadamassi",
+      "classId": "f08a75fb-cd90-4738-84f5-fe1282cfeaee",
+      "status": "active",
+      "createdAt": "2026-05-04"
+    },
+    {
+      "id": "30f804a5-cff2-44a9-805d-11a8bc585eee",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "firstName": "B├®atrice",
+      "lastName": "Gbadamassi",
+      "classId": "763b9003-1905-4a86-bedc-91d4eaec7819",
+      "status": "active",
+      "createdAt": "2026-05-04"
+    },
+    {
+      "id": "641527d0-a6be-4b53-ac60-1396d8eefb95",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "firstName": "Sam",
+      "lastName": "Kodjo",
+      "classId": "5c09674c-6665-459b-b930-f86fa9ca6c32",
+      "status": "active",
+      "createdAt": "2026-05-04"
+    },
+    {
+      "id": "67cabc1c-02f8-4cf1-8db4-9c30f848b050",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "firstName": "Rachid",
+      "lastName": "Kodjo",
+      "classId": "f08a75fb-cd90-4738-84f5-fe1282cfeaee",
+      "status": "active",
+      "createdAt": "2026-05-04"
+    },
+    {
+      "id": "7d1abb6f-f5d6-4aac-b4c3-288e1ae84b78",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "firstName": "Claire",
+      "lastName": "Adjovi",
+      "classId": "763b9003-1905-4a86-bedc-91d4eaec7819",
+      "status": "active",
+      "createdAt": "2026-05-04"
+    },
+    {
+      "id": "5be6da48-e046-43fc-905a-62e47ae7bb19",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "firstName": "Moussa",
+      "lastName": "Adjovi",
+      "classId": "5c09674c-6665-459b-b930-f86fa9ca6c32",
+      "status": "left",
+      "createdAt": "2026-05-04"
+    }
+  ],
+  "guardians": [
+    {
+      "id": "3e8c67bd-90ab-4542-9fb4-9b52ac416e82",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "5d3358cc-7db8-4781-bc1b-9c0330b06d63",
+      "fullName": "Mme Dossou",
+      "phoneRaw": "+229 01 00 00 00 00",
+      "phoneE164": "+2290100000000",
+      "isPrimary": true,
+      "whatsappConsent": false,
+      "consentDate": null
+    },
+    {
+      "id": "4736e88d-d4fa-4a32-97a2-68c23e363cb0",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "c5b8c0b1-89b4-4ddd-b673-b6e956dff1ff",
+      "fullName": "M. Dossou",
+      "phoneRaw": "+229 01 00 00 00 01",
+      "phoneE164": "+2290100000001",
+      "isPrimary": true,
+      "whatsappConsent": true,
+      "consentDate": "2026-05-14"
+    },
+    {
+      "id": "3819a278-e517-4831-9e94-6daea68fd8d1",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "d4f4bc10-5d32-46fa-9a28-b09bb784ca76",
+      "fullName": "Mme Kpanou",
+      "phoneRaw": "+229 01 00 00 00 02",
+      "phoneE164": "+2290100000002",
+      "isPrimary": true,
+      "whatsappConsent": true,
+      "consentDate": "2026-05-14"
+    },
+    {
+      "id": "f2cfde18-3ab2-4704-bdd5-59b381d0920d",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "57b69050-21b7-4664-830c-7f4ee357a906",
+      "fullName": "M. Kpanou",
+      "phoneRaw": "+229 01 00 00 00 03",
+      "phoneE164": "+2290100000003",
+      "isPrimary": true,
+      "whatsappConsent": true,
+      "consentDate": "2026-05-14"
+    },
+    {
+      "id": "30d74b47-d557-4451-bf67-229449042fb9",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "69c2a71f-a748-4014-bd46-d55383deb5e8",
+      "fullName": "Mme Sossou",
+      "phoneRaw": "+229 01 00 00 00 04",
+      "phoneE164": "+2290100000004",
+      "isPrimary": true,
+      "whatsappConsent": true,
+      "consentDate": "2026-05-14"
+    },
+    {
+      "id": "7efebd0d-a257-4ca9-8b6b-d9f6729c086d",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "69cec2a3-0a95-4f1e-bd78-5752e1576490",
+      "fullName": "M. Sossou",
+      "phoneRaw": "+229 01 00 00 00 05",
+      "phoneE164": "+2290100000005",
+      "isPrimary": true,
+      "whatsappConsent": true,
+      "consentDate": "2026-05-14"
+    },
+    {
+      "id": "56e14a35-b393-4308-a5be-1a3c07f7dd7a",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "1f6cd41f-76e2-43a9-a393-3df0dd9ca9fa",
+      "fullName": "Mme Gbedo",
+      "phoneRaw": "+229 01 00 00 00 06",
+      "phoneE164": "+2290100000006",
+      "isPrimary": true,
+      "whatsappConsent": true,
+      "consentDate": "2026-05-14"
+    },
+    {
+      "id": "0863e279-1fe5-4e00-a452-8b0f60fd2458",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "08da3a54-72be-419f-84bf-388d4f1bd758",
+      "fullName": "M. Gbedo",
+      "phoneRaw": "+229 01 00 00 00 07",
+      "phoneE164": "+2290100000007",
+      "isPrimary": true,
+      "whatsappConsent": false,
+      "consentDate": null
+    },
+    {
+      "id": "617946b9-dc21-4cc4-a623-20a2b3130172",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "aa6ec54d-9024-4ace-aab9-7900d05c02dc",
+      "fullName": "Mme Tossou",
+      "phoneRaw": "+229 01 00 00 00 08",
+      "phoneE164": "+2290100000008",
+      "isPrimary": true,
+      "whatsappConsent": true,
+      "consentDate": "2026-05-14"
+    },
+    {
+      "id": "73c22618-8aae-4864-863b-e89bfaa9cc98",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "0d3bda6f-da72-4a82-82c6-724173604851",
+      "fullName": "M. Tossou",
+      "phoneRaw": "+229 01 00 00 00 09",
+      "phoneE164": "+2290100000009",
+      "isPrimary": true,
+      "whatsappConsent": true,
+      "consentDate": "2026-05-14"
+    },
+    {
+      "id": "1de19b71-d81e-4fa1-bfbf-5611be9c039f",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "efdaff64-d5b7-409d-9321-eb0fb23cbfe6",
+      "fullName": "Mme Hounkpe",
+      "phoneRaw": "+229 01 00 00 00 10",
+      "phoneE164": "+2290100000010",
+      "isPrimary": true,
+      "whatsappConsent": true,
+      "consentDate": "2026-05-14"
+    },
+    {
+      "id": "36041822-c027-4a01-b07b-0f172134c5da",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "59e27500-0680-4ec1-9b98-919597e56075",
+      "fullName": "M. Hounkpe",
+      "phoneRaw": "+229 01 00 00 00 11",
+      "phoneE164": "+2290100000011",
+      "isPrimary": true,
+      "whatsappConsent": true,
+      "consentDate": "2026-05-14"
+    },
+    {
+      "id": "e39aab63-2c6d-49db-ab2b-a25a85a5cf40",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "802d8797-f53b-4b48-9ec7-37bf036fefe1",
+      "fullName": "Mme Aholou",
+      "phoneRaw": "+229 01 00 00 00 12",
+      "phoneE164": "+2290100000012",
+      "isPrimary": true,
+      "whatsappConsent": true,
+      "consentDate": "2026-05-14"
+    },
+    {
+      "id": "8d4e86a5-05bb-4f1c-8943-6225a6873a03",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "8a3b9087-c54d-409a-8f5c-bbd5843be7cd",
+      "fullName": "M. Aholou",
+      "phoneRaw": "+229 01 00 00 00 13",
+      "phoneE164": "+2290100000013",
+      "isPrimary": true,
+      "whatsappConsent": true,
+      "consentDate": "2026-05-14"
+    },
+    {
+      "id": "b0830143-6286-4686-8784-3d18b064726a",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "7edebd62-bd64-41f4-b5a3-670d7c850fd8",
+      "fullName": "Mme Zossou",
+      "phoneRaw": "+229 01 00 00 00 14",
+      "phoneE164": "+2290100000014",
+      "isPrimary": true,
+      "whatsappConsent": false,
+      "consentDate": null
+    },
+    {
+      "id": "88a00038-78f0-4067-ad56-b32af1723ab8",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "eac02ad4-3233-476d-a349-1afe83d5cfda",
+      "fullName": "M. Zossou",
+      "phoneRaw": "+229 01 00 00 00 15",
+      "phoneE164": "+2290100000015",
+      "isPrimary": true,
+      "whatsappConsent": true,
+      "consentDate": "2026-05-14"
+    },
+    {
+      "id": "516526ea-17dd-4010-9b11-5fefbbfad827",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "e808a9c0-d1a4-4ffb-ab58-7bb815d3a009",
+      "fullName": "Mme Agbo",
+      "phoneRaw": "+229 01 00 00 00 16",
+      "phoneE164": "+2290100000016",
+      "isPrimary": true,
+      "whatsappConsent": true,
+      "consentDate": "2026-05-14"
+    },
+    {
+      "id": "f175cc35-4c23-46e0-a64d-2a959a224b21",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "f0227ccb-eaa0-4819-95b6-f1b2d551e5b5",
+      "fullName": "M. Agbo",
+      "phoneRaw": "+229 01 00 00 00 17",
+      "phoneE164": "+2290100000017",
+      "isPrimary": true,
+      "whatsappConsent": true,
+      "consentDate": "2026-05-14"
+    },
+    {
+      "id": "3296e009-81a1-4642-a48b-c6d416dfa313",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "59e76dde-d031-4621-869b-1ae8a08e6983",
+      "fullName": "Mme Yehouenou",
+      "phoneRaw": "+229 01 00 00 00 18",
+      "phoneE164": "+2290100000018",
+      "isPrimary": true,
+      "whatsappConsent": true,
+      "consentDate": "2026-05-14"
+    },
+    {
+      "id": "0860fcba-6c47-4aaa-b4b4-5bb7f0ac321a",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "ccdf7e7b-1add-46de-8d81-e8d7cd32e0e0",
+      "fullName": "M. Yehouenou",
+      "phoneRaw": "+229 01 00 00 00 19",
+      "phoneE164": "+2290100000019",
+      "isPrimary": true,
+      "whatsappConsent": true,
+      "consentDate": "2026-05-14"
+    },
+    {
+      "id": "a1adb96d-2033-448a-964b-b5a0b8258535",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "ad117cc1-5e01-4c69-b3a7-4baa3f24a32d",
+      "fullName": "Mme Djan",
+      "phoneRaw": "+229 01 00 00 00 20",
+      "phoneE164": "+2290100000020",
+      "isPrimary": true,
+      "whatsappConsent": true,
+      "consentDate": "2026-05-14"
+    },
+    {
+      "id": "7c193c4f-4041-4e4d-b2ce-6182df214e2e",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "0b387b98-5e3e-4c39-ae3b-cf5cab4367df",
+      "fullName": "M. Djan",
+      "phoneRaw": "+229 01 00 00 00 21",
+      "phoneE164": "+2290100000021",
+      "isPrimary": true,
+      "whatsappConsent": false,
+      "consentDate": null
+    },
+    {
+      "id": "bc2c1294-2a48-4393-b46b-e69494a9dced",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "75a2d8a4-0c7f-434f-8e1a-36b53c0dd85d",
+      "fullName": "Mme Kpokpo",
+      "phoneRaw": "+229 01 00 00 00 22",
+      "phoneE164": "+2290100000022",
+      "isPrimary": true,
+      "whatsappConsent": true,
+      "consentDate": "2026-05-14"
+    },
+    {
+      "id": "22f2f382-18d8-4248-99d1-b94b56f9bc9a",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "61430b3c-0829-4d98-b319-b08b5795ffda",
+      "fullName": "M. Kpokpo",
+      "phoneRaw": "+229 01 00 00 00 23",
+      "phoneE164": "+2290100000023",
+      "isPrimary": true,
+      "whatsappConsent": true,
+      "consentDate": "2026-05-14"
+    },
+    {
+      "id": "5b9a9168-9be6-4991-b0fc-236424167206",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "553ef4eb-7e84-40de-bc5d-8a15779234f4",
+      "fullName": "Mme Assogba",
+      "phoneRaw": "+229 01 00 00 00 24",
+      "phoneE164": "+2290100000024",
+      "isPrimary": true,
+      "whatsappConsent": true,
+      "consentDate": "2026-05-14"
+    },
+    {
+      "id": "8b4ed32d-e80f-46cf-9429-1a2c54648d5c",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "6137493f-4679-4153-b3fb-a9139643b65f",
+      "fullName": "M. Assogba",
+      "phoneRaw": "+229 01 00 00 00 25",
+      "phoneE164": "+2290100000025",
+      "isPrimary": true,
+      "whatsappConsent": true,
+      "consentDate": "2026-05-14"
+    },
+    {
+      "id": "9ff97a36-3c30-423c-9b40-9318dd8cf0df",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "c644905c-75ee-4698-96d9-97d378612662",
+      "fullName": "Mme Vodounou",
+      "phoneRaw": "+229 01 00 00 00 26",
+      "phoneE164": "+2290100000026",
+      "isPrimary": true,
+      "whatsappConsent": true,
+      "consentDate": "2026-05-14"
+    },
+    {
+      "id": "c6405dc6-4b30-43b6-a1a4-6cdc3d9aedfb",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "df1bd21b-2dd7-4a0f-95ec-d27c22021536",
+      "fullName": "M. Vodounou",
+      "phoneRaw": "+229 01 00 00 00 27",
+      "phoneE164": "+2290100000027",
+      "isPrimary": true,
+      "whatsappConsent": true,
+      "consentDate": "2026-05-14"
+    },
+    {
+      "id": "9856bf3c-8dee-41b8-b358-02893ec1130a",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "9eede9d0-d11c-4ec2-8e2e-1b5594124f71",
+      "fullName": "Mme Lokossou",
+      "phoneRaw": "+229 01 00 00 00 28",
+      "phoneE164": "+2290100000028",
+      "isPrimary": true,
+      "whatsappConsent": false,
+      "consentDate": null
+    },
+    {
+      "id": "6bfd3300-e3c5-4a9a-8910-81fe9709206e",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "297b311d-aa25-49f7-a801-23034fbc16d0",
+      "fullName": "M. Lokossou",
+      "phoneRaw": "+229 01 00 00 00 29",
+      "phoneE164": "+2290100000029",
+      "isPrimary": true,
+      "whatsappConsent": true,
+      "consentDate": "2026-05-14"
+    },
+    {
+      "id": "1da57379-64ae-4bf0-9906-26688dcd52d0",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "2e4c65c4-7fac-4d91-8aaf-22935373d708",
+      "fullName": "Mme Sodjinou",
+      "phoneRaw": "+229 01 00 00 00 30",
+      "phoneE164": "+2290100000030",
+      "isPrimary": true,
+      "whatsappConsent": true,
+      "consentDate": "2026-05-14"
+    },
+    {
+      "id": "3984763f-ea36-45b4-ba0a-d72aa47b00ab",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "a9bea098-8cc8-4b14-bb64-aee1ff4319e4",
+      "fullName": "M. Sodjinou",
+      "phoneRaw": "+229 01 00 00 00 31",
+      "phoneE164": "+2290100000031",
+      "isPrimary": true,
+      "whatsappConsent": true,
+      "consentDate": "2026-05-14"
+    },
+    {
+      "id": "11e502b3-a73b-4715-9daa-58f70e9c0d2f",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "b0bcc7be-b877-4e44-b6dc-9b2d37856a47",
+      "fullName": "Mme Houessou",
+      "phoneRaw": "+229 01 00 00 00 32",
+      "phoneE164": "+2290100000032",
+      "isPrimary": true,
+      "whatsappConsent": true,
+      "consentDate": "2026-05-14"
+    },
+    {
+      "id": "7bc5f83e-7231-4a75-9c0c-28c854677b82",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "ef04815b-5f3b-4d43-938f-388bc0422f9d",
+      "fullName": "M. Houessou",
+      "phoneRaw": "+229 01 00 00 00 33",
+      "phoneE164": "+2290100000033",
+      "isPrimary": true,
+      "whatsappConsent": true,
+      "consentDate": "2026-05-14"
+    },
+    {
+      "id": "67df03ad-f5ec-4c4d-96e5-a6a50b322751",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "01ff4de6-39db-4e39-80b2-b67cb6b6c530",
+      "fullName": "Mme Gbadamassi",
+      "phoneRaw": "+229 01 00 00 00 34",
+      "phoneE164": "+2290100000034",
+      "isPrimary": true,
+      "whatsappConsent": true,
+      "consentDate": "2026-05-14"
+    },
+    {
+      "id": "76683060-b1e1-4e17-9d7d-81d543a6d4d0",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "30f804a5-cff2-44a9-805d-11a8bc585eee",
+      "fullName": "M. Gbadamassi",
+      "phoneRaw": "+229 01 00 00 00 35",
+      "phoneE164": "+2290100000035",
+      "isPrimary": true,
+      "whatsappConsent": false,
+      "consentDate": null
+    },
+    {
+      "id": "325f6d10-d312-4862-b9d8-57eb9280828f",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "641527d0-a6be-4b53-ac60-1396d8eefb95",
+      "fullName": "Mme Kodjo",
+      "phoneRaw": "+229 01 00 00 00 36",
+      "phoneE164": "+2290100000036",
+      "isPrimary": true,
+      "whatsappConsent": true,
+      "consentDate": "2026-05-14"
+    },
+    {
+      "id": "8abe776d-4a1b-44c5-b987-4d7aa575ff56",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "67cabc1c-02f8-4cf1-8db4-9c30f848b050",
+      "fullName": "M. Kodjo",
+      "phoneRaw": "+229 01 00 00 00 37",
+      "phoneE164": "+2290100000037",
+      "isPrimary": true,
+      "whatsappConsent": true,
+      "consentDate": "2026-05-14"
+    },
+    {
+      "id": "7797fa65-d021-404d-8c86-22fe829b60b5",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "7d1abb6f-f5d6-4aac-b4c3-288e1ae84b78",
+      "fullName": "Mme Adjovi",
+      "phoneRaw": "+229 01 00 00 00 38",
+      "phoneE164": "+2290100000038",
+      "isPrimary": true,
+      "whatsappConsent": true,
+      "consentDate": "2026-05-14"
+    },
+    {
+      "id": "6f557964-7175-4b95-b008-e9a4fc90513d",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "5be6da48-e046-43fc-905a-62e47ae7bb19",
+      "fullName": "M. Adjovi",
+      "phoneRaw": "+229 01 00 00 00 39",
+      "phoneE164": "+2290100000039",
+      "isPrimary": true,
+      "whatsappConsent": true,
+      "consentDate": "2026-05-14"
+    }
+  ],
+  "feeItems": [
+    {
+      "id": "2ac16900-b966-4572-81ee-066ad69741c7",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "classId": "5c09674c-6665-459b-b930-f86fa9ca6c32",
+      "label": "Inscription",
+      "amountXof": 25000
+    },
+    {
+      "id": "15ace366-12ae-44de-b5bd-7aae9b8da4e7",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "classId": "5c09674c-6665-459b-b930-f86fa9ca6c32",
+      "label": "Scolarit├®",
+      "amountXof": 120000
+    },
+    {
+      "id": "8dd98500-2903-4600-b3e3-45354bec5a8d",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "classId": "f08a75fb-cd90-4738-84f5-fe1282cfeaee",
+      "label": "Inscription",
+      "amountXof": 25000
+    },
+    {
+      "id": "1d71ca20-b0f1-4050-9073-cde805e23277",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "classId": "f08a75fb-cd90-4738-84f5-fe1282cfeaee",
+      "label": "Scolarit├®",
+      "amountXof": 135000
+    },
+    {
+      "id": "653f7c89-1ef8-43aa-b263-5165e8baa44d",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "classId": "763b9003-1905-4a86-bedc-91d4eaec7819",
+      "label": "Inscription",
+      "amountXof": 25000
+    },
+    {
+      "id": "5b2759a9-a63b-473b-8bea-79d313b22ade",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "classId": "763b9003-1905-4a86-bedc-91d4eaec7819",
+      "label": "Scolarit├®",
+      "amountXof": 150000
+    }
+  ],
+  "installments": [
+    {
+      "id": "fdeb69eb-854e-46d1-96b9-f15694d2ba8a",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "5d3358cc-7db8-4781-bc1b-9c0330b06d63",
+      "label": "Tranche 1/3",
+      "dueDate": "2026-08-02",
+      "amountXof": 40000,
+      "position": 1
+    },
+    {
+      "id": "dce9c4b1-6bf5-42b0-9ac9-336e74786629",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "5d3358cc-7db8-4781-bc1b-9c0330b06d63",
+      "label": "Tranche 2/3",
+      "dueDate": "2026-09-01",
+      "amountXof": 40000,
+      "position": 2
+    },
+    {
+      "id": "6367a400-0db6-44a5-9968-ef1cc8da3e84",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "5d3358cc-7db8-4781-bc1b-9c0330b06d63",
+      "label": "Tranche 3/3",
+      "dueDate": "2026-10-01",
+      "amountXof": 40000,
+      "position": 3
+    },
+    {
+      "id": "ce72705d-b2da-4649-a1d3-bbbc924fe89e",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "c5b8c0b1-89b4-4ddd-b673-b6e956dff1ff",
+      "label": "Tranche 1/3",
+      "dueDate": "2026-08-02",
+      "amountXof": 45000,
+      "position": 1
+    },
+    {
+      "id": "2ec6e767-17a8-41f2-8d14-e62172be92ed",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "c5b8c0b1-89b4-4ddd-b673-b6e956dff1ff",
+      "label": "Tranche 2/3",
+      "dueDate": "2026-09-01",
+      "amountXof": 45000,
+      "position": 2
+    },
+    {
+      "id": "619d009a-4b68-4f33-b071-8b0863697219",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "c5b8c0b1-89b4-4ddd-b673-b6e956dff1ff",
+      "label": "Tranche 3/3",
+      "dueDate": "2026-10-01",
+      "amountXof": 45000,
+      "position": 3
+    },
+    {
+      "id": "f923e623-e99a-452a-a9bb-a20e436e0b72",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "d4f4bc10-5d32-46fa-9a28-b09bb784ca76",
+      "label": "Tranche 1/3",
+      "dueDate": "2026-08-02",
+      "amountXof": 50000,
+      "position": 1
+    },
+    {
+      "id": "dec30e3c-4837-4034-b87e-4daecff94794",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "d4f4bc10-5d32-46fa-9a28-b09bb784ca76",
+      "label": "Tranche 2/3",
+      "dueDate": "2026-09-01",
+      "amountXof": 50000,
+      "position": 2
+    },
+    {
+      "id": "2e3f457e-7703-4e03-8936-abb6992f4d4c",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "d4f4bc10-5d32-46fa-9a28-b09bb784ca76",
+      "label": "Tranche 3/3",
+      "dueDate": "2026-10-01",
+      "amountXof": 50000,
+      "position": 3
+    },
+    {
+      "id": "a0c4c663-fdad-40cf-885d-be56972a0b4b",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "57b69050-21b7-4664-830c-7f4ee357a906",
+      "label": "Tranche 1/3",
+      "dueDate": "2026-08-02",
+      "amountXof": 40000,
+      "position": 1
+    },
+    {
+      "id": "7043034a-2672-4b87-8607-dd1716cadcb7",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "57b69050-21b7-4664-830c-7f4ee357a906",
+      "label": "Tranche 2/3",
+      "dueDate": "2026-09-01",
+      "amountXof": 40000,
+      "position": 2
+    },
+    {
+      "id": "dac6b42c-7a69-4f7b-a921-bf390130e155",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "57b69050-21b7-4664-830c-7f4ee357a906",
+      "label": "Tranche 3/3",
+      "dueDate": "2026-10-01",
+      "amountXof": 40000,
+      "position": 3
+    },
+    {
+      "id": "3b7e168f-c1cb-4ffc-aeca-3faed64da07c",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "69c2a71f-a748-4014-bd46-d55383deb5e8",
+      "label": "Tranche 1/3",
+      "dueDate": "2026-08-02",
+      "amountXof": 45000,
+      "position": 1
+    },
+    {
+      "id": "f734bdb4-50d9-4d86-b495-b086d5a20934",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "69c2a71f-a748-4014-bd46-d55383deb5e8",
+      "label": "Tranche 2/3",
+      "dueDate": "2026-09-01",
+      "amountXof": 45000,
+      "position": 2
+    },
+    {
+      "id": "ffc46ed6-4b8a-4389-bde1-d0ebccac7b88",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "69c2a71f-a748-4014-bd46-d55383deb5e8",
+      "label": "Tranche 3/3",
+      "dueDate": "2026-10-01",
+      "amountXof": 45000,
+      "position": 3
+    },
+    {
+      "id": "06e42c6f-bac6-4a7e-bd9b-405985fa6189",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "69cec2a3-0a95-4f1e-bd78-5752e1576490",
+      "label": "Tranche 1/3",
+      "dueDate": "2026-08-02",
+      "amountXof": 50000,
+      "position": 1
+    },
+    {
+      "id": "61c1a84d-f6fe-4d35-93d9-bba2760eba20",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "69cec2a3-0a95-4f1e-bd78-5752e1576490",
+      "label": "Tranche 2/3",
+      "dueDate": "2026-09-01",
+      "amountXof": 50000,
+      "position": 2
+    },
+    {
+      "id": "af9fd168-8d6b-471f-a7c6-9b59832f69d5",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "69cec2a3-0a95-4f1e-bd78-5752e1576490",
+      "label": "Tranche 3/3",
+      "dueDate": "2026-10-01",
+      "amountXof": 50000,
+      "position": 3
+    },
+    {
+      "id": "880e25c6-34d4-4c30-9d70-45bbd3d777b9",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "1f6cd41f-76e2-43a9-a393-3df0dd9ca9fa",
+      "label": "Tranche 1/3",
+      "dueDate": "2026-08-02",
+      "amountXof": 40000,
+      "position": 1
+    },
+    {
+      "id": "fa2acb61-bafa-437f-bfe3-265a557d73f3",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "1f6cd41f-76e2-43a9-a393-3df0dd9ca9fa",
+      "label": "Tranche 2/3",
+      "dueDate": "2026-09-01",
+      "amountXof": 40000,
+      "position": 2
+    },
+    {
+      "id": "3797b28b-f979-4548-870c-8defecfac53f",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "1f6cd41f-76e2-43a9-a393-3df0dd9ca9fa",
+      "label": "Tranche 3/3",
+      "dueDate": "2026-10-01",
+      "amountXof": 40000,
+      "position": 3
+    },
+    {
+      "id": "2b23f03b-10c3-4351-8f6d-055168f0674a",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "08da3a54-72be-419f-84bf-388d4f1bd758",
+      "label": "Tranche 1/3",
+      "dueDate": "2026-08-02",
+      "amountXof": 45000,
+      "position": 1
+    },
+    {
+      "id": "381f6b46-7b18-4526-9569-e8c10d92b5e6",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "08da3a54-72be-419f-84bf-388d4f1bd758",
+      "label": "Tranche 2/3",
+      "dueDate": "2026-09-01",
+      "amountXof": 45000,
+      "position": 2
+    },
+    {
+      "id": "a52833fe-64ca-4c96-9be2-1200209f424b",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "08da3a54-72be-419f-84bf-388d4f1bd758",
+      "label": "Tranche 3/3",
+      "dueDate": "2026-10-01",
+      "amountXof": 45000,
+      "position": 3
+    },
+    {
+      "id": "13ac365a-c834-4012-a979-cd7bc1a3ef4f",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "aa6ec54d-9024-4ace-aab9-7900d05c02dc",
+      "label": "Tranche 1/3",
+      "dueDate": "2026-08-02",
+      "amountXof": 50000,
+      "position": 1
+    },
+    {
+      "id": "4de68b7c-058a-47c8-a2cc-303b88cd8ac6",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "aa6ec54d-9024-4ace-aab9-7900d05c02dc",
+      "label": "Tranche 2/3",
+      "dueDate": "2026-09-01",
+      "amountXof": 50000,
+      "position": 2
+    },
+    {
+      "id": "4c093eea-66d8-4f94-b20f-86e08ae1dd6e",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "aa6ec54d-9024-4ace-aab9-7900d05c02dc",
+      "label": "Tranche 3/3",
+      "dueDate": "2026-10-01",
+      "amountXof": 50000,
+      "position": 3
+    },
+    {
+      "id": "54620358-a19d-49ec-8d9d-4cc8a80ff1ae",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "0d3bda6f-da72-4a82-82c6-724173604851",
+      "label": "Tranche 1/3",
+      "dueDate": "2026-08-02",
+      "amountXof": 40000,
+      "position": 1
+    },
+    {
+      "id": "c62f0e76-2e53-45b5-83bf-7172969ea979",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "0d3bda6f-da72-4a82-82c6-724173604851",
+      "label": "Tranche 2/3",
+      "dueDate": "2026-09-01",
+      "amountXof": 40000,
+      "position": 2
+    },
+    {
+      "id": "14f4d186-f71d-4e81-a87c-15cf4ac0841d",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "0d3bda6f-da72-4a82-82c6-724173604851",
+      "label": "Tranche 3/3",
+      "dueDate": "2026-10-01",
+      "amountXof": 40000,
+      "position": 3
+    },
+    {
+      "id": "31f5da91-d88d-446c-877c-16176e097381",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "efdaff64-d5b7-409d-9321-eb0fb23cbfe6",
+      "label": "Tranche 1/3",
+      "dueDate": "2026-08-02",
+      "amountXof": 45000,
+      "position": 1
+    },
+    {
+      "id": "b19e5a22-aeda-47f1-925b-33066da91af6",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "efdaff64-d5b7-409d-9321-eb0fb23cbfe6",
+      "label": "Tranche 2/3",
+      "dueDate": "2026-09-01",
+      "amountXof": 45000,
+      "position": 2
+    },
+    {
+      "id": "1e6ee217-8d44-42cb-8ffd-fee80f3f39ea",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "efdaff64-d5b7-409d-9321-eb0fb23cbfe6",
+      "label": "Tranche 3/3",
+      "dueDate": "2026-10-01",
+      "amountXof": 45000,
+      "position": 3
+    },
+    {
+      "id": "8ef957b8-9ebc-4468-a9b1-76442d769667",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "59e27500-0680-4ec1-9b98-919597e56075",
+      "label": "Tranche 1/3",
+      "dueDate": "2026-08-02",
+      "amountXof": 50000,
+      "position": 1
+    },
+    {
+      "id": "02e2e23b-0cb7-41e4-bb5a-c2dca863b7ee",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "59e27500-0680-4ec1-9b98-919597e56075",
+      "label": "Tranche 2/3",
+      "dueDate": "2026-09-01",
+      "amountXof": 50000,
+      "position": 2
+    },
+    {
+      "id": "5710d3f0-7bd5-49e8-8323-00a49ab4b932",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "59e27500-0680-4ec1-9b98-919597e56075",
+      "label": "Tranche 3/3",
+      "dueDate": "2026-10-01",
+      "amountXof": 50000,
+      "position": 3
+    },
+    {
+      "id": "c8de9bce-6baa-4465-921f-26f29b4d2726",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "802d8797-f53b-4b48-9ec7-37bf036fefe1",
+      "label": "Tranche 1/3",
+      "dueDate": "2026-08-02",
+      "amountXof": 40000,
+      "position": 1
+    },
+    {
+      "id": "70b9ed2b-8beb-4ce0-b599-31a2840da1fb",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "802d8797-f53b-4b48-9ec7-37bf036fefe1",
+      "label": "Tranche 2/3",
+      "dueDate": "2026-09-01",
+      "amountXof": 40000,
+      "position": 2
+    },
+    {
+      "id": "e65ef023-1d4c-4a8d-bd12-e726488dd649",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "802d8797-f53b-4b48-9ec7-37bf036fefe1",
+      "label": "Tranche 3/3",
+      "dueDate": "2026-10-01",
+      "amountXof": 40000,
+      "position": 3
+    },
+    {
+      "id": "cb837079-4c18-46ab-8248-4854aacd65cf",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "8a3b9087-c54d-409a-8f5c-bbd5843be7cd",
+      "label": "Tranche 1/3",
+      "dueDate": "2026-08-02",
+      "amountXof": 45000,
+      "position": 1
+    },
+    {
+      "id": "a117fe3b-b8f0-4d8f-92a5-127aed0637bd",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "8a3b9087-c54d-409a-8f5c-bbd5843be7cd",
+      "label": "Tranche 2/3",
+      "dueDate": "2026-09-01",
+      "amountXof": 45000,
+      "position": 2
+    },
+    {
+      "id": "b6ed2bb7-12b7-48a0-ad4f-951447ccc097",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "8a3b9087-c54d-409a-8f5c-bbd5843be7cd",
+      "label": "Tranche 3/3",
+      "dueDate": "2026-10-01",
+      "amountXof": 45000,
+      "position": 3
+    },
+    {
+      "id": "7cb348b3-1fbb-417e-98c5-92b56ef17c98",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "7edebd62-bd64-41f4-b5a3-670d7c850fd8",
+      "label": "Tranche 1/3",
+      "dueDate": "2026-08-02",
+      "amountXof": 50000,
+      "position": 1
+    },
+    {
+      "id": "a8b789e8-94bf-4538-8831-8578b8192f1d",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "7edebd62-bd64-41f4-b5a3-670d7c850fd8",
+      "label": "Tranche 2/3",
+      "dueDate": "2026-09-01",
+      "amountXof": 50000,
+      "position": 2
+    },
+    {
+      "id": "7d469b0f-4b9f-4caf-a47a-11c3c1616af5",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "7edebd62-bd64-41f4-b5a3-670d7c850fd8",
+      "label": "Tranche 3/3",
+      "dueDate": "2026-10-01",
+      "amountXof": 50000,
+      "position": 3
+    },
+    {
+      "id": "4592e828-4974-4723-a614-8b3f361f8c59",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "eac02ad4-3233-476d-a349-1afe83d5cfda",
+      "label": "Tranche 1/3",
+      "dueDate": "2026-08-02",
+      "amountXof": 40000,
+      "position": 1
+    },
+    {
+      "id": "898510db-a06b-44aa-8b3b-90301378a2fd",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "eac02ad4-3233-476d-a349-1afe83d5cfda",
+      "label": "Tranche 2/3",
+      "dueDate": "2026-09-01",
+      "amountXof": 40000,
+      "position": 2
+    },
+    {
+      "id": "d08228f7-d7e2-4766-a3eb-ca1c58f89043",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "eac02ad4-3233-476d-a349-1afe83d5cfda",
+      "label": "Tranche 3/3",
+      "dueDate": "2026-10-01",
+      "amountXof": 40000,
+      "position": 3
+    },
+    {
+      "id": "ff0548ff-9a8f-4211-8393-a6768654be34",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "e808a9c0-d1a4-4ffb-ab58-7bb815d3a009",
+      "label": "Tranche 1/3",
+      "dueDate": "2026-08-02",
+      "amountXof": 45000,
+      "position": 1
+    },
+    {
+      "id": "59d990fb-62d8-4871-92ce-cc45db8a328d",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "e808a9c0-d1a4-4ffb-ab58-7bb815d3a009",
+      "label": "Tranche 2/3",
+      "dueDate": "2026-09-01",
+      "amountXof": 45000,
+      "position": 2
+    },
+    {
+      "id": "b366cf51-e9b0-4ec5-8db5-377da1d36653",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "e808a9c0-d1a4-4ffb-ab58-7bb815d3a009",
+      "label": "Tranche 3/3",
+      "dueDate": "2026-10-01",
+      "amountXof": 45000,
+      "position": 3
+    },
+    {
+      "id": "2f224f14-cee0-486e-adec-2310dbcf1ad1",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "f0227ccb-eaa0-4819-95b6-f1b2d551e5b5",
+      "label": "Tranche 1/3",
+      "dueDate": "2026-08-02",
+      "amountXof": 50000,
+      "position": 1
+    },
+    {
+      "id": "2d261fc4-f4ac-4ce2-a532-684ee1ffa4b2",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "f0227ccb-eaa0-4819-95b6-f1b2d551e5b5",
+      "label": "Tranche 2/3",
+      "dueDate": "2026-09-01",
+      "amountXof": 50000,
+      "position": 2
+    },
+    {
+      "id": "56d43646-e148-4f88-92ae-d305e2f87530",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "f0227ccb-eaa0-4819-95b6-f1b2d551e5b5",
+      "label": "Tranche 3/3",
+      "dueDate": "2026-10-01",
+      "amountXof": 50000,
+      "position": 3
+    },
+    {
+      "id": "c01ef4a8-9b63-48c0-a28d-6a7e28c0a4aa",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "59e76dde-d031-4621-869b-1ae8a08e6983",
+      "label": "Tranche 1/3",
+      "dueDate": "2026-08-02",
+      "amountXof": 40000,
+      "position": 1
+    },
+    {
+      "id": "3ab2213c-79e8-4398-a8ac-2079057abbd7",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "59e76dde-d031-4621-869b-1ae8a08e6983",
+      "label": "Tranche 2/3",
+      "dueDate": "2026-09-01",
+      "amountXof": 40000,
+      "position": 2
+    },
+    {
+      "id": "e722d069-9397-4100-b222-a84feaf1a621",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "59e76dde-d031-4621-869b-1ae8a08e6983",
+      "label": "Tranche 3/3",
+      "dueDate": "2026-10-01",
+      "amountXof": 40000,
+      "position": 3
+    },
+    {
+      "id": "0fa9b0ba-9ed0-4cf6-912c-746d3f87c7bb",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "ccdf7e7b-1add-46de-8d81-e8d7cd32e0e0",
+      "label": "Tranche 1/3",
+      "dueDate": "2026-08-02",
+      "amountXof": 45000,
+      "position": 1
+    },
+    {
+      "id": "0fd085b6-f579-4df7-9a12-878c6c70aa79",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "ccdf7e7b-1add-46de-8d81-e8d7cd32e0e0",
+      "label": "Tranche 2/3",
+      "dueDate": "2026-09-01",
+      "amountXof": 45000,
+      "position": 2
+    },
+    {
+      "id": "d06f3520-ff2d-4661-8496-afa1e91b5d4a",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "ccdf7e7b-1add-46de-8d81-e8d7cd32e0e0",
+      "label": "Tranche 3/3",
+      "dueDate": "2026-10-01",
+      "amountXof": 45000,
+      "position": 3
+    },
+    {
+      "id": "43769924-1f55-4248-8a55-ed2fd5bab769",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "ad117cc1-5e01-4c69-b3a7-4baa3f24a32d",
+      "label": "Tranche 1/3",
+      "dueDate": "2026-08-02",
+      "amountXof": 50000,
+      "position": 1
+    },
+    {
+      "id": "e0d52162-c232-494a-b641-06831e87deaf",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "ad117cc1-5e01-4c69-b3a7-4baa3f24a32d",
+      "label": "Tranche 2/3",
+      "dueDate": "2026-09-01",
+      "amountXof": 50000,
+      "position": 2
+    },
+    {
+      "id": "e38595df-b325-4283-84e9-61d62d636019",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "ad117cc1-5e01-4c69-b3a7-4baa3f24a32d",
+      "label": "Tranche 3/3",
+      "dueDate": "2026-10-01",
+      "amountXof": 50000,
+      "position": 3
+    },
+    {
+      "id": "00d670ac-1657-4372-ac62-857b0c8d985b",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "0b387b98-5e3e-4c39-ae3b-cf5cab4367df",
+      "label": "Tranche 1/3",
+      "dueDate": "2026-08-02",
+      "amountXof": 40000,
+      "position": 1
+    },
+    {
+      "id": "e8edb47d-89a9-499a-af95-eabba3257701",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "0b387b98-5e3e-4c39-ae3b-cf5cab4367df",
+      "label": "Tranche 2/3",
+      "dueDate": "2026-09-01",
+      "amountXof": 40000,
+      "position": 2
+    },
+    {
+      "id": "df45f342-eb15-4896-a1f7-feefc31117e7",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "0b387b98-5e3e-4c39-ae3b-cf5cab4367df",
+      "label": "Tranche 3/3",
+      "dueDate": "2026-10-01",
+      "amountXof": 40000,
+      "position": 3
+    },
+    {
+      "id": "5e924c75-ca4d-42e1-a641-e2437a98d2e1",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "75a2d8a4-0c7f-434f-8e1a-36b53c0dd85d",
+      "label": "Tranche 1/3",
+      "dueDate": "2026-08-02",
+      "amountXof": 45000,
+      "position": 1
+    },
+    {
+      "id": "7509a668-e030-496a-8d7a-1ec87f99d219",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "75a2d8a4-0c7f-434f-8e1a-36b53c0dd85d",
+      "label": "Tranche 2/3",
+      "dueDate": "2026-09-01",
+      "amountXof": 45000,
+      "position": 2
+    },
+    {
+      "id": "f632d177-c074-4635-9700-3e1c035d2936",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "75a2d8a4-0c7f-434f-8e1a-36b53c0dd85d",
+      "label": "Tranche 3/3",
+      "dueDate": "2026-10-01",
+      "amountXof": 45000,
+      "position": 3
+    },
+    {
+      "id": "ddfbd4db-48b1-47d1-a7ab-a461575d1144",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "61430b3c-0829-4d98-b319-b08b5795ffda",
+      "label": "Tranche 1/3",
+      "dueDate": "2026-08-02",
+      "amountXof": 50000,
+      "position": 1
+    },
+    {
+      "id": "2b1d1832-3111-4836-b097-a470ac107e4d",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "61430b3c-0829-4d98-b319-b08b5795ffda",
+      "label": "Tranche 2/3",
+      "dueDate": "2026-09-01",
+      "amountXof": 50000,
+      "position": 2
+    },
+    {
+      "id": "7da692d5-b28f-43d0-8ad7-844316f118f0",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "61430b3c-0829-4d98-b319-b08b5795ffda",
+      "label": "Tranche 3/3",
+      "dueDate": "2026-10-01",
+      "amountXof": 50000,
+      "position": 3
+    },
+    {
+      "id": "67c5bc8e-d5a7-44fb-820c-395b84990476",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "553ef4eb-7e84-40de-bc5d-8a15779234f4",
+      "label": "Tranche 1/3",
+      "dueDate": "2026-08-02",
+      "amountXof": 40000,
+      "position": 1
+    },
+    {
+      "id": "4663c39a-3936-442c-9a2f-4f0341c0bd09",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "553ef4eb-7e84-40de-bc5d-8a15779234f4",
+      "label": "Tranche 2/3",
+      "dueDate": "2026-09-01",
+      "amountXof": 40000,
+      "position": 2
+    },
+    {
+      "id": "67c287ce-d454-426c-b3f1-14c3b337fdb8",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "553ef4eb-7e84-40de-bc5d-8a15779234f4",
+      "label": "Tranche 3/3",
+      "dueDate": "2026-10-01",
+      "amountXof": 40000,
+      "position": 3
+    },
+    {
+      "id": "c114a8dc-2eb7-4ae1-b732-70ef69b56f9f",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "6137493f-4679-4153-b3fb-a9139643b65f",
+      "label": "Tranche 1/3",
+      "dueDate": "2026-08-02",
+      "amountXof": 45000,
+      "position": 1
+    },
+    {
+      "id": "24000d93-925b-47b6-8f54-246b23492b5c",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "6137493f-4679-4153-b3fb-a9139643b65f",
+      "label": "Tranche 2/3",
+      "dueDate": "2026-09-01",
+      "amountXof": 45000,
+      "position": 2
+    },
+    {
+      "id": "cb4f96a1-1ab3-40ef-8d1e-a480e5d8dc37",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "6137493f-4679-4153-b3fb-a9139643b65f",
+      "label": "Tranche 3/3",
+      "dueDate": "2026-10-01",
+      "amountXof": 45000,
+      "position": 3
+    },
+    {
+      "id": "47771923-300a-4133-8cf7-d3102facfd81",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "c644905c-75ee-4698-96d9-97d378612662",
+      "label": "Tranche 1/3",
+      "dueDate": "2026-08-02",
+      "amountXof": 50000,
+      "position": 1
+    },
+    {
+      "id": "d47aaf52-663a-4ad0-89c1-d5a2fe2ed7a2",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "c644905c-75ee-4698-96d9-97d378612662",
+      "label": "Tranche 2/3",
+      "dueDate": "2026-09-01",
+      "amountXof": 50000,
+      "position": 2
+    },
+    {
+      "id": "f203343c-b1cd-4efa-9803-ebd5a4dcf663",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "c644905c-75ee-4698-96d9-97d378612662",
+      "label": "Tranche 3/3",
+      "dueDate": "2026-10-01",
+      "amountXof": 50000,
+      "position": 3
+    },
+    {
+      "id": "624192e5-7874-47bb-947e-65badac1a31d",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "df1bd21b-2dd7-4a0f-95ec-d27c22021536",
+      "label": "Tranche 1/3",
+      "dueDate": "2026-08-02",
+      "amountXof": 40000,
+      "position": 1
+    },
+    {
+      "id": "8c9d7495-d2f9-4208-a181-45db8b311a38",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "df1bd21b-2dd7-4a0f-95ec-d27c22021536",
+      "label": "Tranche 2/3",
+      "dueDate": "2026-09-01",
+      "amountXof": 40000,
+      "position": 2
+    },
+    {
+      "id": "42a25127-ff7b-474c-9657-d0a4fbbd0f82",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "df1bd21b-2dd7-4a0f-95ec-d27c22021536",
+      "label": "Tranche 3/3",
+      "dueDate": "2026-10-01",
+      "amountXof": 40000,
+      "position": 3
+    },
+    {
+      "id": "d72262e2-07e3-4e65-ba39-b4147d066105",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "9eede9d0-d11c-4ec2-8e2e-1b5594124f71",
+      "label": "Tranche 1/3",
+      "dueDate": "2026-08-02",
+      "amountXof": 45000,
+      "position": 1
+    },
+    {
+      "id": "a52e3839-925e-43c4-ba5a-da641ee77d65",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "9eede9d0-d11c-4ec2-8e2e-1b5594124f71",
+      "label": "Tranche 2/3",
+      "dueDate": "2026-09-01",
+      "amountXof": 45000,
+      "position": 2
+    },
+    {
+      "id": "6aafd9dc-1b6f-4a8d-b9b0-602abf57575a",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "9eede9d0-d11c-4ec2-8e2e-1b5594124f71",
+      "label": "Tranche 3/3",
+      "dueDate": "2026-10-01",
+      "amountXof": 45000,
+      "position": 3
+    },
+    {
+      "id": "93dd723f-19c9-42a4-b7a2-cbf9cec981f8",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "297b311d-aa25-49f7-a801-23034fbc16d0",
+      "label": "Tranche 1/3",
+      "dueDate": "2026-08-02",
+      "amountXof": 50000,
+      "position": 1
+    },
+    {
+      "id": "bdd5cca7-b0a2-4632-bc13-acc1ffec0fa2",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "297b311d-aa25-49f7-a801-23034fbc16d0",
+      "label": "Tranche 2/3",
+      "dueDate": "2026-09-01",
+      "amountXof": 50000,
+      "position": 2
+    },
+    {
+      "id": "b65660fa-1306-46b7-ba7e-7d7a343d4983",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "297b311d-aa25-49f7-a801-23034fbc16d0",
+      "label": "Tranche 3/3",
+      "dueDate": "2026-10-01",
+      "amountXof": 50000,
+      "position": 3
+    },
+    {
+      "id": "8656812f-8862-4216-84c3-15510710acd1",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "2e4c65c4-7fac-4d91-8aaf-22935373d708",
+      "label": "Tranche 1/3",
+      "dueDate": "2026-08-02",
+      "amountXof": 40000,
+      "position": 1
+    },
+    {
+      "id": "49efaa73-fd2e-42d4-8dba-087213acd005",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "2e4c65c4-7fac-4d91-8aaf-22935373d708",
+      "label": "Tranche 2/3",
+      "dueDate": "2026-09-01",
+      "amountXof": 40000,
+      "position": 2
+    },
+    {
+      "id": "186b7cfa-261d-404f-af0d-893fc4e74389",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "2e4c65c4-7fac-4d91-8aaf-22935373d708",
+      "label": "Tranche 3/3",
+      "dueDate": "2026-10-01",
+      "amountXof": 40000,
+      "position": 3
+    },
+    {
+      "id": "d34e6f08-7060-4212-b253-d63ebcc514be",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "a9bea098-8cc8-4b14-bb64-aee1ff4319e4",
+      "label": "Tranche 1/3",
+      "dueDate": "2026-08-02",
+      "amountXof": 45000,
+      "position": 1
+    },
+    {
+      "id": "ff27a72e-f4d9-45e0-aac7-69f40e053562",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "a9bea098-8cc8-4b14-bb64-aee1ff4319e4",
+      "label": "Tranche 2/3",
+      "dueDate": "2026-09-01",
+      "amountXof": 45000,
+      "position": 2
+    },
+    {
+      "id": "0b433bdc-ea5b-4413-a03a-f451b230c7cc",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "a9bea098-8cc8-4b14-bb64-aee1ff4319e4",
+      "label": "Tranche 3/3",
+      "dueDate": "2026-10-01",
+      "amountXof": 45000,
+      "position": 3
+    },
+    {
+      "id": "1343798c-3758-427e-ad44-b7aee8f76ea5",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "b0bcc7be-b877-4e44-b6dc-9b2d37856a47",
+      "label": "Tranche 1/3",
+      "dueDate": "2026-08-02",
+      "amountXof": 50000,
+      "position": 1
+    },
+    {
+      "id": "2a3c0928-dcd5-4bf8-a5e6-0b33353e2117",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "b0bcc7be-b877-4e44-b6dc-9b2d37856a47",
+      "label": "Tranche 2/3",
+      "dueDate": "2026-09-01",
+      "amountXof": 50000,
+      "position": 2
+    },
+    {
+      "id": "dab6da6a-c4b4-4c52-95c5-86548e0d2aab",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "b0bcc7be-b877-4e44-b6dc-9b2d37856a47",
+      "label": "Tranche 3/3",
+      "dueDate": "2026-10-01",
+      "amountXof": 50000,
+      "position": 3
+    },
+    {
+      "id": "c9018ae6-5c86-4c15-bf87-c35dc55ebb68",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "ef04815b-5f3b-4d43-938f-388bc0422f9d",
+      "label": "Tranche 1/3",
+      "dueDate": "2026-08-02",
+      "amountXof": 40000,
+      "position": 1
+    },
+    {
+      "id": "486a6e92-7ec6-4866-9165-a039684facbd",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "ef04815b-5f3b-4d43-938f-388bc0422f9d",
+      "label": "Tranche 2/3",
+      "dueDate": "2026-09-01",
+      "amountXof": 40000,
+      "position": 2
+    },
+    {
+      "id": "cb30f9f7-fd3f-48ae-86bc-999ac1b27414",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "ef04815b-5f3b-4d43-938f-388bc0422f9d",
+      "label": "Tranche 3/3",
+      "dueDate": "2026-10-01",
+      "amountXof": 40000,
+      "position": 3
+    },
+    {
+      "id": "cdbf33c5-9974-4ad9-b13f-ac06cdbdfc77",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "01ff4de6-39db-4e39-80b2-b67cb6b6c530",
+      "label": "Tranche 1/3",
+      "dueDate": "2026-08-02",
+      "amountXof": 45000,
+      "position": 1
+    },
+    {
+      "id": "81accd0e-5434-48dd-99e3-dac3850243ee",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "01ff4de6-39db-4e39-80b2-b67cb6b6c530",
+      "label": "Tranche 2/3",
+      "dueDate": "2026-09-01",
+      "amountXof": 45000,
+      "position": 2
+    },
+    {
+      "id": "3e5f291f-a651-4e50-a33d-9886a47dd08a",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "01ff4de6-39db-4e39-80b2-b67cb6b6c530",
+      "label": "Tranche 3/3",
+      "dueDate": "2026-10-01",
+      "amountXof": 45000,
+      "position": 3
+    },
+    {
+      "id": "e0e16ddf-c88c-44ef-9fde-b8d756704c33",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "30f804a5-cff2-44a9-805d-11a8bc585eee",
+      "label": "Tranche 1/3",
+      "dueDate": "2026-08-02",
+      "amountXof": 50000,
+      "position": 1
+    },
+    {
+      "id": "36e3704a-a620-4f3f-a78f-38aa89a61791",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "30f804a5-cff2-44a9-805d-11a8bc585eee",
+      "label": "Tranche 2/3",
+      "dueDate": "2026-09-01",
+      "amountXof": 50000,
+      "position": 2
+    },
+    {
+      "id": "51884bde-3767-478c-9e4d-3dffd8e83c1f",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "30f804a5-cff2-44a9-805d-11a8bc585eee",
+      "label": "Tranche 3/3",
+      "dueDate": "2026-10-01",
+      "amountXof": 50000,
+      "position": 3
+    },
+    {
+      "id": "c54a79ec-dca7-4a1a-89f1-433e0c73b21e",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "641527d0-a6be-4b53-ac60-1396d8eefb95",
+      "label": "Tranche 1/3",
+      "dueDate": "2026-08-02",
+      "amountXof": 40000,
+      "position": 1
+    },
+    {
+      "id": "620cb0c6-eb33-4f93-9d80-986f32b53718",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "641527d0-a6be-4b53-ac60-1396d8eefb95",
+      "label": "Tranche 2/3",
+      "dueDate": "2026-09-01",
+      "amountXof": 40000,
+      "position": 2
+    },
+    {
+      "id": "ce30701c-4529-423e-925f-f2fb6709213f",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "641527d0-a6be-4b53-ac60-1396d8eefb95",
+      "label": "Tranche 3/3",
+      "dueDate": "2026-10-01",
+      "amountXof": 40000,
+      "position": 3
+    },
+    {
+      "id": "95236be0-ac48-4e0a-98c8-594a9c8a8a48",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "67cabc1c-02f8-4cf1-8db4-9c30f848b050",
+      "label": "Tranche 1/3",
+      "dueDate": "2026-08-02",
+      "amountXof": 45000,
+      "position": 1
+    },
+    {
+      "id": "d7e8728a-0d48-46f0-b275-f418a16073a6",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "67cabc1c-02f8-4cf1-8db4-9c30f848b050",
+      "label": "Tranche 2/3",
+      "dueDate": "2026-09-01",
+      "amountXof": 45000,
+      "position": 2
+    },
+    {
+      "id": "47b24861-53e5-4034-8a55-235ad9601dfa",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "67cabc1c-02f8-4cf1-8db4-9c30f848b050",
+      "label": "Tranche 3/3",
+      "dueDate": "2026-10-01",
+      "amountXof": 45000,
+      "position": 3
+    },
+    {
+      "id": "2cab140c-7424-4f1c-bfd2-bc7596d9d080",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "7d1abb6f-f5d6-4aac-b4c3-288e1ae84b78",
+      "label": "Tranche 1/3",
+      "dueDate": "2026-08-02",
+      "amountXof": 50000,
+      "position": 1
+    },
+    {
+      "id": "cdd44b83-91e3-4b34-a655-7baaf7cc595c",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "7d1abb6f-f5d6-4aac-b4c3-288e1ae84b78",
+      "label": "Tranche 2/3",
+      "dueDate": "2026-09-01",
+      "amountXof": 50000,
+      "position": 2
+    },
+    {
+      "id": "d9b9641d-fa4a-4588-b979-8ab8ca72a132",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "7d1abb6f-f5d6-4aac-b4c3-288e1ae84b78",
+      "label": "Tranche 3/3",
+      "dueDate": "2026-10-01",
+      "amountXof": 50000,
+      "position": 3
+    },
+    {
+      "id": "bcae200c-43f1-4e57-9e16-7762e1ff1757",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "5be6da48-e046-43fc-905a-62e47ae7bb19",
+      "label": "Tranche 1/3",
+      "dueDate": "2026-08-02",
+      "amountXof": 40000,
+      "position": 1
+    },
+    {
+      "id": "62b3d3a7-1e8d-4a11-b9df-f73343a98dd9",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "5be6da48-e046-43fc-905a-62e47ae7bb19",
+      "label": "Tranche 2/3",
+      "dueDate": "2026-09-01",
+      "amountXof": 40000,
+      "position": 2
+    },
+    {
+      "id": "c6935fb1-956d-4fef-8bd6-d66c9e5ed691",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "5be6da48-e046-43fc-905a-62e47ae7bb19",
+      "label": "Tranche 3/3",
+      "dueDate": "2026-10-01",
+      "amountXof": 40000,
+      "position": 3
+    }
+  ],
+  "adjustments": [
+    {
+      "id": "c71c09f6-4a08-449a-becf-7f5881a5ef20",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "5d3358cc-7db8-4781-bc1b-9c0330b06d63",
+      "amountXof": -5000,
+      "reason": "Remise d├®mo sur pr├®sentation d'un dossier complet",
+      "createdAt": "2026-06-23"
+    },
+    {
+      "id": "8689fd2e-150e-4b4a-b330-e30503bdf9db",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "59e27500-0680-4ec1-9b98-919597e56075",
+      "amountXof": -5000,
+      "reason": "Remise d├®mo sur pr├®sentation d'un dossier complet",
+      "createdAt": "2026-06-23"
+    },
+    {
+      "id": "97dffe59-d927-46d8-b758-7593f2c0964d",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "75a2d8a4-0c7f-434f-8e1a-36b53c0dd85d",
+      "amountXof": -5000,
+      "reason": "Remise d├®mo sur pr├®sentation d'un dossier complet",
+      "createdAt": "2026-06-23"
+    },
+    {
+      "id": "5c40b010-2ec2-4fcf-8f32-4aeeee289315",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "ef04815b-5f3b-4d43-938f-388bc0422f9d",
+      "amountXof": -5000,
+      "reason": "Remise d├®mo sur pr├®sentation d'un dossier complet",
+      "createdAt": "2026-06-23"
+    }
+  ],
+  "payments": [
+    {
+      "id": "9fce4e6e-5048-4f8e-9d24-0290cd7bbec6",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "c5b8c0b1-89b4-4ddd-b673-b6e956dff1ff",
+      "paidAt": "2026-08-07",
+      "amountXof": 45000,
+      "method": "cash",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-07"
+    },
+    {
+      "id": "782137b8-2b37-492b-b084-ff5f09449ad1",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "d4f4bc10-5d32-46fa-9a28-b09bb784ca76",
+      "paidAt": "2026-08-07",
+      "amountXof": 50000,
+      "method": "cash",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-07"
+    },
+    {
+      "id": "8903effd-c80a-4df7-8226-11b858641946",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "d4f4bc10-5d32-46fa-9a28-b09bb784ca76",
+      "paidAt": "2026-08-27",
+      "amountXof": 50000,
+      "method": "mobile_money",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-27"
+    },
+    {
+      "id": "ad77dbe4-c802-4133-a351-e920145be42a",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "57b69050-21b7-4664-830c-7f4ee357a906",
+      "paidAt": "2026-08-07",
+      "amountXof": 40000,
+      "method": "cash",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-07"
+    },
+    {
+      "id": "5db002f3-680a-4479-a21b-65e3d23a15d2",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "57b69050-21b7-4664-830c-7f4ee357a906",
+      "paidAt": "2026-08-27",
+      "amountXof": 40000,
+      "method": "mobile_money",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-27"
+    },
+    {
+      "id": "02e14cb0-52f5-4887-a33c-56d9bfee8e81",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "57b69050-21b7-4664-830c-7f4ee357a906",
+      "paidAt": "2026-09-16",
+      "amountXof": 40000,
+      "method": "cash",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-09-16"
+    },
+    {
+      "id": "71fb7468-8b46-4b34-82aa-38274718b19e",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "69cec2a3-0a95-4f1e-bd78-5752e1576490",
+      "paidAt": "2026-08-07",
+      "amountXof": 50000,
+      "method": "cash",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-07"
+    },
+    {
+      "id": "f5597bc1-8a85-4215-af79-5d7077dce7c0",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "1f6cd41f-76e2-43a9-a393-3df0dd9ca9fa",
+      "paidAt": "2026-08-07",
+      "amountXof": 40000,
+      "method": "cash",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-07"
+    },
+    {
+      "id": "0120bf7a-1d9d-4f89-97d5-d4d3b8234bac",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "1f6cd41f-76e2-43a9-a393-3df0dd9ca9fa",
+      "paidAt": "2026-08-27",
+      "amountXof": 40000,
+      "method": "mobile_money",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-27"
+    },
+    {
+      "id": "8d8eeffa-f005-46bb-8676-ed41bf3d6a72",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "08da3a54-72be-419f-84bf-388d4f1bd758",
+      "paidAt": "2026-08-07",
+      "amountXof": 45000,
+      "method": "cash",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-07"
+    },
+    {
+      "id": "ff270454-1bb2-401c-a00b-da6d294aaedb",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "08da3a54-72be-419f-84bf-388d4f1bd758",
+      "paidAt": "2026-08-27",
+      "amountXof": 45000,
+      "method": "mobile_money",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-27"
+    },
+    {
+      "id": "7becec43-259e-4b09-8a6a-0b84c36c0fab",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "08da3a54-72be-419f-84bf-388d4f1bd758",
+      "paidAt": "2026-09-16",
+      "amountXof": 45000,
+      "method": "cash",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-09-16"
+    },
+    {
+      "id": "4f3b825c-e66d-4fee-b21b-50497f5909cb",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "0d3bda6f-da72-4a82-82c6-724173604851",
+      "paidAt": "2026-08-07",
+      "amountXof": 40000,
+      "method": "cash",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-07"
+    },
+    {
+      "id": "48eb687c-8c26-4218-b335-a318b355dd41",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "efdaff64-d5b7-409d-9321-eb0fb23cbfe6",
+      "paidAt": "2026-08-07",
+      "amountXof": 45000,
+      "method": "cash",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-07"
+    },
+    {
+      "id": "8945275c-13a7-4d91-acf0-ff2cd9a3af6d",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "efdaff64-d5b7-409d-9321-eb0fb23cbfe6",
+      "paidAt": "2026-08-27",
+      "amountXof": 45000,
+      "method": "mobile_money",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-27"
+    },
+    {
+      "id": "1d0b2453-ded8-405d-a589-06de39d7b824",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "59e27500-0680-4ec1-9b98-919597e56075",
+      "paidAt": "2026-08-07",
+      "amountXof": 50000,
+      "method": "cash",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-07"
+    },
+    {
+      "id": "5e08d5ca-647e-4bbe-83a9-0a0b98f8edc1",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "59e27500-0680-4ec1-9b98-919597e56075",
+      "paidAt": "2026-08-27",
+      "amountXof": 50000,
+      "method": "mobile_money",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-27"
+    },
+    {
+      "id": "93f5ee7a-90fb-4855-bf15-8e614ba7777d",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "59e27500-0680-4ec1-9b98-919597e56075",
+      "paidAt": "2026-09-16",
+      "amountXof": 50000,
+      "method": "cash",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-09-16"
+    },
+    {
+      "id": "2d480cdd-9540-49d1-a739-d4e79872f6ed",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "8a3b9087-c54d-409a-8f5c-bbd5843be7cd",
+      "paidAt": "2026-08-07",
+      "amountXof": 45000,
+      "method": "cash",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-07"
+    },
+    {
+      "id": "6f4b98af-2c52-4bf5-b40c-3a934e8f82d9",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "7edebd62-bd64-41f4-b5a3-670d7c850fd8",
+      "paidAt": "2026-08-07",
+      "amountXof": 50000,
+      "method": "cash",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-07"
+    },
+    {
+      "id": "0d3d94c7-c34a-4606-aede-d52f747e3992",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "7edebd62-bd64-41f4-b5a3-670d7c850fd8",
+      "paidAt": "2026-08-27",
+      "amountXof": 50000,
+      "method": "mobile_money",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-27"
+    },
+    {
+      "id": "5dbba903-4a80-4d2a-8d1d-cfff66da9138",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "eac02ad4-3233-476d-a349-1afe83d5cfda",
+      "paidAt": "2026-08-07",
+      "amountXof": 40000,
+      "method": "cash",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-07"
+    },
+    {
+      "id": "0ef21041-db2e-4519-85e5-4ac901aac721",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "eac02ad4-3233-476d-a349-1afe83d5cfda",
+      "paidAt": "2026-08-27",
+      "amountXof": 40000,
+      "method": "mobile_money",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-27"
+    },
+    {
+      "id": "73fb3b32-8992-44be-a511-c885c7bf7a0c",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "eac02ad4-3233-476d-a349-1afe83d5cfda",
+      "paidAt": "2026-09-16",
+      "amountXof": 40000,
+      "method": "cash",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-09-16"
+    },
+    {
+      "id": "44f54c86-b30c-49b0-9980-feca3f8fb912",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "f0227ccb-eaa0-4819-95b6-f1b2d551e5b5",
+      "paidAt": "2026-08-07",
+      "amountXof": 50000,
+      "method": "cash",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-07"
+    },
+    {
+      "id": "f4a60b8a-2bb4-4c3f-861f-493e24e8ed2c",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "59e76dde-d031-4621-869b-1ae8a08e6983",
+      "paidAt": "2026-08-07",
+      "amountXof": 40000,
+      "method": "cash",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-07"
+    },
+    {
+      "id": "ab4ffe41-4844-4d1f-9d41-f08a596db265",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "59e76dde-d031-4621-869b-1ae8a08e6983",
+      "paidAt": "2026-08-27",
+      "amountXof": 40000,
+      "method": "mobile_money",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-27"
+    },
+    {
+      "id": "278fbab5-312c-405d-94e3-a80ddfa4aab1",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "ccdf7e7b-1add-46de-8d81-e8d7cd32e0e0",
+      "paidAt": "2026-08-07",
+      "amountXof": 45000,
+      "method": "cash",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-07"
+    },
+    {
+      "id": "b392246b-4b10-4c39-abf2-081346d70806",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "ccdf7e7b-1add-46de-8d81-e8d7cd32e0e0",
+      "paidAt": "2026-08-27",
+      "amountXof": 45000,
+      "method": "mobile_money",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-27"
+    },
+    {
+      "id": "21a9fda8-3951-4003-b9bf-5213bc1957f5",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "ccdf7e7b-1add-46de-8d81-e8d7cd32e0e0",
+      "paidAt": "2026-09-16",
+      "amountXof": 45000,
+      "method": "cash",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-09-16"
+    },
+    {
+      "id": "9a4a015f-6394-42a0-822b-6a5f4626e6f5",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "0b387b98-5e3e-4c39-ae3b-cf5cab4367df",
+      "paidAt": "2026-08-07",
+      "amountXof": 40000,
+      "method": "cash",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-07"
+    },
+    {
+      "id": "968ae73b-8676-425f-8bf2-540a5aef6ada",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "75a2d8a4-0c7f-434f-8e1a-36b53c0dd85d",
+      "paidAt": "2026-08-07",
+      "amountXof": 45000,
+      "method": "cash",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-07"
+    },
+    {
+      "id": "6c8ed0b9-ff87-41b5-8410-f0d69a776633",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "75a2d8a4-0c7f-434f-8e1a-36b53c0dd85d",
+      "paidAt": "2026-08-27",
+      "amountXof": 45000,
+      "method": "mobile_money",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-27"
+    },
+    {
+      "id": "c027c3d9-10b5-4747-b790-1cdf8318c238",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "61430b3c-0829-4d98-b319-b08b5795ffda",
+      "paidAt": "2026-08-07",
+      "amountXof": 50000,
+      "method": "cash",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-07"
+    },
+    {
+      "id": "9939e152-4f85-4c1b-958e-aabeb3b4ade7",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "61430b3c-0829-4d98-b319-b08b5795ffda",
+      "paidAt": "2026-08-27",
+      "amountXof": 50000,
+      "method": "mobile_money",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-27"
+    },
+    {
+      "id": "419a9699-426f-41ca-bb73-7c516fcaf8c8",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "61430b3c-0829-4d98-b319-b08b5795ffda",
+      "paidAt": "2026-09-16",
+      "amountXof": 50000,
+      "method": "cash",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-09-16"
+    },
+    {
+      "id": "0c9d6092-3a28-41d0-b04e-920311fc6087",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "6137493f-4679-4153-b3fb-a9139643b65f",
+      "paidAt": "2026-08-07",
+      "amountXof": 45000,
+      "method": "cash",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-07"
+    },
+    {
+      "id": "6413bea2-2448-425a-b79b-4154597bab14",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "c644905c-75ee-4698-96d9-97d378612662",
+      "paidAt": "2026-08-07",
+      "amountXof": 50000,
+      "method": "cash",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-07"
+    },
+    {
+      "id": "9256a075-b181-4249-a3d0-023e9cbe69ff",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "c644905c-75ee-4698-96d9-97d378612662",
+      "paidAt": "2026-08-27",
+      "amountXof": 50000,
+      "method": "mobile_money",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-27"
+    },
+    {
+      "id": "419b3bd3-e65b-42b8-8250-0685845101eb",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "df1bd21b-2dd7-4a0f-95ec-d27c22021536",
+      "paidAt": "2026-08-07",
+      "amountXof": 40000,
+      "method": "cash",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-07"
+    },
+    {
+      "id": "b783ebe5-f8f0-49da-8335-cb98980c103b",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "df1bd21b-2dd7-4a0f-95ec-d27c22021536",
+      "paidAt": "2026-08-27",
+      "amountXof": 40000,
+      "method": "mobile_money",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-27"
+    },
+    {
+      "id": "37d3e68b-90f7-4ff0-85ef-9008d9946616",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "df1bd21b-2dd7-4a0f-95ec-d27c22021536",
+      "paidAt": "2026-09-16",
+      "amountXof": 40000,
+      "method": "cash",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-09-16"
+    },
+    {
+      "id": "f8ee7dce-99b1-438c-abd7-4795adc2f695",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "297b311d-aa25-49f7-a801-23034fbc16d0",
+      "paidAt": "2026-08-07",
+      "amountXof": 50000,
+      "method": "cash",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-07"
+    },
+    {
+      "id": "f8fe96c4-8073-4ec1-805b-6686c06c2ce8",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "2e4c65c4-7fac-4d91-8aaf-22935373d708",
+      "paidAt": "2026-08-07",
+      "amountXof": 40000,
+      "method": "cash",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-07"
+    },
+    {
+      "id": "0f8b6951-7969-4ede-ab18-038131140b16",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "2e4c65c4-7fac-4d91-8aaf-22935373d708",
+      "paidAt": "2026-08-27",
+      "amountXof": 40000,
+      "method": "mobile_money",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-27"
+    },
+    {
+      "id": "fe7659a9-4316-4621-beff-f4b6b3273776",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "a9bea098-8cc8-4b14-bb64-aee1ff4319e4",
+      "paidAt": "2026-08-07",
+      "amountXof": 45000,
+      "method": "cash",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-07"
+    },
+    {
+      "id": "4746b2ff-b93a-4e58-ad9e-501cff049be8",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "a9bea098-8cc8-4b14-bb64-aee1ff4319e4",
+      "paidAt": "2026-08-27",
+      "amountXof": 45000,
+      "method": "mobile_money",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-27"
+    },
+    {
+      "id": "e8a65fe9-fbc2-44c7-b666-692fb8277c8d",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "a9bea098-8cc8-4b14-bb64-aee1ff4319e4",
+      "paidAt": "2026-09-16",
+      "amountXof": 45000,
+      "method": "cash",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-09-16"
+    },
+    {
+      "id": "f80fbc8e-a796-4d2b-9f6a-f2e09df13f40",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "ef04815b-5f3b-4d43-938f-388bc0422f9d",
+      "paidAt": "2026-08-07",
+      "amountXof": 40000,
+      "method": "cash",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-07"
+    },
+    {
+      "id": "724d2401-11a0-4c9f-9d0a-998244614b3b",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "01ff4de6-39db-4e39-80b2-b67cb6b6c530",
+      "paidAt": "2026-08-07",
+      "amountXof": 45000,
+      "method": "cash",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-07"
+    },
+    {
+      "id": "ffc7506f-9bdd-4d54-8148-872b9643f171",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "01ff4de6-39db-4e39-80b2-b67cb6b6c530",
+      "paidAt": "2026-08-27",
+      "amountXof": 45000,
+      "method": "mobile_money",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-27"
+    },
+    {
+      "id": "9f6491fc-e5e2-4eab-8aa4-0882bb305c59",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "30f804a5-cff2-44a9-805d-11a8bc585eee",
+      "paidAt": "2026-08-07",
+      "amountXof": 50000,
+      "method": "cash",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-07"
+    },
+    {
+      "id": "e08232c7-4d39-4f1c-b574-161850806b35",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "30f804a5-cff2-44a9-805d-11a8bc585eee",
+      "paidAt": "2026-08-27",
+      "amountXof": 50000,
+      "method": "mobile_money",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-27"
+    },
+    {
+      "id": "ca6b503d-0539-4afd-a534-064971bd0986",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "30f804a5-cff2-44a9-805d-11a8bc585eee",
+      "paidAt": "2026-09-16",
+      "amountXof": 50000,
+      "method": "cash",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-09-16"
+    },
+    {
+      "id": "5d5530bd-645a-4284-84a9-fb7e1194e804",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "67cabc1c-02f8-4cf1-8db4-9c30f848b050",
+      "paidAt": "2026-08-07",
+      "amountXof": 45000,
+      "method": "cash",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-07"
+    },
+    {
+      "id": "b6f36539-641b-491f-a30e-8f0b6e0ae4b3",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "7d1abb6f-f5d6-4aac-b4c3-288e1ae84b78",
+      "paidAt": "2026-08-07",
+      "amountXof": 50000,
+      "method": "cash",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-07"
+    },
+    {
+      "id": "9b354815-faca-4df8-b0ce-bf37a5c3ae98",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "7d1abb6f-f5d6-4aac-b4c3-288e1ae84b78",
+      "paidAt": "2026-08-27",
+      "amountXof": 50000,
+      "method": "mobile_money",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-27"
+    },
+    {
+      "id": "e868e0ea-61a5-4b6b-b928-b14a41f18fb6",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "5be6da48-e046-43fc-905a-62e47ae7bb19",
+      "paidAt": "2026-08-07",
+      "amountXof": 40000,
+      "method": "cash",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-07"
+    },
+    {
+      "id": "9dd5fe2c-c382-4036-9118-7e8471438cc9",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "5be6da48-e046-43fc-905a-62e47ae7bb19",
+      "paidAt": "2026-08-27",
+      "amountXof": 40000,
+      "method": "mobile_money",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-08-27"
+    },
+    {
+      "id": "2212dc4e-b685-457b-b57a-a647a9db58fa",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "studentId": "5be6da48-e046-43fc-905a-62e47ae7bb19",
+      "paidAt": "2026-09-16",
+      "amountXof": 40000,
+      "method": "cash",
+      "reference": null,
+      "recordedBy": "3f004d39-893e-4803-94d5-a24115ac109e",
+      "status": "valid",
+      "reversedOf": null,
+      "reversalReason": null,
+      "createdAt": "2026-09-16"
+    }
+  ],
+  "reminders": [],
+  "auditLog": [
+    {
+      "id": "70173136-2465-47a3-9a05-5bcdaa4a65c7",
+      "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "userId": "ebb64536-e5f8-4c64-b514-11883eacc2aa",
+      "action": "demo.seed",
+      "entity": "school",
+      "entityId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "details": {
+        "students": 40,
+        "classes": 3
+      },
+      "at": "2026-10-01"
+    }
+  ],
+  "session": {
+    "userId": "ebb64536-e5f8-4c64-b514-11883eacc2aa",
+    "email": "directeur@demo.local",
+    "fullName": "Directeur D├®mo",
+    "role": "director",
+    "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+    "isDemo": true
+  }
+}

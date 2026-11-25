@@ -1,0 +1,9 @@
+node_modules
+.next
+out
+.env*.local
+!.env.example
+data/demo-store.json
+*.tsbuildinfo
+.DS_Store
+coverage

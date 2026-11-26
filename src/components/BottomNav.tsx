@@ -9,6 +9,7 @@ const links = [
   { href: "/paiements/nouveau", label: "Paiement", icon: "+" },
   { href: "/retards", label: "Retards", icon: "!" },
   { href: "/rappels", label: "Rappels", icon: "✉" },
+  { href: "/envois/apercu", label: "Envois", icon: "➤" },
 ];
 
 export function BottomNav() {

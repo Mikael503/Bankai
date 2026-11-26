@@ -224,6 +224,12 @@ export function createLocalV2Repository(): V2Repository {
         return true;
       });
     },
+
+    async appendAudit(entry) {
+      mutate((db) => {
+        db.auditLog.push({ ...entry, id: randomUUID(), at: now() });
+      });
+    },
   };
 }
 
@@ -628,6 +634,21 @@ export function createSupabaseV2Repository(): V2Repository {
       });
       if (error) throw error;
       return data === true;
+    },
+
+    async appendAudit(entry) {
+      const db = serviceClient();
+      await db
+        .from("audit_log")
+        .insert({
+          school_id: entry.schoolId,
+          user_id: entry.userId,
+          action: entry.action,
+          entity: entry.entity,
+          entity_id: entry.entityId,
+          details: entry.details,
+        })
+        .throwOnError();
     },
   };
 }

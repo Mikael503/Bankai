@@ -31,7 +31,7 @@ export default async function RemindersPage() {
       <PageHeader title="Rappels du jour" subtitle={`Messages prêts à envoyer · ${today}`} />
       <ReminderList candidates={candidates} pendingReminders={pendingReminders} demo={isDemoMode()} />
       <p className="mt-4 text-xs text-slate-500">
-        L&apos;envoi automatique n&apos;est pas inclus dans cette version : le lien ouvre WhatsApp et la confirmation reste manuelle.
+        Le lien WhatsApp manuel reste disponible même lorsque l&apos;envoi automatique est coupé. La confirmation reste manuelle ici.
       </p>
     </>
   );

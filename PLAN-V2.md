@@ -11,7 +11,7 @@
 ## Avancement
 
 - [x] Jalon 1 — migrations, configuration, adaptateur mock et file d’envoi
-- [ ] Jalon 2 — planificateur, sécurité, aperçu et annulation
+- [x] Jalon 2 — planificateur, sécurité, aperçu et annulation
 - [ ] Jalon 3 — modèles approuvés, webhooks de livraison et tentatives
 - [ ] Jalon 4 — consentement, désabonnement et messages entrants
 - [ ] Jalon 5 — plafonds, coûts et tableau admin

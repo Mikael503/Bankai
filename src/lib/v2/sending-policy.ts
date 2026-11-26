@@ -1,0 +1,136 @@
+import { dateInTimeZone } from "@/lib/domain/dates";
+import type { ReminderCandidate } from "@/lib/domain/reminders";
+import type { Guardian } from "@/lib/types";
+import type { V2Config, V2Snapshot } from "./types";
+
+export type SendDecision = { ok: true } | { ok: false; code: string; reason: string };
+
+export const BUSINESS_TIME_ZONE = "Africa/Porto-Novo";
+
+/** Heure civile dans le fuseau métier (0-23), sans ambiguïté sur UTC. */
+export function hourInTimeZone(instant: Date, timeZone: string): number {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    hour: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(instant);
+  const hour = parts.find((part) => part.type === "hour")?.value ?? "0";
+  return Number(hour);
+}
+
+/** Plage calme pouvant chevaucher minuit (par exemple 20 h – 7 h). */
+export function isQuietHour(hour: number, start: number, end: number): boolean {
+  return start <= end ? hour >= start && hour < end : hour >= start || hour < end;
+}
+
+export function findGuardianForCandidate(
+  snapshot: V2Snapshot,
+  candidate: ReminderCandidate,
+): Guardian | undefined {
+  return snapshot.guardians.find(
+    (guardian) =>
+      guardian.studentId === candidate.studentId
+      && guardian.phoneE164 === candidate.guardianPhoneE164,
+  ) ?? snapshot.guardians.find(
+    (guardian) =>
+      guardian.studentId === candidate.studentId && guardian.isPrimary,
+  );
+}
+
+function hasCurrentConsent(snapshot: V2Snapshot, guardian: Guardian | undefined): boolean {
+  if (!guardian) return false;
+  const latest = snapshot.consentEvents
+    .filter((event) => event.guardianId === guardian.id)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+  if (latest) return latest.action === "granted";
+  return guardian.whatsappConsent;
+}
+
+/**
+ * Toutes les conditions doivent être vraies pour autoriser un envoi.
+ * En cas de doute, le message est bloqué avec une raison lisible en français.
+ */
+export function evaluateSending(
+  snapshot: V2Snapshot,
+  candidate: ReminderCandidate,
+  now: Date,
+  config: V2Config,
+  idempotencyKey?: string,
+): SendDecision {
+  const allowed =
+    config.productionSending
+    || config.allowedTestNumbers.includes(candidate.guardianPhoneE164 ?? "");
+  if (!allowed) {
+    return { ok: false, code: "sending_disabled", reason: "Envoi réel désactivé." };
+  }
+
+  if (!snapshot.platformSettings.globalSendingEnabled) {
+    return {
+      ok: false,
+      code: "global_disabled",
+      reason: "Envoi automatique désactivé sur la plateforme.",
+    };
+  }
+
+  if (!snapshot.messagingSettings.autoEnabled) {
+    return {
+      ok: false,
+      code: "school_disabled",
+      reason: "Envoi automatique désactivé pour l'école.",
+    };
+  }
+
+  const guardian = findGuardianForCandidate(snapshot, candidate);
+  if (!hasCurrentConsent(snapshot, guardian) || candidate.blockedReason === "consentement manquant") {
+    return { ok: false, code: "consent_missing", reason: "Consentement WhatsApp absent ou retiré." };
+  }
+
+  if (!candidate.guardianPhoneE164 || candidate.blockedReason === "numéro invalide") {
+    return { ok: false, code: "invalid_number", reason: "Numéro de téléphone invalide." };
+  }
+
+  if (candidate.amountXof <= 0) {
+    return { ok: false, code: "no_amount_due", reason: "Aucun montant à régler." };
+  }
+
+  const template = snapshot.templates.find(
+    (item) => item.ruleKey === candidate.ruleKey && item.approvalStatus === "approved",
+  );
+  if (!template) {
+    return { ok: false, code: "template_not_approved", reason: "Modèle de message non approuvé." };
+  }
+
+  const hour = hourInTimeZone(now, BUSINESS_TIME_ZONE);
+  if (
+    isQuietHour(
+      hour,
+      snapshot.messagingSettings.quietHoursStart,
+      snapshot.messagingSettings.quietHoursEnd,
+    )
+  ) {
+    return { ok: false, code: "quiet_hours", reason: "Heures calmes actives." };
+  }
+
+  const today = dateInTimeZone(now, BUSINESS_TIME_ZONE);
+  const month = today.slice(0, 7);
+  const active = snapshot.outbox.filter((item) => item.status !== "cancelled");
+  const sentToday = active.filter(
+    (item) => dateInTimeZone(new Date(item.createdAt), BUSINESS_TIME_ZONE) === today,
+  ).length;
+  const sentThisMonth = active.filter(
+    (item) => dateInTimeZone(new Date(item.createdAt), BUSINESS_TIME_ZONE).slice(0, 7) === month,
+  ).length;
+
+  if (
+    sentToday >= snapshot.messagingSettings.dailyCap
+    || sentThisMonth >= snapshot.messagingSettings.monthlyCap
+  ) {
+    return { ok: false, code: "cap_reached", reason: "Plafond d'envoi atteint." };
+  }
+
+  if (idempotencyKey && snapshot.outbox.some((item) => item.idempotencyKey === idempotencyKey)) {
+    return { ok: false, code: "duplicate", reason: "Message déjà planifié." };
+  }
+
+  return { ok: true };
+}

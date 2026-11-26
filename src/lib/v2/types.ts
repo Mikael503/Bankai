@@ -207,6 +207,14 @@ export interface V2Repository {
     trialEndsAt: string | null,
   ): Promise<void>;
   consumeRateLimit(key: string, windowStart: number, max: number): Promise<boolean>;
+  appendAudit(entry: {
+    schoolId: string | null;
+    userId: string;
+    action: string;
+    entity: string;
+    entityId: string | null;
+    details: Record<string, unknown>;
+  }): Promise<void>;
 }
 
 export function defaultMessagingSettings(schoolId: string): MessagingSettings {

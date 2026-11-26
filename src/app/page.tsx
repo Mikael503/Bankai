@@ -2,12 +2,29 @@ import Link from "next/link";
 import { LogoutButton } from "@/components/LogoutButton";
 import { PageHeader } from "@/components/PageHeader";
 import { computeDashboard } from "@/lib/domain/report";
+import { dateInTimeZone } from "@/lib/domain/dates";
 import { getSchoolData } from "@/lib/server/queries";
+import { capUsage } from "@/lib/v2/cost";
+import { alertLabel } from "@/lib/v2/cost-report";
+import { getV2Repository } from "@/lib/v2/repository";
 import { formatFrenchDate, formatXof, paymentMethodLabel } from "@/lib/ui";
 
 export default async function DashboardPage() {
   const { session, snapshot } = await getSchoolData();
   const dashboard = computeDashboard(snapshot);
+  const v2 = await getV2Repository().getV2Snapshot(snapshot.school.id);
+  const today = dateInTimeZone(new Date(), "Africa/Porto-Novo");
+  const monthMessages = v2.outbox.filter(
+    (item) => dateInTimeZone(new Date(item.createdAt), "Africa/Porto-Novo").slice(0, 7) === today.slice(0, 7),
+  );
+  const usage = capUsage(
+    monthMessages.length,
+    monthMessages.filter(
+      (item) => dateInTimeZone(new Date(item.createdAt), "Africa/Porto-Novo") === today,
+    ).length,
+    v2.messagingSettings.monthlyCap,
+    v2.messagingSettings.dailyCap,
+  );
 
   const cards = [
     { label: "Total attendu", value: formatXof(dashboard.totalExpectedXof) },
@@ -37,6 +54,12 @@ export default async function DashboardPage() {
         {dashboard.overdueStudents} élève{dashboard.overdueStudents > 1 ? "s" : ""} concerné{dashboard.overdueStudents > 1 ? "s" : ""} par un retard.
       </div>
 
+      {usage.alert !== "none" && (
+        <div className={`mt-3 rounded-lg p-3 text-sm ${usage.alert === "stop" ? "bg-red-50 text-red-800" : "bg-amber-50 text-amber-800"}`}>
+          {alertLabel(usage.alert)} ({usage.percent} %).
+        </div>
+      )}
+
       <nav className="mt-5 grid grid-cols-2 gap-2" aria-label="Accès rapides">
         <Link className="btn-secondary" href="/eleves">Voir les élèves</Link>
         <Link className="btn-secondary" href="/retards">Voir les retards</Link>
@@ -45,7 +68,10 @@ export default async function DashboardPage() {
         <Link className="btn-secondary" href="/annees-classes">Années et classes</Link>
         <Link className="btn-secondary" href="/import">Importer un CSV</Link>
         <Link className="btn-secondary" href="/reglages">Réglages</Link>
+        <Link className="btn-secondary" href="/consentements">Consentements</Link>
+        <Link className="btn-secondary" href="/envois/apercu">Aperçu des envois</Link>
         {session.role === "platform_admin" ? <Link className="btn-secondary" href="/admin">Admin plateforme</Link> : null}
+        {session.role === "platform_admin" ? <Link className="btn-secondary" href="/admin/couts">Coûts et plafonds</Link> : null}
       </nav>
 
       <section className="card mt-5">

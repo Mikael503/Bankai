@@ -33,6 +33,7 @@ const v2ActionSchema = z.discriminatedUnion("type", [
     action: z.enum(["granted", "withdrawn"]),
     source: z.enum(["staff", "form"]),
   }),
+  z.object({ type: z.literal("setGlobalSending"), enabled: z.boolean() }),
 ]);
 
 export type V2Action = z.infer<typeof v2ActionSchema>;
@@ -47,12 +48,32 @@ export async function submitV2Action(raw: unknown): Promise<ActionResult> {
   }
 
   const session = await getRepository().getSession();
-  if (!session?.schoolId) return { ok: false, error: "Session expirée, reconnectez-vous." };
+  if (!session) return { ok: false, error: "Session expirée, reconnectez-vous." };
+
+  const repository = getV2Repository();
+
+  if (action.type === "setGlobalSending") {
+    if (session.role !== "platform_admin") {
+      return { ok: false, error: "Réservé à l'administration de la plateforme." };
+    }
+    await repository.setGlobalSending(action.enabled);
+    await repository.appendAudit({
+      schoolId: null,
+      userId: session.userId,
+      action: action.enabled ? "platform.sending.enable" : "platform.sending.disable",
+      entity: "platform_settings",
+      entityId: null,
+      details: { enabled: action.enabled },
+    });
+    revalidatePath("/admin/couts");
+    return { ok: true };
+  }
+
+  if (!session.schoolId) return { ok: false, error: "Session expirée, reconnectez-vous." };
   if (!canAccessSchool(session, session.schoolId)) {
     return { ok: false, error: "Accès à cette école refusé." };
   }
 
-  const repository = getV2Repository();
   const schoolId = session.schoolId;
   const userId = session.userId;
 

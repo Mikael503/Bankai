@@ -115,6 +115,10 @@ export function createLocalV2Repository(): V2Repository {
 
     async appendInboundMessage(message) {
       return mutate((db) => {
+        const existing = db.inboundMessages!.find(
+          (item) => item.providerEventId === message.providerEventId,
+        );
+        if (existing) return existing;
         const entry: InboundMessage = { ...message, id: randomUUID(), receivedAt: now() };
         db.inboundMessages!.push(entry);
         return entry;
@@ -349,6 +353,7 @@ export function createSupabaseV2Repository(): V2Repository {
           id: str(row as Row, "id"),
           schoolId: str(row as Row, "school_id"),
           guardianId: str(row as Row, "guardian_id"),
+          providerEventId: str(row as Row, "provider_event_id"),
           body: str(row as Row, "body"),
           isOptOut: bool(row as Row, "is_opt_out"),
           receivedAt: str(row as Row, "received_at"),
@@ -460,21 +465,34 @@ export function createSupabaseV2Repository(): V2Repository {
       const db = serviceClient();
       const { data, error } = await db
         .from("inbound_messages")
-        .insert({
-          school_id: message.schoolId,
-          guardian_id: message.guardianId,
-          body: message.body,
-          is_opt_out: message.isOptOut,
-        })
+        .upsert(
+          {
+            school_id: message.schoolId,
+            guardian_id: message.guardianId,
+            provider_event_id: message.providerEventId,
+            body: message.body,
+            is_opt_out: message.isOptOut,
+          },
+          { onConflict: "provider_event_id", ignoreDuplicates: true },
+        )
         .select("*")
-        .single()
-        .throwOnError();
+        .maybeSingle();
       if (error) throw error;
-      const row = data as Row;
+      let row = data as Row | null;
+      if (!row) {
+        const existing = await db
+          .from("inbound_messages")
+          .select("*")
+          .eq("provider_event_id", message.providerEventId)
+          .maybeSingle();
+        row = existing.data as Row | null;
+      }
+      if (!row) throw new Error("Message entrant introuvable après insertion.");
       return {
         id: str(row, "id"),
         schoolId: str(row, "school_id"),
         guardianId: str(row, "guardian_id"),
+        providerEventId: str(row, "provider_event_id"),
         body: str(row, "body"),
         isOptOut: bool(row, "is_opt_out"),
         receivedAt: str(row, "received_at"),

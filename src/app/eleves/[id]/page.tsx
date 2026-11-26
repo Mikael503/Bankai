@@ -4,8 +4,9 @@ import { PageHeader } from "@/components/PageHeader";
 import { StudentActions } from "@/components/StudentActions";
 import { computeBalance } from "@/lib/domain/balance";
 import { allocatePaymentsToInstallments } from "@/lib/domain/installments";
-import { formatFrenchDate, formatXof, paymentMethodLabel, reminderLabel, statusClass } from "@/lib/ui";
+import { formatFrenchDate, formatFrenchDateTime, formatXof, paymentMethodLabel, reminderLabel, statusClass } from "@/lib/ui";
 import { getSchoolData } from "@/lib/server/queries";
+import { getV2Repository } from "@/lib/v2/repository";
 import type { Payment } from "@/lib/types";
 
 export default async function StudentPage({ params }: { params: Promise<{ id: string }> }) {
@@ -27,6 +28,11 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
   const balance = computeBalance({ installments, adjustments, payments }, new Date(), "Africa/Porto-Novo");
   const allocated = allocatePaymentsToInstallments(installments, balance.paidTotalXof);
   const className = snapshot.classes.find((item) => item.id === student.classId)?.name ?? "—";
+  const v2 = await getV2Repository().getV2Snapshot(snapshot.school.id);
+  const guardianIds = new Set(guardians.map((item) => item.id));
+  const inboundMessages = v2.inboundMessages
+    .filter((item) => guardianIds.has(item.guardianId))
+    .sort((a, b) => b.receivedAt.localeCompare(a.receivedAt));
 
   return (
     <>
@@ -124,6 +130,25 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-slate-600">{item.messageText}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="card mt-4">
+        <h2 className="font-bold">Messages reçus</h2>
+        {inboundMessages.length === 0 ? (
+          <p className="mt-2 text-sm text-slate-600">Aucun message reçu du parent.</p>
+        ) : (
+          <ul className="mt-3 divide-y divide-slate-100 text-sm">
+            {inboundMessages.map((item) => (
+              <li key={item.id} className="py-2">
+                <p className="text-xs text-slate-500">
+                  {formatFrenchDateTime(item.receivedAt, "Africa/Porto-Novo")}
+                  {item.isOptOut ? " · Désabonnement" : ""}
+                </p>
+                <p className="mt-1">{item.body.slice(0, 300)}</p>
               </li>
             ))}
           </ul>

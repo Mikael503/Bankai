@@ -82,6 +82,7 @@ export interface InboundMessage {
   id: string;
   schoolId: string;
   guardianId: string;
+  providerEventId: string;
   body: string;
   isOptOut: boolean;
   receivedAt: string;

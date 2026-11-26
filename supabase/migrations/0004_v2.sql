@@ -65,6 +65,7 @@ create table inbound_messages (
   id uuid primary key default gen_random_uuid(),
   school_id uuid not null references schools(id) on delete cascade,
   guardian_id uuid not null references guardians(id) on delete cascade,
+  provider_event_id text not null unique,
   body text not null,
   is_opt_out boolean not null default false,
   received_at timestamptz not null default now()

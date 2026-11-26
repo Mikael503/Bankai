@@ -11,6 +11,7 @@ const links = [
   { href: "/rappels", label: "Rappels", icon: "✉" },
   { href: "/envois/apercu", label: "Envois", icon: "➤" },
   { href: "/messages", label: "Messages", icon: "◉" },
+  { href: "/consentements", label: "Accords", icon: "✓" },
 ];
 
 export function BottomNav() {
@@ -26,7 +27,7 @@ export function BottomNav() {
             <li key={link.href} className="flex-1">
               <Link
                 href={link.href}
-                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${
+                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-[10px] font-semibold ${
                   active ? "text-brand-600" : "text-slate-500"
                 }`}
               >

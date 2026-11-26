@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { canAccessSchool } from "@/lib/domain/access";
+import { dateInTimeZone } from "@/lib/domain/dates";
 import { getRepository } from "@/lib/repository";
 import { getV2Repository } from "@/lib/v2/repository";
 import { firstValidationMessage } from "@/lib/validation";
@@ -26,6 +27,12 @@ const v2ActionSchema = z.discriminatedUnion("type", [
     }),
   }),
   z.object({ type: z.literal("approveTemplate"), templateId: uuid }),
+  z.object({
+    type: z.literal("recordConsent"),
+    guardianId: uuid,
+    action: z.enum(["granted", "withdrawn"]),
+    source: z.enum(["staff", "form"]),
+  }),
 ]);
 
 export type V2Action = z.infer<typeof v2ActionSchema>;
@@ -94,10 +101,53 @@ export async function submitV2Action(raw: unknown): Promise<ActionResult> {
     }
     await repository.setTemplateApproval(action.templateId, "approved");
     await audit(null, "template.approve");
+  } else if (action.type === "recordConsent") {
+    const snapshot = await repository.getV2Snapshot(schoolId);
+    const guardian = snapshot.guardians.find(
+      (item) => item.id === action.guardianId && item.schoolId === schoolId,
+    );
+    if (!guardian) return { ok: false, error: "Parent introuvable." };
+
+    await repository.recordConsent({
+      schoolId,
+      guardianId: guardian.id,
+      action: action.action,
+      source: action.source,
+      recordedBy: userId,
+    });
+    await repository.updateGuardianConsent(
+      guardian.id,
+      action.action === "granted",
+      action.action === "granted"
+        ? dateInTimeZone(new Date(), "Africa/Porto-Novo")
+        : null,
+    );
+
+    if (action.action === "withdrawn") {
+      for (const message of snapshot.outbox.filter(
+        (item) => item.guardianId === guardian.id && item.status === "scheduled",
+      )) {
+        await repository.updateOutbox(message.id, {
+          status: "cancelled",
+          lastErrorCode: "consent_missing",
+        });
+      }
+    }
+
+    await repository.appendAudit({
+      schoolId,
+      userId,
+      action: `consent.${action.action}`,
+      entity: "guardian",
+      entityId: guardian.id,
+      details: { source: action.source },
+    });
+    revalidatePath(`/eleves/${guardian.studentId}`);
   }
 
   revalidatePath("/envois/apercu");
   revalidatePath("/reglages");
   revalidatePath("/messages");
+  revalidatePath("/consentements");
   return { ok: true };
 }

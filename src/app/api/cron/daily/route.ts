@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { readV2Config } from "@/lib/v2/config";
+import { createWhatsAppGateway } from "@/lib/v2/gateways/whatsapp";
 import { getV2Repository } from "@/lib/v2/repository";
-import { runDailyScheduler } from "@/lib/v2/scheduler";
+import { dispatchDueMessages, runDailyScheduler } from "@/lib/v2/scheduler";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,15 @@ export async function GET(request: Request) {
     return NextResponse.json({ ok: false, error: "Non autorisé." }, { status: 401 });
   }
 
-  const result = await runDailyScheduler(getV2Repository(), config, new Date());
-  return NextResponse.json({ ok: true, ...result });
+  const repository = getV2Repository();
+  const now = new Date();
+  const planned = await runDailyScheduler(repository, config, now);
+  const gateway = createWhatsAppGateway({
+    adapter: config.whatsappAdapter,
+    enabled: config.productionSending || config.allowedTestNumbers.length > 0,
+    url: config.whatsappApiUrl,
+    token: config.whatsappApiToken,
+  });
+  const dispatched = await dispatchDueMessages(repository, gateway, config, now);
+  return NextResponse.json({ ok: true, planned, dispatched });
 }

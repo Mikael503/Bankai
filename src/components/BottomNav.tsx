@@ -10,6 +10,7 @@ const links = [
   { href: "/retards", label: "Retards", icon: "!" },
   { href: "/rappels", label: "Rappels", icon: "✉" },
   { href: "/envois/apercu", label: "Envois", icon: "➤" },
+  { href: "/messages", label: "Messages", icon: "◉" },
 ];
 
 export function BottomNav() {

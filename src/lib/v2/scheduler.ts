@@ -1,5 +1,7 @@
 import { getReminderCandidates, type ReminderCandidate } from "@/lib/domain/reminders";
 import { dateInTimeZone } from "@/lib/domain/dates";
+import { nextAttempt } from "./delivery";
+import type { WhatsAppGateway } from "./gateways/whatsapp";
 import { makeIdempotencyKey } from "./idempotency";
 import { BUSINESS_TIME_ZONE, evaluateSending, findGuardianForCandidate, type SendDecision } from "./sending-policy";
 import type { OutboxCandidate, V2Config, V2Repository, V2Snapshot } from "./types";
@@ -86,4 +88,93 @@ export async function runDailyScheduler(
   }
 
   return { inserted, skipped };
+}
+
+export interface DispatchResult {
+  sent: number;
+  failed: number;
+  skipped: number;
+}
+
+/**
+ * Décharge de la file : nouvelle vérification des règles juste avant l'appel réseau,
+ * puis mise à jour du statut. Le mock rend le circuit complet testable sans envoi réel.
+ */
+export async function dispatchDueMessages(
+  repository: V2Repository,
+  gateway: WhatsAppGateway,
+  config: V2Config,
+  now: Date,
+): Promise<DispatchResult> {
+  let sent = 0;
+  let failed = 0;
+  let skipped = 0;
+
+  for (const schoolId of await repository.listSchoolIds()) {
+    const snapshot = await repository.getV2Snapshot(schoolId);
+    const due = snapshot.outbox.filter(
+      (message) =>
+        message.status === "scheduled"
+        && Date.parse(message.scheduledFor) <= now.getTime(),
+    );
+
+    for (const message of due) {
+      const candidate: ReminderCandidate = {
+        studentId: message.studentId,
+        studentName: "Élève",
+        className: "",
+        guardianName: "",
+        guardianPhoneE164: message.phoneE164,
+        installmentId: message.installmentId ?? "",
+        dueDate: message.scheduledFor.slice(0, 10),
+        ruleKey: message.ruleKey === "receipt" ? "late" : message.ruleKey,
+        amountXof: 1,
+        messageText: message.messageText,
+        blockedReason: null,
+      };
+      const decision = evaluateSending(
+        { ...snapshot, outbox: snapshot.outbox.filter((item) => item.id !== message.id) },
+        candidate,
+        now,
+        config,
+      );
+
+      if (!decision.ok) {
+        await repository.updateOutbox(message.id, {
+          status: "cancelled",
+          lastErrorCode: decision.code,
+        });
+        skipped += 1;
+        continue;
+      }
+
+      const result = await gateway.send({
+        idempotencyKey: message.idempotencyKey,
+        phoneE164: message.phoneE164,
+        message: message.messageText,
+        schoolName: snapshot.school.name,
+      });
+
+      if (result.ok) {
+        await repository.updateOutbox(message.id, {
+          status: "sent",
+          providerMessageId: result.providerMessageId ?? null,
+          attempts: message.attempts + 1,
+        });
+        sent += 1;
+        continue;
+      }
+
+      const next = nextAttempt(message, result.errorCode ?? "temporary", now.getTime());
+      await repository.updateOutbox(message.id, {
+        status: next.status,
+        attempts: next.attempts,
+        lastErrorCode: result.errorCode ?? "temporary",
+        scheduledFor: next.retryAt ?? message.scheduledFor,
+      });
+      failed += 1;
+    }
+  }
+
+  return { sent, failed, skipped };
 }

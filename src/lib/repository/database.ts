@@ -14,6 +14,18 @@ import type {
   Session,
   Student,
 } from "@/lib/types";
+import type {
+  ConsentEvent,
+  GatewayEvent,
+  InboundMessage,
+  MessageEvent,
+  MessageTemplate,
+  MessagingSettings,
+  OutboxMessage,
+  PlatformSettings,
+  RateLimitHit,
+  SubscriptionInvoice,
+} from "@/lib/v2/types";
 
 /** Shape of the JSON store used by the local demo repository. */
 export interface Database {
@@ -31,4 +43,15 @@ export interface Database {
   reminders: Reminder[];
   auditLog: AuditEntry[];
   session: Session | null;
+  /** Champs V2 optionnels : les anciennes sauvegardes restent lisibles. */
+  messagingSettings?: MessagingSettings[];
+  templates?: MessageTemplate[];
+  outbox?: OutboxMessage[];
+  messageEvents?: MessageEvent[];
+  inboundMessages?: InboundMessage[];
+  consentEvents?: ConsentEvent[];
+  invoices?: SubscriptionInvoice[];
+  gatewayEvents?: GatewayEvent[];
+  platformSettings?: PlatformSettings;
+  rateLimitHits?: RateLimitHit[];
 }

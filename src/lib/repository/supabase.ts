@@ -49,8 +49,8 @@ async function token(): Promise<string | null> {
   return store.get(ACCESS_COOKIE)?.value ?? null;
 }
 
-async function scopedClient(): Promise<SupabaseClient> {
-  return client(await token());
+async function scopedClient(forcedToken?: string): Promise<SupabaseClient> {
+  return client(forcedToken ?? await token());
 }
 
 async function adminClient(): Promise<SupabaseClient> {
@@ -228,7 +228,9 @@ async function insertGuardians(
   if (rows.length > 0) await db.from("guardians").insert(rows).throwOnError();
 }
 
-export function createSupabaseRepository(): AppRepository {
+/** Un jeton forcé permet au cron et aux webhooks de lire sans cookie de session. */
+export function createSupabaseRepository(forcedToken?: string): AppRepository {
+  const scoped = () => scopedClient(forcedToken);
   return {
     isDemo: () => false,
     async getSession() {
@@ -272,7 +274,7 @@ export function createSupabaseRepository(): AppRepository {
       };
     },
     async getSnapshot(schoolId): Promise<SchoolSnapshot> {
-      const db = await scopedClient();
+      const db = await scoped();
       const [school, profiles, years, classes, students, guardians, fees, installments, adjustments, payments, reminders, auditLog] =
         await Promise.all([
           db.from("schools").select("*").eq("id", schoolId).single().throwOnError(),
@@ -314,7 +316,7 @@ export function createSupabaseRepository(): AppRepository {
       };
     },
     async apply(schoolId, userId, action: DomainAction) {
-      const db = await scopedClient();
+      const db = await scoped();
       const now = new Date().toISOString();
       const today = dateInTimeZone(new Date(), process.env.APP_TIMEZONE || "Africa/Porto-Novo");
 

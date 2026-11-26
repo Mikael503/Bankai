@@ -45,12 +45,16 @@ export function readDatabase(): Database {
   return parseJson(readFileSync(storePath(), "utf8"));
 }
 
-function loadDatabase(): Database {
+export function loadDatabase(): Database {
   try {
     return readDatabase();
   } catch {
     return parseJson(readFileSync(fixturePath(), "utf8"));
   }
+}
+
+export function saveDatabase(database: Database): void {
+  persist(database);
 }
 
 function persist(database: Database): void {

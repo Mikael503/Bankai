@@ -1,0 +1,222 @@
+import type { ReminderRuleKey, SchoolSnapshot } from "@/lib/types";
+
+export type V2RuleKey = ReminderRuleKey | "receipt";
+export type OutboxStatus =
+  | "scheduled"
+  | "cancelled"
+  | "sending"
+  | "sent"
+  | "delivered"
+  | "read"
+  | "failed";
+export type ApprovalStatus = "pending" | "approved" | "rejected";
+export type ConsentAction = "granted" | "withdrawn";
+export type ConsentSource = "form" | "staff" | "inbound";
+export type InvoiceStatus = "due" | "paid" | "cancelled";
+export type V2SubscriptionStatus = "trial" | "active" | "past_due" | "suspended";
+
+export interface MessagingSettings {
+  schoolId: string;
+  autoEnabled: boolean;
+  sendHour: number;
+  quietHoursStart: number;
+  quietHoursEnd: number;
+  dailyCap: number;
+  monthlyCap: number;
+}
+
+export interface MessageTemplate {
+  id: string;
+  schoolId: string;
+  ruleKey: V2RuleKey;
+  providerTemplateName: string;
+  language: string;
+  variables: string[];
+  approvalStatus: ApprovalStatus;
+  createdAt: string;
+}
+
+export interface OutboxMessage {
+  id: string;
+  schoolId: string;
+  studentId: string;
+  guardianId: string;
+  installmentId: string | null;
+  ruleKey: V2RuleKey;
+  idempotencyKey: string;
+  scheduledFor: string;
+  status: OutboxStatus;
+  providerMessageId: string | null;
+  attempts: number;
+  lastErrorCode: string | null;
+  costEstimateXof: number;
+  messageText: string;
+  phoneE164: string;
+  createdAt: string;
+}
+
+export interface OutboxCandidate {
+  schoolId: string;
+  studentId: string;
+  guardianId: string;
+  installmentId: string | null;
+  ruleKey: V2RuleKey;
+  idempotencyKey: string;
+  messageText: string;
+  phoneE164: string;
+  costEstimateXof: number;
+  scheduledFor: string;
+}
+
+export interface MessageEvent {
+  id: string;
+  schoolId: string;
+  outboxMessageId: string;
+  providerEventId: string;
+  eventType: "sent" | "delivered" | "read" | "failed";
+  errorCode: string | null;
+  receivedAt: string;
+}
+
+export interface InboundMessage {
+  id: string;
+  schoolId: string;
+  guardianId: string;
+  body: string;
+  isOptOut: boolean;
+  receivedAt: string;
+}
+
+export interface ConsentEvent {
+  id: string;
+  schoolId: string;
+  guardianId: string;
+  action: ConsentAction;
+  source: ConsentSource;
+  recordedBy: string;
+  createdAt: string;
+}
+
+export interface SubscriptionInvoice {
+  id: string;
+  schoolId: string;
+  periodStart: string;
+  periodEnd: string;
+  amountXof: number;
+  status: InvoiceStatus;
+  gatewayReference: string | null;
+  paidAt: string | null;
+  createdAt: string;
+}
+
+export interface GatewayEvent {
+  id: string;
+  schoolId: string | null;
+  invoiceId: string | null;
+  providerEventId: string;
+  eventType: string;
+  processed: boolean;
+  receivedAt: string;
+}
+
+export interface PlatformSettings {
+  globalSendingEnabled: boolean;
+  messageRateXof: number;
+}
+
+export interface RateLimitHit {
+  key: string;
+  windowStart: number;
+  count: number;
+}
+
+export interface V2Snapshot extends SchoolSnapshot {
+  messagingSettings: MessagingSettings;
+  templates: MessageTemplate[];
+  outbox: OutboxMessage[];
+  messageEvents: MessageEvent[];
+  inboundMessages: InboundMessage[];
+  consentEvents: ConsentEvent[];
+  invoices: SubscriptionInvoice[];
+  gatewayEvents: GatewayEvent[];
+  platformSettings: PlatformSettings;
+}
+
+export interface V2Config {
+  productionSending: boolean;
+  allowedTestNumbers: string[];
+  whatsappAdapter: "mock" | "http";
+  whatsappApiUrl: string;
+  whatsappApiToken: string;
+  paymentGateway: "mock" | "http";
+  paymentApiUrl: string;
+  paymentApiKey: string;
+  messageRateXof: number;
+  subscriptionPriceXof: number;
+  monthlyCap: number;
+  dailyCap: number;
+  graceDays: number;
+  retentionEventsDays: number;
+  retentionConsentMonths: number;
+  rateLimitWindowSeconds: number;
+  rateLimitMaxRequests: number;
+  cronSecret: string;
+  whatsappWebhookSecret: string;
+  paymentWebhookSecret: string;
+}
+
+export interface V2Repository {
+  listSchoolIds(): Promise<string[]>;
+  getV2Snapshot(schoolId: string): Promise<V2Snapshot>;
+  insertOutbox(message: OutboxCandidate): Promise<boolean>;
+  updateOutbox(key: string, patch: Partial<OutboxMessage>): Promise<void>;
+  appendMessageEvent(
+    event: Omit<MessageEvent, "id" | "receivedAt">,
+  ): Promise<boolean>;
+  appendInboundMessage(
+    message: Omit<InboundMessage, "id" | "receivedAt">,
+  ): Promise<InboundMessage>;
+  recordConsent(event: Omit<ConsentEvent, "id" | "createdAt">): Promise<void>;
+  updateGuardianConsent(
+    guardianId: string,
+    consent: boolean,
+    date: string | null,
+  ): Promise<void>;
+  createInvoice(
+    invoice: Omit<
+      SubscriptionInvoice,
+      "id" | "createdAt" | "status" | "paidAt" | "gatewayReference"
+    >,
+  ): Promise<SubscriptionInvoice>;
+  markInvoicePaid(input: {
+    providerEventId: string;
+    gatewayReference: string;
+  }): Promise<SubscriptionInvoice | null>;
+  appendGatewayEvent(
+    event: Omit<GatewayEvent, "id" | "receivedAt" | "processed">,
+  ): Promise<boolean>;
+  setMessagingSettings(
+    schoolId: string,
+    patch: Partial<MessagingSettings>,
+  ): Promise<void>;
+  setTemplateApproval(templateId: string, status: ApprovalStatus): Promise<void>;
+  setGlobalSending(enabled: boolean): Promise<void>;
+  setSchoolSubscription(
+    schoolId: string,
+    status: V2SubscriptionStatus,
+    trialEndsAt: string | null,
+  ): Promise<void>;
+  consumeRateLimit(key: string, windowStart: number, max: number): Promise<boolean>;
+}
+
+export function defaultMessagingSettings(schoolId: string): MessagingSettings {
+  return {
+    schoolId,
+    autoEnabled: false,
+    sendHour: 8,
+    quietHoursStart: 20,
+    quietHoursEnd: 7,
+    dailyCap: 20,
+    monthlyCap: 100,
+  };
+}

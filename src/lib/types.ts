@@ -1,6 +1,6 @@
 export type ID = string;
 export type Role = "director" | "secretary";
-export type SubscriptionStatus = "trial" | "active" | "suspended";
+export type SubscriptionStatus = "trial" | "active" | "past_due" | "suspended";
 export type StudentStatus = "active" | "left";
 export type PaymentMethod = "cash" | "mobile_money" | "other";
 export type PaymentStatus = "valid" | "reversed";

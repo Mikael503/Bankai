@@ -8,6 +8,20 @@
 
 **Tech Stack:** Next.js 15 App Router, TypeScript, Tailwind, Supabase Postgres/Auth/RLS, zod, Vitest, Vercel Cron, HMAC-SHA256.
 
+## Avancement
+
+- [x] Jalon 1 — migrations, configuration, adaptateur mock et file d’envoi
+- [ ] Jalon 2 — planificateur, sécurité, aperçu et annulation
+- [ ] Jalon 3 — modèles approuvés, webhooks de livraison et tentatives
+- [ ] Jalon 4 — consentement, désabonnement et messages entrants
+- [ ] Jalon 5 — plafonds, coûts et tableau admin
+- [ ] Jalon 6 — abonnements et passerelle de paiement
+- [ ] Jalon 7 — durcissement, tests complets et documentation
+
+Corrections appliquées pendant l’implémentation (approuvées) : le cron traite toutes les écoles via `listSchoolIds()`, l’heure est calculée avec un formateur dédié, la date d’idempotence est la date civile de Porto-Novo, et `past_due` est ajouté dès la migration 0004.
+
+---
+
 ## Global Constraints
 
 - Interface 100 % française ; montants entiers affichés « 10 000 FCFA » ; fuseau métier `Africa/Porto-Novo`.

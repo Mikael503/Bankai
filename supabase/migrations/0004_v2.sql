@@ -108,6 +108,7 @@ create table platform_settings (
   id boolean primary key default true check (id),
   global_sending_enabled boolean not null default false,
   message_rate_xof integer not null default 0,
+  grace_days integer not null default 7 check (grace_days between 0 and 365),
   created_at timestamptz not null default now()
 );
 

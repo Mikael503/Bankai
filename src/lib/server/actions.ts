@@ -3,7 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getRepository, isDemoMode } from "@/lib/repository";
+import { readV2Config } from "@/lib/v2/config";
+import { getV2Repository } from "@/lib/v2/repository";
+import { advanceSubscription } from "@/lib/v2/subscription";
 import { buildReceiptMessage } from "@/lib/domain/reminders";
+import { dateInTimeZone } from "@/lib/domain/dates";
 import { canAccessSchool, canPerformAction } from "@/lib/domain/access";
 import { firstValidationMessage, parseDomainAction, parseGlobalAction } from "@/lib/validation";
 import type { DomainAction, GlobalAction, Session } from "@/lib/types";
@@ -69,6 +73,22 @@ export async function submitDomainAction(raw: unknown): Promise<ActionResult> {
   if (!canAccessSchool(session, session.schoolId)) return { ok: false, error: "Accès refusé à cette école." };
   if (!canPerformAction(session, action.type)) {
     return { ok: false, error: "Cette action est réservée au directeur." };
+  }
+
+  const v2 = await getV2Repository().getV2Snapshot(session.schoolId);
+  const access = advanceSubscription(
+    {
+      subscriptionStatus: v2.school.subscriptionStatus ?? "trial",
+      trialEndsAt: v2.school.trialEndsAt ?? null,
+    },
+    dateInTimeZone(new Date(), "Africa/Porto-Novo"),
+    v2.platformSettings.graceDays ?? readV2Config().graceDays,
+  );
+  if (access.readOnly) {
+    return {
+      ok: false,
+      error: "Compte suspendu : lecture seule. Régularisez l'abonnement pour écrire à nouveau.",
+    };
   }
 
   try {

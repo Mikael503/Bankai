@@ -3,13 +3,21 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { submitGlobalAction } from "@/lib/server/actions";
+import { submitV2Action } from "@/lib/server/v2-actions";
 import type { School, SubscriptionStatus } from "@/lib/types";
 
-export function AdminForm({ schools }: { schools: School[] }) {
+export function AdminForm({
+  schools,
+  graceDays,
+}: {
+  schools: School[];
+  graceDays: number;
+}) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [days, setDays] = useState(graceDays);
   const [form, setForm] = useState({
     name: "",
     phone: "",
@@ -33,6 +41,32 @@ export function AdminForm({ schools }: { schools: School[] }) {
     });
   }
 
+  function runV2(action: unknown, message: string) {
+    setError(null);
+    setNotice(null);
+    startTransition(async () => {
+      const result = await submitV2Action(action);
+      if (!result.ok) setError(result.error ?? "Erreur.");
+      else {
+        setNotice(message);
+        router.refresh();
+      }
+    });
+  }
+
+  function saveGraceDays() {
+    setError(null);
+    setNotice(null);
+    startTransition(async () => {
+      const result = await submitV2Action({ type: "setGraceDays", days });
+      if (!result.ok) setError(result.error ?? "Erreur.");
+      else {
+        setNotice("Délai de grâce enregistré.");
+        router.refresh();
+      }
+    });
+  }
+
   return (
     <div className="space-y-4">
       {error ? <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
@@ -42,8 +76,27 @@ export function AdminForm({ schools }: { schools: School[] }) {
         <h2 className="font-bold">Écoles</h2>
         {schools.length === 0 ? <p className="text-sm text-slate-600">Aucune école.</p> : null}
         {schools.map((school) => (
-          <SchoolRow key={school.id} school={school} pending={pending} run={run} />
+          <SchoolRow key={school.id} school={school} pending={pending} run={run} runV2={runV2} />
         ))}
+      </section>
+
+      <section className="card space-y-3">
+        <h2 className="font-bold">Délai de grâce des abonnements</h2>
+        <p className="text-sm text-slate-600">
+          Nombre de jours pendant lesquels l&apos;école peut encore écrire après une échéance non réglée.
+        </p>
+        <input
+          className="input"
+          type="number"
+          min={0}
+          max={365}
+          aria-label="Délai de grâce en jours"
+          value={days}
+          onChange={(event) => setDays(Number(event.target.value))}
+        />
+        <button className="btn-secondary" type="button" disabled={pending} onClick={saveGraceDays}>
+          Enregistrer le délai de grâce
+        </button>
       </section>
 
       <section className="card space-y-3">
@@ -58,6 +111,7 @@ export function AdminForm({ schools }: { schools: School[] }) {
         <select className="input" value={form.subscriptionStatus} onChange={(event) => setForm({ ...form, subscriptionStatus: event.target.value as SubscriptionStatus })}>
           <option value="trial">Essai</option>
           <option value="active">Actif</option>
+          <option value="past_due">En retard</option>
           <option value="suspended">Suspendu</option>
         </select>
         <input className="input" type="date" aria-label="Fin de l'essai" value={form.trialEndsAt} onChange={(event) => setForm({ ...form, trialEndsAt: event.target.value })} />
@@ -78,10 +132,12 @@ function SchoolRow({
   school,
   pending,
   run,
+  runV2,
 }: {
   school: School;
   pending: boolean;
   run: (action: unknown, message: string) => void;
+  runV2: (action: unknown, message: string) => void;
 }) {
   const [status, setStatus] = useState<SubscriptionStatus>(school.subscriptionStatus);
   const [trialEndsAt, setTrialEndsAt] = useState(school.trialEndsAt ?? "");
@@ -94,6 +150,7 @@ function SchoolRow({
         <select className="input" value={status} onChange={(event) => setStatus(event.target.value as SubscriptionStatus)}>
           <option value="trial">Essai</option>
           <option value="active">Actif</option>
+          <option value="past_due">En retard</option>
           <option value="suspended">Suspendu</option>
         </select>
         <input className="input" type="date" aria-label={`Fin d'essai de ${school.name}`} value={trialEndsAt} onChange={(event) => setTrialEndsAt(event.target.value)} />
@@ -108,6 +165,17 @@ function SchoolRow({
         type="button"
       >
         Enregistrer l&apos;abonnement
+      </button>
+      <button
+        className="btn-secondary mt-2 w-full"
+        disabled={pending}
+        onClick={() => runV2(
+          { type: "generateInvoice", schoolId: school.id },
+          "Facture générée.",
+        )}
+        type="button"
+      >
+        Générer la facture
       </button>
     </div>
   );

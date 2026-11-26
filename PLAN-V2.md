@@ -15,7 +15,7 @@
 - [x] Jalon 3 — modèles approuvés, webhooks de livraison et tentatives
 - [x] Jalon 4 — consentement, désabonnement et messages entrants
 - [x] Jalon 5 — plafonds, coûts et tableau admin
-- [ ] Jalon 6 — abonnements et passerelle de paiement
+- [x] Jalon 6 — abonnements et passerelle de paiement
 - [ ] Jalon 7 — durcissement, tests complets et documentation
 
 Corrections appliquées pendant l’implémentation (approuvées) : le cron traite toutes les écoles via `listSchoolIds()`, l’heure est calculée avec un formateur dédié, la date d’idempotence est la date civile de Porto-Novo, et `past_due` est ajouté dès la migration 0004.

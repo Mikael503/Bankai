@@ -7,6 +7,7 @@ import type { Database } from "@/lib/repository/database";
 import type { SchoolSnapshot } from "@/lib/types";
 import {
   defaultMessagingSettings,
+  defaultPlatformSettings,
   type ConsentEvent,
   type GatewayEvent,
   type InboundMessage,
@@ -28,7 +29,7 @@ function normalize(db: Database): Database {
   db.consentEvents ??= [];
   db.invoices ??= [];
   db.gatewayEvents ??= [];
-  db.platformSettings ??= { globalSendingEnabled: false, messageRateXof: 0 };
+  db.platformSettings ??= defaultPlatformSettings();
   db.rateLimitHits ??= [];
   return db;
 }
@@ -68,7 +69,7 @@ export function createLocalV2Repository(): V2Repository {
         gatewayEvents: db.gatewayEvents!.filter(
           (item) => item.schoolId === schoolId || item.schoolId === null,
         ),
-        platformSettings: { ...db.platformSettings! },
+        platformSettings: { ...defaultPlatformSettings(), ...db.platformSettings! },
       };
     },
 
@@ -168,6 +169,13 @@ export function createLocalV2Repository(): V2Repository {
       });
     },
 
+    async setInvoiceGatewayReference(invoiceId, reference) {
+      mutate((db) => {
+        const invoice = db.invoices!.find((item) => item.id === invoiceId);
+        if (invoice) invoice.gatewayReference = reference;
+      });
+    },
+
     async appendGatewayEvent(event) {
       return mutate((db) => {
         if (db.gatewayEvents!.some((item) => item.providerEventId === event.providerEventId)) {
@@ -201,6 +209,12 @@ export function createLocalV2Repository(): V2Repository {
     async setGlobalSending(enabled) {
       mutate((db) => {
         db.platformSettings!.globalSendingEnabled = enabled;
+      });
+    },
+
+    async setGraceDays(days) {
+      mutate((db) => {
+        db.platformSettings!.graceDays = days;
       });
     },
 
@@ -391,8 +405,9 @@ export function createSupabaseV2Repository(): V2Repository {
           ? {
               globalSendingEnabled: bool(platform.data as Row, "global_sending_enabled"),
               messageRateXof: num(platform.data as Row, "message_rate_xof"),
+              graceDays: num(platform.data as Row, "grace_days") || 7,
             }
-          : { globalSendingEnabled: false, messageRateXof: 0 },
+          : defaultPlatformSettings(),
       };
     },
 
@@ -578,6 +593,15 @@ export function createSupabaseV2Repository(): V2Repository {
       };
     },
 
+    async setInvoiceGatewayReference(invoiceId, reference) {
+      const db = serviceClient();
+      await db
+        .from("subscription_invoices")
+        .update({ gateway_reference: reference })
+        .eq("id", invoiceId)
+        .throwOnError();
+    },
+
     async appendGatewayEvent(event) {
       const db = serviceClient();
       const { data, error } = await db
@@ -632,6 +656,11 @@ export function createSupabaseV2Repository(): V2Repository {
     async setGlobalSending(enabled) {
       const db = serviceClient();
       await db.from("platform_settings").update({ global_sending_enabled: enabled }).eq("id", true).throwOnError();
+    },
+
+    async setGraceDays(days) {
+      const db = serviceClient();
+      await db.from("platform_settings").update({ grace_days: days }).eq("id", true).throwOnError();
     },
 
     async setSchoolSubscription(schoolId, status, trialEndsAt) {

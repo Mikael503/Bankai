@@ -1,6 +1,7 @@
 import { dateInTimeZone } from "@/lib/domain/dates";
 import type { ReminderCandidate } from "@/lib/domain/reminders";
 import type { Guardian } from "@/lib/types";
+import { advanceSubscription } from "./subscription";
 import type { V2Config, V2Snapshot } from "./types";
 
 export type SendDecision = { ok: true } | { ok: false; code: string; reason: string };
@@ -69,6 +70,22 @@ export function evaluateSending(
       ok: false,
       code: "global_disabled",
       reason: "Envoi automatique désactivé sur la plateforme.",
+    };
+  }
+
+  const access = advanceSubscription(
+    {
+      subscriptionStatus: snapshot.school.subscriptionStatus ?? "trial",
+      trialEndsAt: snapshot.school.trialEndsAt ?? null,
+    },
+    dateInTimeZone(now, BUSINESS_TIME_ZONE),
+    snapshot.platformSettings.graceDays ?? config.graceDays,
+  );
+  if (!access.sendingEnabled) {
+    return {
+      ok: false,
+      code: "subscription_inactive",
+      reason: "Abonnement inactif ou en retard : envois automatiques suspendus.",
     };
   }
 

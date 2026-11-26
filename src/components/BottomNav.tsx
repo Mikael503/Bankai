@@ -12,6 +12,7 @@ const links = [
   { href: "/envois/apercu", label: "Envois", icon: "➤" },
   { href: "/messages", label: "Messages", icon: "◉" },
   { href: "/consentements", label: "Accords", icon: "✓" },
+  { href: "/abonnement", label: "Abonnement", icon: "★" },
 ];
 
 export function BottomNav() {

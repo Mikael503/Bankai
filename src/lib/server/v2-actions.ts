@@ -5,7 +5,11 @@ import { z } from "zod";
 import { canAccessSchool } from "@/lib/domain/access";
 import { dateInTimeZone } from "@/lib/domain/dates";
 import { getRepository } from "@/lib/repository";
+import { readV2Config } from "@/lib/v2/config";
+import { createPaymentGateway } from "@/lib/v2/gateways/payment";
+import { confirmPaidInvoice } from "@/lib/v2/payment";
 import { getV2Repository } from "@/lib/v2/repository";
+import { advanceSubscription, nextBillingPeriod } from "@/lib/v2/subscription";
 import { firstValidationMessage } from "@/lib/validation";
 import type { ActionResult } from "./actions";
 
@@ -34,12 +38,17 @@ const v2ActionSchema = z.discriminatedUnion("type", [
     source: z.enum(["staff", "form"]),
   }),
   z.object({ type: z.literal("setGlobalSending"), enabled: z.boolean() }),
+  z.object({ type: z.literal("setGraceDays"), days: z.number().int().min(0).max(365) }),
+  z.object({ type: z.literal("generateInvoice"), schoolId: uuid }),
+  z.object({ type: z.literal("startCheckout") }),
 ]);
 
 export type V2Action = z.infer<typeof v2ActionSchema>;
 
 /** Point d'entrée unique des écritures V2 : zod, session, rôle, repository, audit. */
-export async function submitV2Action(raw: unknown): Promise<ActionResult> {
+export async function submitV2Action(
+  raw: unknown,
+): Promise<ActionResult & { url?: string; notice?: string }> {
   let action: V2Action;
   try {
     action = v2ActionSchema.parse(raw);
@@ -69,6 +78,50 @@ export async function submitV2Action(raw: unknown): Promise<ActionResult> {
     return { ok: true };
   }
 
+  const config = readV2Config();
+
+  if (action.type === "setGraceDays") {
+    if (session.role !== "platform_admin") {
+      return { ok: false, error: "Réservé à l'administration de la plateforme." };
+    }
+    await repository.setGraceDays(action.days);
+    await repository.appendAudit({
+      schoolId: null,
+      userId: session.userId,
+      action: "platform.grace_days.update",
+      entity: "platform_settings",
+      entityId: null,
+      details: { days: action.days },
+    });
+    revalidatePath("/admin");
+    revalidatePath("/abonnement");
+    return { ok: true };
+  }
+
+  if (action.type === "generateInvoice") {
+    if (session.role !== "platform_admin") {
+      return { ok: false, error: "Réservé à l'administration de la plateforme." };
+    }
+    const today = dateInTimeZone(new Date(), "Africa/Porto-Novo");
+    const invoice = await repository.createInvoice({
+      schoolId: action.schoolId,
+      periodStart: today,
+      periodEnd: nextBillingPeriod(today).periodEnd,
+      amountXof: config.subscriptionPriceXof,
+    });
+    await repository.appendAudit({
+      schoolId: action.schoolId,
+      userId: session.userId,
+      action: "subscription.invoice.create",
+      entity: "subscription_invoice",
+      entityId: invoice.id,
+      details: { amountXof: invoice.amountXof },
+    });
+    revalidatePath("/admin");
+    revalidatePath("/abonnement");
+    return { ok: true };
+  }
+
   if (!session.schoolId) return { ok: false, error: "Session expirée, reconnectez-vous." };
   if (!canAccessSchool(session, session.schoolId)) {
     return { ok: false, error: "Accès à cette école refusé." };
@@ -76,6 +129,22 @@ export async function submitV2Action(raw: unknown): Promise<ActionResult> {
 
   const schoolId = session.schoolId;
   const userId = session.userId;
+  const snapshot = await repository.getV2Snapshot(schoolId);
+  const schoolState = {
+    subscriptionStatus: snapshot.school.subscriptionStatus ?? "trial",
+    trialEndsAt: snapshot.school.trialEndsAt ?? null,
+  };
+  const access = advanceSubscription(
+    schoolState,
+    dateInTimeZone(new Date(), "Africa/Porto-Novo"),
+    snapshot.platformSettings.graceDays ?? config.graceDays,
+  );
+  if (access.readOnly && action.type !== "startCheckout") {
+    return {
+      ok: false,
+      error: "Compte suspendu : lecture seule. Régularisez l'abonnement pour écrire à nouveau.",
+    };
+  }
 
   async function audit(outboxMessageId: string | null, type: string): Promise<void> {
     await repository.appendAudit({
@@ -164,6 +233,61 @@ export async function submitV2Action(raw: unknown): Promise<ActionResult> {
       details: { source: action.source },
     });
     revalidatePath(`/eleves/${guardian.studentId}`);
+  } else if (action.type === "startCheckout") {
+    if (config.paymentGateway === "http" && config.subscriptionPriceXof <= 0) {
+      return { ok: false, error: "Tarif d'abonnement non configuré." };
+    }
+
+    const today = dateInTimeZone(new Date(), "Africa/Porto-Novo");
+    const existing = snapshot.invoices.find((item) => item.status === "due");
+    const invoice = existing ?? await repository.createInvoice({
+      schoolId,
+      periodStart: today,
+      periodEnd: nextBillingPeriod(today).periodEnd,
+      amountXof: config.subscriptionPriceXof,
+    });
+
+    const gateway = createPaymentGateway({
+      gateway: config.paymentGateway,
+      url: config.paymentApiUrl,
+      apiKey: config.paymentApiKey,
+    });
+    const checkout = await gateway.createCheckout({
+      schoolId,
+      invoiceId: invoice.id,
+      amountXof: invoice.amountXof,
+    });
+    if (!checkout.ok) {
+      return { ok: false, error: checkout.error ?? "Paiement indisponible." };
+    }
+
+    const reference = checkout.reference ?? `ref-${invoice.id}`;
+    await repository.setInvoiceGatewayReference(invoice.id, reference);
+    let notice: string | undefined;
+    if (config.paymentGateway === "mock") {
+      const confirmed = await confirmPaidInvoice(
+        repository,
+        { ...invoice, gatewayReference: reference },
+        schoolState,
+        `mock-${invoice.id}`,
+        config,
+      );
+      notice = confirmed
+        ? "Paiement simulé enregistré : la période d'abonnement est prolongée."
+        : "Ce paiement a déjà été enregistré.";
+    }
+
+    await repository.appendAudit({
+      schoolId,
+      userId,
+      action: "subscription.checkout.start",
+      entity: "subscription_invoice",
+      entityId: invoice.id,
+      details: { gateway: gateway.key, source: "v2" },
+    });
+    revalidatePath("/abonnement");
+    revalidatePath("/admin");
+    return { ok: true, url: checkout.url, notice };
   }
 
   revalidatePath("/envois/apercu");

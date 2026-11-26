@@ -70,6 +70,7 @@ export default async function DashboardPage() {
         <Link className="btn-secondary" href="/reglages">Réglages</Link>
         <Link className="btn-secondary" href="/consentements">Consentements</Link>
         <Link className="btn-secondary" href="/envois/apercu">Aperçu des envois</Link>
+        <Link className="btn-secondary" href="/abonnement">Abonnement</Link>
         {session.role === "platform_admin" ? <Link className="btn-secondary" href="/admin">Admin plateforme</Link> : null}
         {session.role === "platform_admin" ? <Link className="btn-secondary" href="/admin/couts">Coûts et plafonds</Link> : null}
       </nav>

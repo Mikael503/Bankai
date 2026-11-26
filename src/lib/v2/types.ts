@@ -123,6 +123,7 @@ export interface GatewayEvent {
 export interface PlatformSettings {
   globalSendingEnabled: boolean;
   messageRateXof: number;
+  graceDays?: number;
 }
 
 export interface RateLimitHit {
@@ -193,6 +194,7 @@ export interface V2Repository {
     providerEventId: string;
     gatewayReference: string;
   }): Promise<SubscriptionInvoice | null>;
+  setInvoiceGatewayReference(invoiceId: string, reference: string): Promise<void>;
   appendGatewayEvent(
     event: Omit<GatewayEvent, "id" | "receivedAt" | "processed">,
   ): Promise<boolean>;
@@ -202,6 +204,7 @@ export interface V2Repository {
   ): Promise<void>;
   setTemplateApproval(templateId: string, status: ApprovalStatus): Promise<void>;
   setGlobalSending(enabled: boolean): Promise<void>;
+  setGraceDays(days: number): Promise<void>;
   setSchoolSubscription(
     schoolId: string,
     status: V2SubscriptionStatus,
@@ -216,6 +219,10 @@ export interface V2Repository {
     entityId: string | null;
     details: Record<string, unknown>;
   }): Promise<void>;
+}
+
+export function defaultPlatformSettings(): PlatformSettings {
+  return { globalSendingEnabled: false, messageRateXof: 0, graceDays: 7 };
 }
 
 export function defaultMessagingSettings(schoolId: string): MessagingSettings {

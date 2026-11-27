@@ -95,13 +95,22 @@ describe("planificateur V2", () => {
         seen.add(message.idempotencyKey);
         return true;
       },
+      purgeExpired: async () => ({ messages: 0, events: 0, consents: 0 }),
     };
 
     const first = await runDailyScheduler(repository as never, config, TODAY);
     const second = await runDailyScheduler(repository as never, config, TODAY);
 
-    expect(first).toEqual({ inserted: 1, skipped: 0 });
-    expect(second).toEqual({ inserted: 0, skipped: 1 });
+    expect(first).toEqual({
+      inserted: 1,
+      skipped: 0,
+      purged: { messages: 0, events: 0, consents: 0 },
+    });
+    expect(second).toEqual({
+      inserted: 0,
+      skipped: 1,
+      purged: { messages: 0, events: 0, consents: 0 },
+    });
     expect(calls).toHaveLength(2);
     expect(seen.size).toBe(1);
   });

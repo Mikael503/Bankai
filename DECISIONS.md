@@ -17,3 +17,16 @@
 | Export/suppression | Scripts locaux + fonctions SQL `security definer` réservées aux admins plateforme | Répond à la demande d'export/suppression sans service externe. |
 | Lint | `next lint` avec `eslint-config-next` | Intégré au projet Next.js ; aucune dépendance supplémentaire. |
 | Prerendering | `dynamic = "force-dynamic"` sur le layout | Les données dépendent de la session et du fichier local ; évite tout rendu figé au build. |
+| Architecture V2 | Extension du socle V1, domaines purs dans `src/lib/v2/`, file `outbox_messages`, cron Vercel | Réutilise les calculs et les deux implémentations de repository sans casser les parcours V1. |
+| Envoi par défaut | `PRODUCTION_SENDING=false`, interrupteurs global et par école désactivés, adaptateurs `mock` | Aucun envoi ni paiement réel pendant le développement ; activation explicite et numéros de test limités. |
+| Prestataire et passerelle | Noms, URL, jetons, tarif et plafond laissés vides dans `.env.example` | Aucun choix payant n'est imposé ; l'application signale les valeurs « non tarifées » et reste en mock. |
+| Idempotence | Clé `(school_id, student_id, installment_id, rule_key, date civile Africa/Porto-Novo)` unique en base | Un passage en double du cron ne crée ni doublon ni second message. |
+| Cron | Passage quotidien Vercel à 07:00 UTC, boucle sur toutes les écoles via `listSchoolIds()` | Offre gratuite respectée ; `send_hour` personnalisé traité au passage suivant, documenté comme limite. |
+| Heures calmes | 20 h–7 h configurables, heure civile calculée avec un formateur dédié | Conforme aux règles du prestataire et au fuseau métier, sans dépendre de l'UTC serveur. |
+| Consentement | Dernier événement enregistré fait foi ; `STOP`/`ARRET`/`DESABONNER` en tokens exacts après normalisation | Évite qu'une phrase comme « Je stoppe… » déclenche un désabonnement par erreur. |
+| Webhooks | HMAC-SHA256, horodatage, identifiant d'événement idempotent, journalisation sans numéro ni contenu | Rejeu sans effet et confidentialité des parents. |
+| Coûts | Plafonds quotidiens et mensuels par école, alerte 80 %, arrêt 100 % | Maîtrise des dépenses ; la suspension du compte bloque aussi toutes les écritures V2. |
+| Abonnement | `trial`/`active`/`past_due`/`suspended`, facture idempotente, paiement mock, délai de grâce configurable | Testable sans réseau ; le compte suspendu reste en lecture seule et aucune donnée n'est perdue. |
+| Limitation de débit | Clé IP hachée, fenêtre fixe, `429` au-delà de la limite sur connexion et webhooks | Protection sans conserver d'adresse IP en clair. |
+| Conservation | 90 jours pour messages/événements, 24 mois pour consentements, purge quotidienne via `0005_retention.sql` | Limite l'exposition des données personnelles tout en gardant la preuve du consentement. |
+| Journaux | `redact` / `logStructured` centralisés | Garantit l'absence de numéros, contenus et secrets dans les journaux applicatifs. |

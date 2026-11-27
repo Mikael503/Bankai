@@ -211,6 +211,11 @@ export interface V2Repository {
     trialEndsAt: string | null,
   ): Promise<void>;
   consumeRateLimit(key: string, windowStart: number, max: number): Promise<boolean>;
+  purgeExpired(input: {
+    eventsDays: number;
+    consentsMonths: number;
+    now: Date;
+  }): Promise<{ messages: number; events: number; consents: number }>;
   appendAudit(entry: {
     schoolId: string | null;
     userId: string;

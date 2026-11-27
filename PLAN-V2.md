@@ -16,9 +16,11 @@
 - [x] Jalon 4 — consentement, désabonnement et messages entrants
 - [x] Jalon 5 — plafonds, coûts et tableau admin
 - [x] Jalon 6 — abonnements et passerelle de paiement
-- [ ] Jalon 7 — durcissement, tests complets et documentation
+- [x] Jalon 7 — durcissement, tests complets et documentation
 
 Corrections appliquées pendant l’implémentation (approuvées) : le cron traite toutes les écoles via `listSchoolIds()`, l’heure est calculée avec un formateur dédié, la date d’idempotence est la date civile de Porto-Novo, et `past_due` est ajouté dès la migration 0004.
+
+Jalon 7 : la limitation de débit protège la connexion et les trois webhooks (clé IP hachée, réponse `429`) ; la purge quotidienne est appelée par le cron ; les journaux passent par `logStructured` sans numéro ni texte ; les tests de limitation de débit et du circuit complet portent le total à 103 tests. Vérification : `npm run lint`, `npm run typecheck`, `npm test` (23 fichiers) et `npm run build` verts.
 
 ---
 
@@ -50,6 +52,8 @@ Corrections appliquées pendant l’implémentation (approuvées) : le cron trai
 - `src/lib/v2/subscription.ts` — transitions d’abonnement.
 - `src/lib/v2/webhook.ts` — vérification HMAC et idempotence des événements.
 - `src/lib/v2/rate-limit.ts` — fenêtre fixe et clé hachée.
+- `src/lib/logger.ts` — journaux structurés sans numéro ni contenu de message.
+- `src/lib/v2/retention.ts` — purge quotidienne et journalisation.
 - `src/lib/v2/gateways/whatsapp.ts` — `WhatsAppGateway`, mock et adaptateur HTTP.
 - `src/lib/v2/gateways/payment.ts` — `PaymentGateway`, mock et adaptateur HTTP.
 - `src/lib/v2/repository.ts` — accès V2 et traduction des lignes SQL.
@@ -62,7 +66,8 @@ Corrections appliquées pendant l’implémentation (approuvées) : le cron trai
 - `src/app/consentements/page.tsx` — historique et formulaire imprimable.
 - `src/app/abonnement/page.tsx` — abonnement de l’école et paiement.
 - `src/app/admin/couts/page.tsx` — coûts par école et export CSV.
-- `supabase/migrations/0004_v2.sql` — tables, RLS, fonctions de purge et mises à jour d’export/suppression.
+- `supabase/migrations/0004_v2.sql` — tables, RLS, limitation de débit et mises à jour d’export/suppression.
+- `supabase/migrations/0005_retention.sql` — purge des événements/messages (90 jours) et consentements (24 mois).
 - `vercel.json` — cron quotidien.
 - `docs/whatsapp-templates.md`, `RUNBOOK.md`, `README.md`, `AGENTS.md`, `DECISIONS.md`, `.env.example`.
 

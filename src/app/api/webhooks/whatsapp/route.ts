@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { nextAttempt } from "@/lib/v2/delivery";
 import { readV2Config } from "@/lib/v2/config";
+import { consumeRateLimit, requestIp } from "@/lib/v2/rate-limit";
 import { getV2Repository } from "@/lib/v2/repository";
 import { verifyWebhookSignature } from "@/lib/v2/webhook";
 
@@ -28,6 +29,16 @@ export async function POST(request: Request) {
     )
   ) {
     return NextResponse.json({ ok: false, error: "Signature invalide." }, { status: 401 });
+  }
+  if (
+    !(await consumeRateLimit(
+      getV2Repository(),
+      requestIp(request.headers),
+      "/api/webhooks/whatsapp",
+      config,
+    ))
+  ) {
+    return NextResponse.json({ ok: false, error: "Trop de requêtes." }, { status: 429 });
   }
 
   let body: unknown;

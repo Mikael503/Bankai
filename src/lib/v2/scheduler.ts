@@ -3,6 +3,7 @@ import { dateInTimeZone } from "@/lib/domain/dates";
 import { nextAttempt } from "./delivery";
 import type { WhatsAppGateway } from "./gateways/whatsapp";
 import { makeIdempotencyKey } from "./idempotency";
+import { purgeExpiredData, type PurgeResult } from "./retention";
 import { BUSINESS_TIME_ZONE, evaluateSending, findGuardianForCandidate, type SendDecision } from "./sending-policy";
 import type { OutboxCandidate, V2Config, V2Repository, V2Snapshot } from "./types";
 
@@ -63,6 +64,7 @@ export function buildOutboxCandidates(
 export interface SchedulerResult {
   inserted: number;
   skipped: number;
+  purged: PurgeResult;
 }
 
 /**
@@ -87,7 +89,8 @@ export async function runDailyScheduler(
     }
   }
 
-  return { inserted, skipped };
+  const purged = await purgeExpiredData(repository, config, now);
+  return { inserted, skipped, purged };
 }
 
 export interface DispatchResult {

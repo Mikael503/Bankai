@@ -1,9 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getRepository, isDemoMode } from "@/lib/repository";
 import { readV2Config } from "@/lib/v2/config";
+import { consumeRateLimit, requestIp } from "@/lib/v2/rate-limit";
 import { getV2Repository } from "@/lib/v2/repository";
 import { advanceSubscription } from "@/lib/v2/subscription";
 import { buildReceiptMessage } from "@/lib/domain/reminders";
@@ -45,6 +47,17 @@ export async function getReceiptMessage(input: {
 }
 
 export async function signInAction(email: string, password: string): Promise<ActionResult> {
+  if (
+    !(await consumeRateLimit(
+      getV2Repository(),
+      requestIp(await headers()),
+      "/connexion",
+      readV2Config(),
+    ))
+  ) {
+    return { ok: false, error: "Trop de tentatives de connexion. Réessayez dans un instant." };
+  }
+
   try {
     await getRepository().signIn(email, password);
   } catch (error) {

@@ -243,6 +243,38 @@ export function createLocalV2Repository(): V2Repository {
       });
     },
 
+    async purgeExpired(input) {
+      return mutate((db) => {
+        const eventsCutoff = input.now.getTime() - input.eventsDays * 86_400_000;
+        const consentCutoff = new Date(input.now);
+        consentCutoff.setUTCMonth(consentCutoff.getUTCMonth() - input.consentsMonths);
+
+        const eventsBefore = db.messageEvents!.length + db.gatewayEvents!.length;
+        db.messageEvents = db.messageEvents!.filter(
+          (item) => Date.parse(item.receivedAt) >= eventsCutoff,
+        );
+        db.gatewayEvents = db.gatewayEvents!.filter(
+          (item) => Date.parse(item.receivedAt) >= eventsCutoff,
+        );
+
+        const messagesBefore = db.inboundMessages!.length;
+        db.inboundMessages = db.inboundMessages!.filter(
+          (item) => Date.parse(item.receivedAt) >= eventsCutoff,
+        );
+
+        const consentsBefore = db.consentEvents!.length;
+        db.consentEvents = db.consentEvents!.filter(
+          (item) => Date.parse(item.createdAt) >= consentCutoff.getTime(),
+        );
+
+        return {
+          messages: messagesBefore - db.inboundMessages!.length,
+          events: eventsBefore - db.messageEvents!.length - db.gatewayEvents!.length,
+          consents: consentsBefore - db.consentEvents!.length,
+        };
+      });
+    },
+
     async appendAudit(entry) {
       mutate((db) => {
         db.auditLog.push({ ...entry, id: randomUUID(), at: now() });
@@ -681,6 +713,17 @@ export function createSupabaseV2Repository(): V2Repository {
       });
       if (error) throw error;
       return data === true;
+    },
+
+    async purgeExpired(input) {
+      const db = serviceClient();
+      const { error } = await db.rpc("purge_expired_v2_data", {
+        p_events_days: input.eventsDays,
+        p_consent_months: input.consentsMonths,
+      });
+      if (error) throw error;
+      // La fonction SQL ne renvoie pas de compteur : le journal indique la purge.
+      return { messages: 0, events: 0, consents: 0 };
     },
 
     async appendAudit(entry) {

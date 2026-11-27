@@ -30,3 +30,4 @@
 | Limitation de débit | Clé IP hachée, fenêtre fixe, `429` au-delà de la limite sur connexion et webhooks | Protection sans conserver d'adresse IP en clair. |
 | Conservation | 90 jours pour messages/événements, 24 mois pour consentements, purge quotidienne via `0005_retention.sql` | Limite l'exposition des données personnelles tout en gardant la preuve du consentement. |
 | Journaux | `redact` / `logStructured` centralisés | Garantit l'absence de numéros, contenus et secrets dans les journaux applicatifs. |
+| Privilèges SQL | Migration `0006_grants.sql` : `SELECT/INSERT/UPDATE/DELETE` sur les tables publiques pour `authenticated` et `service_role` | Certains projets Supabase n'ont pas les privilèges par défaut ; RLS reste la règle d'accès des utilisateurs, la clé de service reste réservée au serveur. |

@@ -39,6 +39,7 @@ Pour réinitialiser la démo : `npm run seed:demo` (écrase le fichier local).
    - `supabase/migrations/0003_data_functions.sql`
    - `supabase/migrations/0004_v2.sql` (tables V2, RLS, `consume_rate_limit`, export/suppression)
    - `supabase/migrations/0005_retention.sql` (purge quotidienne)
+   - `supabase/migrations/0006_grants.sql` (privilèges explicites `authenticated` / `service_role`)
 3. Dans **Authentication → Providers → Email**, activez l'authentification par e-mail/mot de passe.
 4. Copiez `.env.example` vers `.env.local` et renseignez :
    - `NEXT_PUBLIC_SUPABASE_URL`

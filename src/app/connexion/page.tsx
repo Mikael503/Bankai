@@ -4,8 +4,10 @@ import { useState, useTransition } from "react";
 import { signInAction } from "@/lib/server/actions";
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("directeur@demo.local");
-  const [password, setPassword] = useState("demo1234");
+  const demo =
+    process.env.NEXT_PUBLIC_DEMO_MODE === "1" || !process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const [email, setEmail] = useState(demo ? "directeur@demo.local" : "");
+  const [password, setPassword] = useState(demo ? "demo1234" : "");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -37,9 +39,15 @@ export default function LoginPage() {
             {pending ? "Connexion…" : "Se connecter"}
           </button>
         </form>
-        <p className="mt-5 rounded-lg bg-amber-50 p-3 text-xs text-amber-900">
-          Mode démo : identifiants pré-remplis. Aucun compte Supabase n&apos;est nécessaire.
-        </p>
+        {demo ? (
+          <p className="mt-5 rounded-lg bg-amber-50 p-3 text-xs text-amber-900">
+            Mode démo : identifiants pré-remplis. Aucun compte Supabase n&apos;est nécessaire.
+          </p>
+        ) : (
+          <p className="mt-5 rounded-lg bg-slate-50 p-3 text-xs text-slate-600">
+            Connectez-vous avec le compte créé dans Supabase Auth.
+          </p>
+        )}
       </div>
     </div>
   );

@@ -38,6 +38,11 @@ function now(): string {
   return new Date().toISOString();
 }
 
+/** Les événements automatiques n'ont pas de compte Auth ; `system` est traduit en NULL SQL. */
+export function normalizeAuditUserId(userId: string): string | null {
+  return userId === "system" ? null : userId;
+}
+
 /** Magasin local de démonstration : aucune clé requise, aucun réseau. */
 export function createLocalV2Repository(): V2Repository {
   function mutate<T>(change: (db: Database) => T): T {
@@ -277,7 +282,12 @@ export function createLocalV2Repository(): V2Repository {
 
     async appendAudit(entry) {
       mutate((db) => {
-        db.auditLog.push({ ...entry, id: randomUUID(), at: now() });
+        db.auditLog.push({
+          ...entry,
+          userId: normalizeAuditUserId(entry.userId),
+          id: randomUUID(),
+          at: now(),
+        });
       });
     },
   };
@@ -732,7 +742,7 @@ export function createSupabaseV2Repository(): V2Repository {
         .from("audit_log")
         .insert({
           school_id: entry.schoolId,
-          user_id: entry.userId,
+          user_id: normalizeAuditUserId(entry.userId),
           action: entry.action,
           entity: entry.entity,
           entity_id: entry.entityId,

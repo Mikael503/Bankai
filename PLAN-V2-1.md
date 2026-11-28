@@ -63,7 +63,7 @@
 - Consumes: `V2Repository`, `SubscriptionInvoice`, `V2Snapshot`.
 - Produces: `Subscription`, `AnnualBillingSettings`, `SchoolBillingOverride`, `AnnualInvoice`, `BillingAlert`, `getAnnualBillingSettings()`, `setAnnualBillingSettings()`, `setSchoolBillingOverride()`, `getSubscription()`, `upsertSubscription()`, `createAnnualInvoice()`, `markAnnualInvoicePaid()`, `requestAnnualRefund()`, `recordBillingAlert()`.
 
-- [ ] **Step 1: Écrire le test de régression de l’audit système**
+- [x] **Step 1: Écrire le test de régression de l’audit système**
 
 ```ts
 // tests/v2-1-repository.test.ts
@@ -78,12 +78,12 @@ describe("appendAudit", () => {
 });
 ```
 
-- [ ] **Step 2: Vérifier que le test échoue avant correction**
+- [x] **Step 2: Vérifier que le test échoue avant correction**
 
 Run: `npm test -- tests/v2-1-repository.test.ts`
 Expected: FAIL si `appendAudit` n’a pas encore été adapté.
 
-- [ ] **Step 3: Corriger `audit_log.user_id` et `appendAudit`**
+- [x] **Step 3: Corriger `audit_log.user_id` et `appendAudit`**
 
 Dans `supabase/migrations/0007_v2_1.sql` :
 
@@ -99,7 +99,7 @@ user_id: entry.userId === "system" ? null : entry.userId,
 
 Conserver la signature `appendAudit(entry)` inchangée pour ne pas casser les appelants existants.
 
-- [ ] **Step 4: Écrire la migration SQL additive**
+- [x] **Step 4: Écrire la migration SQL additive**
 
 Contenu minimal obligatoire de `supabase/migrations/0007_v2_1.sql` :
 
@@ -263,7 +263,7 @@ grant execute on function public.apply_v2_1_backfill() to service_role;
 
 Dans `export_school_data`, ajouter les clés `subscriptions`, `school_billing_overrides` et `subscription_alerts` filtrées par `school_id`. Dans `delete_school_data`, supprimer ces trois tables avant les tables V2 existantes. Aucune suppression de paiement ni de facture payée n’est ajoutée.
 
-- [ ] **Step 5: Écrire le script de migration với dry-run**
+- [x] **Step 5: Écrire le script de migration với dry-run**
 
 `scripts/migrate-v2-1.mjs` doit respecter exactement ce contrat :
 
@@ -349,12 +349,12 @@ if (apply) {
 
 Le script ne journalise ni clé API, ni donnée d’élève, ni numéro de téléphone.
 
-- [ ] **Step 6: Vérifier le dry-run sur une base de développement**
+- [x] **Step 6: Vérifier le dry-run sur une base de développement**
 
 Run: `node scripts/migrate-v2-1.mjs --dry-run`
 Expected: `docs/migration-v2-1.md` créé avec `migration appliquée : non`, aucun appel RPC, aucun changement de données.
 
-- [ ] **Step 7: Vérifier, committer**
+- [x] **Step 7: Vérifier, committer**
 
 Run: `npm run lint && npm run typecheck && npm test && npm run build`
 Commit: `feat(v2.1): add annual subscription schema and safe migration script`

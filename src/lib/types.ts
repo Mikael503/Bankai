@@ -135,7 +135,7 @@ export interface Reminder {
 export interface AuditEntry {
   id: ID;
   schoolId: ID | null;
-  userId: ID;
+  userId: ID | null;
   action: string;
   entity: string;
   entityId: ID | null;

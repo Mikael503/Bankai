@@ -1,8 +1,9 @@
 import { dateInTimeZone } from "@/lib/domain/dates";
 import type { ReminderCandidate } from "@/lib/domain/reminders";
 import type { Guardian } from "@/lib/types";
-import { advanceSubscription } from "./subscription";
-import type { V2Config, V2Snapshot } from "./types";
+import { readAnnualConfig } from "./annual-pricing";
+import { annualAccess } from "./annual-status";
+import type { V21SubscriptionStatus, V2Config, V2Snapshot } from "./types";
 
 export type SendDecision = { ok: true } | { ok: false; code: string; reason: string };
 
@@ -73,19 +74,22 @@ export function evaluateSending(
     };
   }
 
-  const access = advanceSubscription(
-    {
-      subscriptionStatus: snapshot.school.subscriptionStatus ?? "trial",
-      trialEndsAt: snapshot.school.trialEndsAt ?? null,
-    },
-    dateInTimeZone(now, BUSINESS_TIME_ZONE),
-    snapshot.platformSettings.graceDays ?? config.graceDays,
-  );
+  const settings = snapshot.annualSettings ?? readAnnualConfig();
+  const today = dateInTimeZone(now, BUSINESS_TIME_ZONE);
+  const access = annualAccess({
+    status: (snapshot.school.subscriptionStatus ?? "trial") as V21SubscriptionStatus,
+    trialEndsAt: snapshot.school.trialEndsAt ?? null,
+    periodEnd: snapshot.subscription?.periodEnd ?? null,
+    today,
+    trialDays: settings.trialDays,
+    graceDays: settings.graceDays,
+    renewalNoticeDays: settings.renewalNoticeDays,
+  });
   if (!access.sendingEnabled) {
     return {
       ok: false,
       code: "subscription_inactive",
-      reason: "Abonnement inactif ou en retard : envois automatiques suspendus.",
+      reason: "Abonnement suspendu : envois automatiques coupés.",
     };
   }
 
@@ -128,7 +132,6 @@ export function evaluateSending(
     return { ok: false, code: "quiet_hours", reason: "Heures calmes actives." };
   }
 
-  const today = dateInTimeZone(now, BUSINESS_TIME_ZONE);
   const month = today.slice(0, 7);
   const active = snapshot.outbox.filter((item) => item.status !== "cancelled");
   const sentToday = active.filter(

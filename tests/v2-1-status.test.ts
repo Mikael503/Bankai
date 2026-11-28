@@ -8,6 +8,29 @@ const settings = {
   refundDays: 30,
 };
 
+describe("envoi V2.1", () => {
+  it("autorise l'envoi en retard mais pas en suspendu", () => {
+    expect(
+      annualAccess({
+        status: "past_due",
+        trialEndsAt: null,
+        periodEnd: "2026-08-31",
+        today: "2026-09-10",
+        ...settings,
+      }).sendingEnabled,
+    ).toBe(true);
+    expect(
+      annualAccess({
+        status: "suspended",
+        trialEndsAt: null,
+        periodEnd: "2027-08-31",
+        today: "2026-09-10",
+        ...settings,
+      }).sendingEnabled,
+    ).toBe(false);
+  });
+});
+
 describe("annualAccess", () => {
   it("garde l'accès et l'envoi en retard", () => {
     expect(

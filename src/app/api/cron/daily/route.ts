@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { runAnnualSubscriptionCycle } from "@/lib/v2/annual-lifecycle";
+import { readAnnualConfig } from "@/lib/v2/annual-pricing";
 import { readV2Config } from "@/lib/v2/config";
 import { createWhatsAppGateway } from "@/lib/v2/gateways/whatsapp";
 import { getV2Repository } from "@/lib/v2/repository";
@@ -16,6 +18,8 @@ export async function GET(request: Request) {
 
   const repository = getV2Repository();
   const now = new Date();
+  // Le cycle annuel passe avant la planification pour qu'une suspension coupe l'envoi immédiatement.
+  const annual = await runAnnualSubscriptionCycle(repository, readAnnualConfig(), now);
   const planned = await runDailyScheduler(repository, config, now);
   const gateway = createWhatsAppGateway({
     adapter: config.whatsappAdapter,
@@ -24,5 +28,5 @@ export async function GET(request: Request) {
     token: config.whatsappApiToken,
   });
   const dispatched = await dispatchDueMessages(repository, gateway, config, now);
-  return NextResponse.json({ ok: true, planned, dispatched });
+  return NextResponse.json({ ok: true, annual, planned, dispatched });
 }

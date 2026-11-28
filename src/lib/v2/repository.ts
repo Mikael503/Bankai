@@ -94,6 +94,7 @@ export function createLocalV2Repository(): V2Repository {
         billingAlerts: structuredClone(
           db.billingAlerts!.filter((item) => item.schoolId === schoolId),
         ),
+        annualSettings: { ...readAnnualConfig(), ...(db.annualBilling ?? {}) },
       };
     },
 
@@ -794,6 +795,9 @@ export function createSupabaseV2Repository(): V2Repository {
           : null,
         annualInvoices: (annualInvoices.data ?? []).map((row) => annualInvoiceRow(row as Row)),
         billingAlerts: (alerts.data ?? []).map((row) => alertRow(row as Row)),
+        annualSettings: platform.data
+          ? annualSettingsRow(platform.data as Row)
+          : readAnnualConfig(),
       };
     },
 

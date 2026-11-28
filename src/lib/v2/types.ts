@@ -194,6 +194,7 @@ export interface V2Snapshot extends SchoolSnapshot {
   subscription?: Subscription | null;
   annualInvoices?: AnnualInvoice[];
   billingAlerts?: BillingAlert[];
+  annualSettings?: AnnualBillingSettings;
 }
 
 export interface V2Config {

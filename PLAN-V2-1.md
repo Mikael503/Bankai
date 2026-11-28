@@ -911,7 +911,7 @@ Commit: `feat(v2.1): add annual repository methods and simulated migration`
 - Consumes: `annualAccess`, `priceForStudents`, `shouldWarnBracketChange`, `academicYearLabel`, repository V2.1.
 - Produces: `runAnnualSubscriptionCycle(repository, settings, now)`, `getAnnualSendingAccess()`.
 
-- [ ] **Step 1: Écrire les tests du cycle avant implémentation**
+- [x] **Step 1: Écrire les tests du cycle avant implémentation**
 
 ```ts
 // tests/v2-1-status.test.ts (ajout)
@@ -932,7 +932,7 @@ describe("envoi V2.1", () => {
 });
 ```
 
-- [ ] **Step 2: Remplacer la politique d’envoi**
+- [x] **Step 2: Remplacer la politique d’envoi**
 
 Dans `src/lib/v2/sending-policy.ts`, remplacer :
 
@@ -964,7 +964,7 @@ const access = annualAccess({
 
 `today` reste calculé avec `dateInTimeZone(now, "Africa/Porto-Novo")`. Le code `subscription_inactive` n’est renvoyé que si `access.sendingEnabled === false`.
 
-- [ ] **Step 3: Implémenter le cycle quotidien annuel**
+- [x] **Step 3: Implémenter le cycle quotidien annuel**
 
 `src/lib/v2/annual-lifecycle.ts` :
 
@@ -1075,7 +1075,7 @@ function addDays(date: string, days: number): string {
 
 Ajouter `countActiveStudents(schoolId: string): Promise<number>` à `V2Repository` et aux deux implémentations.
 
-- [ ] **Step 4: Brancher le cron sans casser le planning existant**
+- [x] **Step 4: Brancher le cron sans casser le planning existant**
 
 Dans `src/app/api/cron/daily/route.ts` :
 
@@ -1094,7 +1094,7 @@ return NextResponse.json({ ok: true, annual, planned, dispatched });
 
 Le cycle est appelé avant `runDailyScheduler` pour que la suspension coupe l’envoi dès le même passage.
 
-- [ ] **Step 5: Vérifier, committer**
+- [x] **Step 5: Vérifier, committer**
 
 Run: `npm run lint && npm run typecheck && npm test && npm run build`
 Expected: les tests confirment `past_due` avec envoi actif et `suspended` avec envoi coupé ; le cron restore `annual`.

@@ -371,7 +371,7 @@ Commit: `feat(v2.1): add annual subscription schema and safe migration script`
 - Consumes: `AnnualBillingSettings`, `SchoolBillingOverride`.
 - Produces: `readAnnualConfig(env?)`, `resolveAnnualSettings(platform, override)`, `priceForStudents(input)`, `prorateAnnualAmount(input)`, `academicYearLabel(startDate, endDate)`, `isRefundEligible(input)`, `shouldWarnBracketChange(input)`, `annualAccess(input)`.
 
-- [ ] **Step 1: Ajouter les types V2.1**
+- [x] **Step 1: Ajouter les types V2.1**
 
 Dans `src/lib/v2/types.ts` :
 
@@ -426,7 +426,7 @@ export interface BillingAlert {
 }
 ```
 
-- [ ] **Step 2: Écrire les tests de la grille tarifaire avant implémentation**
+- [x] **Step 2: Écrire les tests de la grille tarifaire avant implémentation**
 
 ```ts
 // tests/v2-1-pricing.test.ts
@@ -506,12 +506,12 @@ describe("shouldWarnBracketChange", () => {
 });
 ```
 
-- [ ] **Step 3: Vérifier que les tests échouent**
+- [x] **Step 3: Vérifier que les tests échouent**
 
 Run: `npm test -- tests/v2-1-pricing.test.ts`
 Expected: FAIL avec modules introuvables.
 
-- [ ] **Step 4: Implémenter les calculs purs**
+- [x] **Step 4: Implémenter les calculs purs**
 
 `src/lib/v2/annual-pricing.ts` :
 
@@ -610,7 +610,7 @@ export function shouldWarnBracketChange(input: {
 }
 ```
 
-- [ ] **Step 5: Écrire les tests de statut avant implémentation**
+- [x] **Step 5: Écrire les tests de statut avant implémentation**
 
 ```ts
 // tests/v2-1-status.test.ts
@@ -672,7 +672,7 @@ describe("isRefundEligible", () => {
 });
 ```
 
-- [ ] **Step 6: Implémenter les statuts purs**
+- [x] **Step 6: Implémenter les statuts purs**
 
 `src/lib/v2/annual-status.ts` :
 
@@ -736,7 +736,7 @@ export function isRefundEligible(input: {
 }
 ```
 
-- [ ] **Step 7: Compléter `.env.example`**
+- [x] **Step 7: Compléter `.env.example`**
 
 Ajouter exactement :
 
@@ -754,7 +754,7 @@ JOURS_AVANT_FIN_POUR_RENOUVELLEMENT=30
 
 Conserver `PRIX_ABONNEMENT_MENSUEL_XOF=0` uniquement pour l’historique V2 ; aucune nouvelle facture ne doit l’utiliser.
 
-- [ ] **Step 8: Vérifier, committer**
+- [x] **Step 8: Vérifier, committer**
 
 Run: `npm run lint && npm run typecheck && npm test && npm run build`
 Expected: 12 cas de grille tarifaire, 3 cas de prorata/exception, 4 cas de statut, 2 cas de remboursement verts.

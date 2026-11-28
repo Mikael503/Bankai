@@ -14,6 +14,54 @@ export type ConsentAction = "granted" | "withdrawn";
 export type ConsentSource = "form" | "staff" | "inbound";
 export type InvoiceStatus = "due" | "paid" | "cancelled";
 export type V2SubscriptionStatus = "trial" | "active" | "past_due" | "suspended";
+export type V21SubscriptionStatus =
+  | "trial"
+  | "active"
+  | "to_renew"
+  | "past_due"
+  | "suspended";
+
+export interface AnnualBillingSettings {
+  pricePerStudentAnnualXof: number;
+  studentBracketSize: number;
+  minimumBracketStudents: number;
+  bracketChangeThresholdPercent: number;
+  trialDays: number;
+  refundDays: number;
+  graceDays: number;
+  renewalNoticeDays: number;
+}
+
+export interface SchoolBillingOverride {
+  schoolId: string;
+  pricePerStudentAnnualXof: number | null;
+  studentBracketSize: number | null;
+  minimumBracketStudents: number | null;
+  reason: string;
+  createdBy: string | null;
+  createdAt: string;
+}
+
+export interface AnnualInvoice extends SubscriptionInvoice {
+  academicYearLabel: string;
+  billedStudents: number;
+  unitPriceXof: number;
+  bracketSize: number;
+  prorated: boolean;
+  refundRequestedAt: string | null;
+  refundedAt: string | null;
+}
+
+export interface BillingAlert {
+  id: string;
+  schoolId: string;
+  subscriptionId: string;
+  academicYearLabel: string;
+  kind: "bracket_exceeded";
+  billedStudents: number;
+  actualStudents: number;
+  createdAt: string;
+}
 
 export interface MessagingSettings {
   schoolId: string;

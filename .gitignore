@@ -7,3 +7,4 @@ data/demo-store.json
 *.tsbuildinfo
 .DS_Store
 coverage
+.worktrees/

@@ -1112,7 +1112,7 @@ Commit: `feat(v2.1): add annual status lifecycle to daily cron`
 - Consumes: `readAnnualConfig`, `resolveAnnualSettings`, repository V2.1.
 - Produces: actions `setAnnualBillingSettings`, `setSchoolBillingOverride`.
 
-- [ ] **Step 1: Ajouter les schémas zod avant implémentation**
+- [x] **Step 1: Ajouter les schémas zod avant implémentation**
 
 Dans `src/lib/server/v2-actions.ts`, étendre le `z.discriminatedUnion` :
 
@@ -1140,7 +1140,7 @@ Dans `src/lib/server/v2-actions.ts`, étendre le `z.discriminatedUnion` :
   }),
 ```
 
-- [ ] **Step 2: Implémenter les branches de `submitV2Action`**
+- [x] **Step 2: Implémenter les branches de `submitV2Action`**
 
 ```ts
   if (action.type === "setAnnualBillingSettings") {
@@ -1173,7 +1173,7 @@ Dans `src/lib/server/v2-actions.ts`, étendre le `z.discriminatedUnion` :
 
 Aucune exception ne peut être créée sans motif : le motif est stocké dans `school_billing_overrides.reason` **et** dans `audit_log.details.reason`.
 
-- [ ] **Step 3: Construire la page administrateur**
+- [x] **Step 3: Construire la page administrateur**
 
 `src/app/admin/abonnements/page.tsx` affiche :
 - un tableau « Abonnements par école » avec école, statut libellé en français, année scolaire, élèves actifs, élèves facturés, montant figé, alerte éventuelle ;
@@ -1182,7 +1182,7 @@ Aucune exception ne peut être créée sans motif : le motif est stocké dans `s
 
 Les deux formulaires appellent `submitV2Action` via une petite fonction `useTransition` côté client, sans écriture directe depuis le composant. Aucun secret n’est affiché.
 
-- [ ] **Step 4: Écrire le test d’audit du motif**
+- [x] **Step 4: Écrire le test d’audit du motif**
 
 ```ts
 // tests/v2-1-repository.test.ts (ajout)
@@ -1192,7 +1192,7 @@ it("exige un motif pour toute exception par école", async () => {
 });
 ```
 
-- [ ] **Step 5: Vérifier, committer**
+- [x] **Step 5: Vérifier, committer**
 
 Run: `npm run lint && npm run typecheck && npm test && npm run build`
 Commit: `feat(v2.1): add admin annual billing settings and school overrides`

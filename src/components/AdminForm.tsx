@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { submitGlobalAction } from "@/lib/server/actions";
 import { submitV2Action } from "@/lib/server/v2-actions";
@@ -97,6 +98,9 @@ export function AdminForm({
         <button className="btn-secondary" type="button" disabled={pending} onClick={saveGraceDays}>
           Enregistrer le délai de grâce
         </button>
+        <Link className="btn-secondary inline-block" href="/admin/abonnements">
+          Tarification annuelle V2.1
+        </Link>
       </section>
 
       <section className="card space-y-3">

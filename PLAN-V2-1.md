@@ -1209,7 +1209,7 @@ Commit: `feat(v2.1): add admin annual billing settings and school overrides`
 - Consumes: `priceForStudents`, `annualAccess`, `isRefundEligible`, `consumeRateLimit`, `requestIp`.
 - Produces: écran abonnement annuel, reçu imprimable, endpoint public `/api/simulateur`.
 
-- [ ] **Step 1: Écrire les tests du simulateur avant implémentation**
+- [x] **Step 1: Écrire les tests du simulateur avant implémentation**
 
 ```ts
 // tests/v2-1-simulateur.test.ts
@@ -1223,7 +1223,7 @@ describe("simulateur public", () => {
 });
 ```
 
-- [ ] **Step 2: Implémenter l’endpoint protégé**
+- [x] **Step 2: Implémenter l’endpoint protégé**
 
 `src/app/api/simulateur/route.ts` :
 
@@ -1268,11 +1268,11 @@ export async function POST(request: Request) {
 
 Aucune ligne n’est écrite dans une table métier : seul le compteur de limitation de débit est incrémenté, avec clé IP hachée.
 
-- [ ] **Step 3: Construire la page publique**
+- [x] **Step 3: Construire la page publique**
 
 `src/app/simulateur/page.tsx` : `PageHeader` titre `Calculer mon prix`, sous-titre `Tarif annuel selon l'effectif — aucune donnée n'est enregistrée.` Intégrer `SimulateurForm` avec un champ `number` français et un bouton `Calculer mon prix`. Le composant appelle `/api/simulateur`, affiche `Élèves facturés : X` et `Montant annuel : Y FCFA`, sans require de session.
 
-- [ ] **Step 4: Remplacer l’écran abonnement**
+- [x] **Step 4: Remplacer l’écran abonnement**
 
 Dans `src/app/abonnement/page.tsx` :
 - libellés : `trial: "Essai"`, `active: "Actif"`, `to_renew: "À renouveler"`, `past_due: "En retard"`, `suspended: "Suspendu"` ;
@@ -1282,11 +1282,11 @@ Dans `src/app/abonnement/page.tsx` :
 - afficher `Remboursement possible jusqu'au ...` si `isRefundEligible` est vrai ;
 - conserver le bouton de paiement et le message mode mock.
 
-- [ ] **Step 5: Ajouter le reçu imprimable**
+- [x] **Step 5: Ajouter le reçu imprimable**
 
 `src/app/abonnement/recus/page.tsx` affiche la facture payée : école, année scolaire, période, montant en FCFA, référence passerelle (sans secret), date de paiement, mention `Reçu simplifié — document non fiscal`. Bouton `window.print()` côté client. Aucune facture fiscale n’est générée (hors périmètre).
 
-- [ ] **Step 6: Vérifier, committer**
+- [x] **Step 6: Vérifier, committer**
 
 Run: `npm run lint && npm run typecheck && npm test && npm run build`
 Commit: `feat(v2.1): add annual school view, receipts and public simulator`

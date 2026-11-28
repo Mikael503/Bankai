@@ -5,9 +5,13 @@ import { createSupabaseRepository } from "@/lib/repository/supabase";
 import { isDemoMode } from "@/lib/repository";
 import type { Database } from "@/lib/repository/database";
 import type { SchoolSnapshot } from "@/lib/types";
+import { readAnnualConfig } from "./annual-config";
 import {
   defaultMessagingSettings,
   defaultPlatformSettings,
+  type AnnualBillingSettings,
+  type AnnualInvoice,
+  type BillingAlert,
   type ConsentEvent,
   type GatewayEvent,
   type InboundMessage,
@@ -15,6 +19,8 @@ import {
   type MessageTemplate,
   type MessagingSettings,
   type OutboxMessage,
+  type SchoolBillingOverride,
+  type Subscription,
   type SubscriptionInvoice,
   type V2Repository,
   type V2Snapshot,
@@ -31,6 +37,10 @@ function normalize(db: Database): Database {
   db.gatewayEvents ??= [];
   db.platformSettings ??= defaultPlatformSettings();
   db.rateLimitHits ??= [];
+  db.billingOverrides ??= [];
+  db.subscriptions ??= [];
+  db.annualInvoices ??= [];
+  db.billingAlerts ??= [];
   return db;
 }
 
@@ -75,6 +85,15 @@ export function createLocalV2Repository(): V2Repository {
           (item) => item.schoolId === schoolId || item.schoolId === null,
         ),
         platformSettings: { ...defaultPlatformSettings(), ...db.platformSettings! },
+        subscription: structuredClone(
+          db.subscriptions!.find((item) => item.schoolId === schoolId) ?? null,
+        ),
+        annualInvoices: structuredClone(
+          db.annualInvoices!.filter((item) => item.schoolId === schoolId),
+        ),
+        billingAlerts: structuredClone(
+          db.billingAlerts!.filter((item) => item.schoolId === schoolId),
+        ),
       };
     },
 
@@ -290,6 +309,207 @@ export function createLocalV2Repository(): V2Repository {
         });
       });
     },
+
+    async getAnnualBillingSettings() {
+      const db = normalize(loadDatabase());
+      return { ...readAnnualConfig(), ...(db.annualBilling ?? {}) } as AnnualBillingSettings;
+    },
+
+    async setAnnualBillingSettings(input) {
+      mutate((db) => {
+        const before: AnnualBillingSettings = {
+          ...readAnnualConfig(),
+          ...(db.annualBilling ?? {}),
+        };
+        const after = { ...before, ...input.patch };
+        db.annualBilling = after;
+        db.auditLog.push({
+          id: randomUUID(),
+          schoolId: null,
+          userId: normalizeAuditUserId(input.userId),
+          action: "billing.platform.update",
+          entity: "platform_settings",
+          entityId: null,
+          details: { before, after },
+          at: now(),
+        });
+      });
+    },
+
+    async getSchoolBillingOverride(schoolId) {
+      const db = normalize(loadDatabase());
+      return structuredClone(
+        db.billingOverrides!.find((item) => item.schoolId === schoolId) ?? null,
+      );
+    },
+
+    async setSchoolBillingOverride(input) {
+      mutate((db) => {
+        const before =
+          db.billingOverrides!.find((item) => item.schoolId === input.schoolId) ?? null;
+        const after: SchoolBillingOverride = {
+          schoolId: input.schoolId,
+          pricePerStudentAnnualXof: input.pricePerStudentAnnualXof,
+          studentBracketSize: input.studentBracketSize,
+          minimumBracketStudents: input.minimumBracketStudents,
+          reason: input.reason,
+          createdBy: normalizeAuditUserId(input.userId),
+          createdAt: before?.createdAt ?? now(),
+        };
+        db.billingOverrides = [
+          ...db.billingOverrides!.filter((item) => item.schoolId !== input.schoolId),
+          after,
+        ];
+        db.auditLog.push({
+          id: randomUUID(),
+          schoolId: input.schoolId,
+          userId: normalizeAuditUserId(input.userId),
+          action: "billing.school_override.set",
+          entity: "school_billing_override",
+          entityId: input.schoolId,
+          details: { before, after, reason: input.reason },
+          at: now(),
+        });
+      });
+    },
+
+    async getSubscription(schoolId) {
+      const db = normalize(loadDatabase());
+      return structuredClone(
+        db.subscriptions!.find((item) => item.schoolId === schoolId) ?? null,
+      );
+    },
+
+    async listSubscriptions() {
+      const db = normalize(loadDatabase());
+      return structuredClone(db.subscriptions!);
+    },
+
+    async upsertSubscription(input) {
+      return mutate((db) => {
+        const existing = db.subscriptions!.find((item) => item.schoolId === input.schoolId);
+        const updated: Subscription = {
+          ...input,
+          id: existing?.id ?? randomUUID(),
+          createdAt: existing?.createdAt ?? now(),
+          updatedAt: now(),
+        };
+        db.subscriptions = [
+          ...db.subscriptions!.filter((item) => item.schoolId !== input.schoolId),
+          updated,
+        ];
+        return structuredClone(updated);
+      });
+    },
+
+    async createAnnualInvoice(input) {
+      return mutate((db) => {
+        const existing = db.annualInvoices!.find(
+          (item) =>
+            item.schoolId === input.schoolId
+            && item.academicYearLabel === input.academicYearLabel
+            && item.status !== "cancelled",
+        );
+        if (existing) return structuredClone(existing);
+        const created: AnnualInvoice = {
+          ...input,
+          id: randomUUID(),
+          status: "due",
+          gatewayReference: null,
+          paidAt: null,
+          refundRequestedAt: null,
+          refundedAt: null,
+          createdAt: now(),
+        };
+        db.annualInvoices!.push(created);
+        return structuredClone(created);
+      });
+    },
+
+    async markAnnualInvoicePaid(input) {
+      return mutate((db) => {
+        const invoice = db.annualInvoices!.find(
+          (item) => item.gatewayReference === input.gatewayReference,
+        );
+        if (!invoice) return null;
+        if (
+          invoice.status === "paid"
+          || db.gatewayEvents!.some(
+            (event) => event.providerEventId === input.providerEventId,
+          )
+        ) {
+          return structuredClone(invoice);
+        }
+        invoice.status = "paid";
+        invoice.paidAt = now();
+        db.gatewayEvents!.push({
+          id: randomUUID(),
+          schoolId: invoice.schoolId,
+          invoiceId: invoice.id,
+          providerEventId: input.providerEventId,
+          eventType: "payment.succeeded",
+          processed: true,
+          receivedAt: now(),
+        });
+        const subscription = db.subscriptions!.find(
+          (item) => item.schoolId === invoice.schoolId,
+        );
+        if (subscription) {
+          subscription.status = "active";
+          subscription.periodStart = invoice.periodStart;
+          subscription.periodEnd = invoice.periodEnd;
+          subscription.updatedAt = now();
+        }
+        return structuredClone(invoice);
+      });
+    },
+
+    async requestAnnualRefund(invoiceId, userId) {
+      return mutate((db) => {
+        const invoice = db.annualInvoices!.find((item) => item.id === invoiceId);
+        if (!invoice) return null;
+        if (!invoice.refundRequestedAt) {
+          invoice.refundRequestedAt = now();
+          db.auditLog.push({
+            id: randomUUID(),
+            schoolId: invoice.schoolId,
+            userId: normalizeAuditUserId(userId),
+            action: "billing.refund.requested",
+            entity: "subscription_invoice",
+            entityId: invoice.id,
+            details: {
+              amountXof: invoice.amountXof,
+              academicYearLabel: invoice.academicYearLabel,
+            },
+            at: now(),
+          });
+        }
+        return structuredClone(invoice);
+      });
+    },
+
+    async recordBillingAlert(input) {
+      return mutate((db) => {
+        const duplicate = db.billingAlerts!.some(
+          (item) =>
+            item.subscriptionId === input.subscriptionId
+            && item.academicYearLabel === input.academicYearLabel
+            && item.kind === input.kind,
+        );
+        if (duplicate) return false;
+        db.billingAlerts!.push({ ...input, id: randomUUID(), createdAt: now() });
+        return true;
+      });
+    },
+
+    async countActiveStudents(schoolId) {
+      const db = normalize(loadDatabase());
+      const school = db.schools.find((item) => item.id === schoolId);
+      if (school?.demoStudentCount !== undefined) return school.demoStudentCount;
+      return db.students.filter(
+        (item) => item.schoolId === schoolId && item.status === "active",
+      ).length;
+    },
   };
 }
 
@@ -313,7 +533,34 @@ const str = (row: Row, key: string): string => String(row[key] ?? "");
 const nullableStr = (row: Row, key: string): string | null =>
   row[key] == null ? null : String(row[key]);
 const num = (row: Row, key: string): number => Number(row[key] ?? 0);
+const numOr = (row: Row, key: string, fallback: number): number =>
+  row[key] == null ? fallback : num(row, key);
+const nullableNum = (row: Row, key: string): number | null =>
+  row[key] == null ? null : num(row, key);
 const bool = (row: Row, key: string): boolean => row[key] === true;
+
+interface AuditInput {
+  schoolId: string | null;
+  userId: string;
+  action: string;
+  entity: string;
+  entityId: string | null;
+  details: Record<string, unknown>;
+}
+
+async function insertAudit(db: SupabaseClient, entry: AuditInput): Promise<void> {
+  await db
+    .from("audit_log")
+    .insert({
+      school_id: entry.schoolId,
+      user_id: normalizeAuditUserId(entry.userId),
+      action: entry.action,
+      entity: entry.entity,
+      entity_id: entry.entityId,
+      details: entry.details,
+    })
+    .throwOnError();
+}
 
 function messagingRow(row: Row): MessagingSettings {
   return {
@@ -361,6 +608,95 @@ function outboxRow(row: Row): OutboxMessage {
   };
 }
 
+function annualSettingsRow(row: Row): AnnualBillingSettings {
+  const defaults = readAnnualConfig();
+  return {
+    pricePerStudentAnnualXof: numOr(
+      row,
+      "price_per_student_annual_xof",
+      defaults.pricePerStudentAnnualXof,
+    ),
+    studentBracketSize: numOr(row, "student_bracket_size", defaults.studentBracketSize),
+    minimumBracketStudents: numOr(
+      row,
+      "minimum_bracket_students",
+      defaults.minimumBracketStudents,
+    ),
+    bracketChangeThresholdPercent: numOr(
+      row,
+      "bracket_change_threshold_percent",
+      defaults.bracketChangeThresholdPercent,
+    ),
+    trialDays: numOr(row, "trial_days", defaults.trialDays),
+    refundDays: numOr(row, "refund_days", defaults.refundDays),
+    graceDays: numOr(row, "grace_days", defaults.graceDays),
+    renewalNoticeDays: numOr(row, "renewal_notice_days", defaults.renewalNoticeDays),
+  };
+}
+
+function overrideRow(row: Row): SchoolBillingOverride {
+  return {
+    schoolId: str(row, "school_id"),
+    pricePerStudentAnnualXof: nullableNum(row, "price_per_student_annual_xof"),
+    studentBracketSize: nullableNum(row, "student_bracket_size"),
+    minimumBracketStudents: nullableNum(row, "minimum_bracket_students"),
+    reason: str(row, "reason"),
+    createdBy: nullableStr(row, "created_by"),
+    createdAt: str(row, "created_at"),
+  };
+}
+
+function subscriptionRow(row: Row): Subscription {
+  return {
+    id: str(row, "id"),
+    schoolId: str(row, "school_id"),
+    academicYearId: nullableStr(row, "academic_year_id"),
+    academicYearLabel: str(row, "academic_year_label"),
+    status: str(row, "status") as Subscription["status"],
+    trialEndsAt: nullableStr(row, "trial_ends_at"),
+    periodStart: nullableStr(row, "period_start"),
+    periodEnd: nullableStr(row, "period_end"),
+    billedStudents: num(row, "billed_students"),
+    billedAmountXof: num(row, "billed_amount_xof"),
+    createdAt: str(row, "created_at"),
+    updatedAt: str(row, "updated_at"),
+  };
+}
+
+function annualInvoiceRow(row: Row): AnnualInvoice {
+  return {
+    id: str(row, "id"),
+    schoolId: str(row, "school_id"),
+    periodStart: str(row, "period_start"),
+    periodEnd: str(row, "period_end"),
+    amountXof: num(row, "amount_xof"),
+    status: str(row, "status") as AnnualInvoice["status"],
+    gatewayReference: nullableStr(row, "gateway_reference"),
+    paidAt: nullableStr(row, "paid_at"),
+    createdAt: str(row, "created_at"),
+    academicYearLabel: str(row, "academic_year_label"),
+    billedStudents: num(row, "billed_students"),
+    unitPriceXof: num(row, "unit_price_xof"),
+    bracketSize: num(row, "bracket_size"),
+    prorated: bool(row, "prorated"),
+    refundRequestedAt: nullableStr(row, "refund_requested_at"),
+    refundedAt: nullableStr(row, "refunded_at"),
+  };
+}
+
+function alertRow(row: Row): BillingAlert {
+  return {
+    id: str(row, "id"),
+    schoolId: str(row, "school_id"),
+    subscriptionId: str(row, "subscription_id"),
+    academicYearLabel: str(row, "academic_year_label"),
+    kind: "bracket_exceeded",
+    billedStudents: num(row, "billed_students"),
+    actualStudents: num(row, "actual_students"),
+    createdAt: str(row, "created_at"),
+  };
+}
+
 /** Implémentation Supabase : service_role côté serveur uniquement, RLS V1 conservée. */
 export function createSupabaseV2Repository(): V2Repository {
   const serviceKey = () => process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
@@ -376,7 +712,7 @@ export function createSupabaseV2Repository(): V2Repository {
     async getV2Snapshot(schoolId) {
       const db = serviceClient();
       const base = await createSupabaseRepository(serviceKey()).getSnapshot(schoolId);
-      const [settings, templates, outbox, events, inbound, consents, invoices, gatewayEvents, platform] =
+      const [settings, templates, outbox, events, inbound, consents, invoices, gatewayEvents, platform, subscription, annualInvoices, alerts] =
         await Promise.all([
           db.from("school_messaging_settings").select("*").eq("school_id", schoolId).maybeSingle(),
           db.from("message_templates").select("*").eq("school_id", schoolId),
@@ -387,6 +723,9 @@ export function createSupabaseV2Repository(): V2Repository {
           db.from("subscription_invoices").select("*").eq("school_id", schoolId),
           db.from("gateway_events").select("*").or(`school_id.eq.${schoolId},school_id.is.null`),
           db.from("platform_settings").select("*").single(),
+          db.from("subscriptions").select("*").eq("school_id", schoolId).maybeSingle(),
+          db.from("subscription_invoices").select("*").eq("school_id", schoolId),
+          db.from("subscription_alerts").select("*").eq("school_id", schoolId),
         ]);
 
       return {
@@ -447,9 +786,14 @@ export function createSupabaseV2Repository(): V2Repository {
           ? {
               globalSendingEnabled: bool(platform.data as Row, "global_sending_enabled"),
               messageRateXof: num(platform.data as Row, "message_rate_xof"),
-              graceDays: num(platform.data as Row, "grace_days") || 7,
+              graceDays: numOr(platform.data as Row, "grace_days", 7),
             }
           : defaultPlatformSettings(),
+        subscription: subscription.data
+          ? subscriptionRow(subscription.data as Row)
+          : null,
+        annualInvoices: (annualInvoices.data ?? []).map((row) => annualInvoiceRow(row as Row)),
+        billingAlerts: (alerts.data ?? []).map((row) => alertRow(row as Row)),
       };
     },
 
@@ -737,18 +1081,289 @@ export function createSupabaseV2Repository(): V2Repository {
     },
 
     async appendAudit(entry) {
+      await insertAudit(serviceClient(), entry);
+    },
+
+    async getAnnualBillingSettings() {
       const db = serviceClient();
+      const { data } = await db.from("platform_settings").select("*").single();
+      return data ? annualSettingsRow(data as Row) : readAnnualConfig();
+    },
+
+    async setAnnualBillingSettings(input) {
+      const db = serviceClient();
+      const { data: current } = await db.from("platform_settings").select("*").single();
+      const before = current ? annualSettingsRow(current as Row) : readAnnualConfig();
+      const after = { ...before, ...input.patch };
       await db
-        .from("audit_log")
-        .insert({
-          school_id: entry.schoolId,
-          user_id: normalizeAuditUserId(entry.userId),
-          action: entry.action,
-          entity: entry.entity,
-          entity_id: entry.entityId,
-          details: entry.details,
+        .from("platform_settings")
+        .update({
+          price_per_student_annual_xof: after.pricePerStudentAnnualXof,
+          student_bracket_size: after.studentBracketSize,
+          minimum_bracket_students: after.minimumBracketStudents,
+          bracket_change_threshold_percent: after.bracketChangeThresholdPercent,
+          trial_days: after.trialDays,
+          refund_days: after.refundDays,
+          grace_days: after.graceDays,
+          renewal_notice_days: after.renewalNoticeDays,
         })
+        .eq("id", true)
         .throwOnError();
+      await insertAudit(db, {
+        schoolId: null,
+        userId: input.userId,
+        action: "billing.platform.update",
+        entity: "platform_settings",
+        entityId: null,
+        details: { before, after },
+      });
+    },
+
+    async getSchoolBillingOverride(schoolId) {
+      const db = serviceClient();
+      const { data } = await db
+        .from("school_billing_overrides")
+        .select("*")
+        .eq("school_id", schoolId)
+        .maybeSingle();
+      return data ? overrideRow(data as Row) : null;
+    },
+
+    async setSchoolBillingOverride(input) {
+      const db = serviceClient();
+      const { data: previous } = await db
+        .from("school_billing_overrides")
+        .select("*")
+        .eq("school_id", input.schoolId)
+        .maybeSingle();
+      const before = previous ? overrideRow(previous as Row) : null;
+      const { data, error } = await db
+        .from("school_billing_overrides")
+        .upsert(
+          {
+            school_id: input.schoolId,
+            price_per_student_annual_xof: input.pricePerStudentAnnualXof,
+            student_bracket_size: input.studentBracketSize,
+            minimum_bracket_students: input.minimumBracketStudents,
+            reason: input.reason,
+            created_by: normalizeAuditUserId(input.userId),
+          },
+          { onConflict: "school_id" },
+        )
+        .select("*")
+        .maybeSingle();
+      if (error) throw error;
+      await insertAudit(db, {
+        schoolId: input.schoolId,
+        userId: input.userId,
+        action: "billing.school_override.set",
+        entity: "school_billing_override",
+        entityId: input.schoolId,
+        details: { before, after: data ? overrideRow(data as Row) : null, reason: input.reason },
+      });
+    },
+
+    async getSubscription(schoolId) {
+      const db = serviceClient();
+      const { data } = await db
+        .from("subscriptions")
+        .select("*")
+        .eq("school_id", schoolId)
+        .maybeSingle();
+      return data ? subscriptionRow(data as Row) : null;
+    },
+
+    async listSubscriptions() {
+      const db = serviceClient();
+      const { data } = await db.from("subscriptions").select("*");
+      return (data ?? []).map((row) => subscriptionRow(row as Row));
+    },
+
+    async upsertSubscription(input) {
+      const db = serviceClient();
+      const { data, error } = await db
+        .from("subscriptions")
+        .upsert(
+          {
+            school_id: input.schoolId,
+            academic_year_id: input.academicYearId,
+            academic_year_label: input.academicYearLabel,
+            status: input.status,
+            trial_ends_at: input.trialEndsAt,
+            period_start: input.periodStart,
+            period_end: input.periodEnd,
+            billed_students: input.billedStudents,
+            billed_amount_xof: input.billedAmountXof,
+            updated_at: now(),
+          },
+          { onConflict: "school_id" },
+        )
+        .select("*")
+        .single();
+      if (error) throw error;
+      return subscriptionRow(data as Row);
+    },
+
+    async createAnnualInvoice(input) {
+      const db = serviceClient();
+      const existing = await db
+        .from("subscription_invoices")
+        .select("*")
+        .eq("school_id", input.schoolId)
+        .eq("academic_year_label", input.academicYearLabel)
+        .neq("status", "cancelled")
+        .maybeSingle();
+      if (existing.data) return annualInvoiceRow(existing.data as Row);
+
+      const { data, error } = await db
+        .from("subscription_invoices")
+        .insert({
+          school_id: input.schoolId,
+          academic_year_label: input.academicYearLabel,
+          period_start: input.periodStart,
+          period_end: input.periodEnd,
+          amount_xof: input.amountXof,
+          billed_students: input.billedStudents,
+          unit_price_xof: input.unitPriceXof,
+          bracket_size: input.bracketSize,
+          prorated: input.prorated,
+          status: "due",
+        })
+        .select("*")
+        .maybeSingle();
+      if (error) {
+        if (error.code === "23505") {
+          const { data: retry } = await db
+            .from("subscription_invoices")
+            .select("*")
+            .eq("school_id", input.schoolId)
+            .eq("academic_year_label", input.academicYearLabel)
+            .maybeSingle();
+          return retry ? annualInvoiceRow(retry as Row) : null;
+        }
+        throw error;
+      }
+      return data ? annualInvoiceRow(data as Row) : null;
+    },
+
+    async markAnnualInvoicePaid(input) {
+      const db = serviceClient();
+      const { data: invoice } = await db
+        .from("subscription_invoices")
+        .select("*")
+        .eq("gateway_reference", input.gatewayReference)
+        .maybeSingle();
+      if (!invoice) return null;
+      const row = invoice as Row;
+      if (str(row, "status") === "paid") return annualInvoiceRow(row);
+
+      await db
+        .from("gateway_events")
+        .upsert(
+          {
+            school_id: str(row, "school_id"),
+            invoice_id: str(row, "id"),
+            provider_event_id: input.providerEventId,
+            event_type: "payment.succeeded",
+            processed: true,
+          },
+          { onConflict: "provider_event_id", ignoreDuplicates: true },
+        )
+        .throwOnError();
+
+      const { data: paid, error } = await db
+        .from("subscription_invoices")
+        .update({ status: "paid", paid_at: now() })
+        .eq("id", str(row, "id"))
+        .select("*")
+        .maybeSingle();
+      if (error) throw error;
+      await db
+        .from("subscriptions")
+        .update({
+          status: "active",
+          period_start: str(row, "period_start"),
+          period_end: str(row, "period_end"),
+          updated_at: now(),
+        })
+        .eq("school_id", str(row, "school_id"))
+        .throwOnError();
+      return paid ? annualInvoiceRow(paid as Row) : null;
+    },
+
+    async requestAnnualRefund(invoiceId, userId) {
+      const db = serviceClient();
+      const { data } = await db
+        .from("subscription_invoices")
+        .select("*")
+        .eq("id", invoiceId)
+        .maybeSingle();
+      if (!data) return null;
+      const row = data as Row;
+      if (!row.refund_requested_at) {
+        await db
+          .from("subscription_invoices")
+          .update({ refund_requested_at: now() })
+          .eq("id", invoiceId)
+          .throwOnError();
+        await insertAudit(db, {
+          schoolId: str(row, "school_id"),
+          userId,
+          action: "billing.refund.requested",
+          entity: "subscription_invoice",
+          entityId: invoiceId,
+          details: {
+            amountXof: num(row, "amount_xof"),
+            academicYearLabel: str(row, "academic_year_label"),
+          },
+        });
+      }
+      const { data: updated } = await db
+        .from("subscription_invoices")
+        .select("*")
+        .eq("id", invoiceId)
+        .maybeSingle();
+      return updated ? annualInvoiceRow(updated as Row) : null;
+    },
+
+    async recordBillingAlert(input) {
+      const db = serviceClient();
+      const existing = await db
+        .from("subscription_alerts")
+        .select("id")
+        .eq("subscription_id", input.subscriptionId)
+        .eq("academic_year_label", input.academicYearLabel)
+        .eq("kind", input.kind)
+        .maybeSingle();
+      if (existing.data) return false;
+      const { error } = await db
+        .from("subscription_alerts")
+        .insert({
+          school_id: input.schoolId,
+          subscription_id: input.subscriptionId,
+          academic_year_label: input.academicYearLabel,
+          kind: input.kind,
+          billed_students: input.billedStudents,
+          actual_students: input.actualStudents,
+        })
+        .select("id")
+        .maybeSingle();
+      if (error) {
+        if (error.code === "23505") return false;
+        throw error;
+      }
+      return true;
+    },
+
+    async countActiveStudents(schoolId) {
+      const db = serviceClient();
+      const { count, error } = await db
+        .from("students")
+        .select("id", { count: "exact", head: true })
+        .eq("school_id", schoolId)
+        .eq("status", "active");
+      if (error) throw error;
+      return count ?? 0;
     },
   };
 }

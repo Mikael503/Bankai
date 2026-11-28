@@ -1,6 +1,6 @@
 # Rapport de migration V2.1
 
-- généré le : 2026-11-28T10:16:17.718Z
+- généré le : 2026-11-28T10:33:27.842Z
 - mode : DRY-RUN
 - migration appliquée : non
 - checksum SQL : `aea376b454e001f4cd53363e67abef5eb75be37c41c9075f47562a8ae54597d0`

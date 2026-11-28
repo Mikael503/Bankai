@@ -190,6 +190,10 @@ export interface V2Snapshot extends SchoolSnapshot {
   invoices: SubscriptionInvoice[];
   gatewayEvents: GatewayEvent[];
   platformSettings: PlatformSettings;
+  /** Champs V2.1 optionnels pour ne pas casser les snapshots de test V2. */
+  subscription?: Subscription | null;
+  annualInvoices?: AnnualInvoice[];
+  billingAlerts?: BillingAlert[];
 }
 
 export interface V2Config {
@@ -272,6 +276,59 @@ export interface V2Repository {
     entityId: string | null;
     details: Record<string, unknown>;
   }): Promise<void>;
+  getAnnualBillingSettings(): Promise<AnnualBillingSettings>;
+  setAnnualBillingSettings(input: {
+    patch: Partial<AnnualBillingSettings>;
+    userId: string;
+  }): Promise<void>;
+  getSchoolBillingOverride(schoolId: string): Promise<SchoolBillingOverride | null>;
+  setSchoolBillingOverride(input: {
+    schoolId: string;
+    pricePerStudentAnnualXof: number | null;
+    studentBracketSize: number | null;
+    minimumBracketStudents: number | null;
+    reason: string;
+    userId: string;
+  }): Promise<void>;
+  getSubscription(schoolId: string): Promise<Subscription | null>;
+  listSubscriptions(): Promise<Subscription[]>;
+  upsertSubscription(
+    input: Omit<Subscription, "id" | "createdAt" | "updatedAt">,
+  ): Promise<Subscription>;
+  createAnnualInvoice(
+    input: Omit<
+      AnnualInvoice,
+      | "id"
+      | "createdAt"
+      | "status"
+      | "paidAt"
+      | "gatewayReference"
+      | "refundRequestedAt"
+      | "refundedAt"
+    >,
+  ): Promise<AnnualInvoice | null>;
+  markAnnualInvoicePaid(input: {
+    providerEventId: string;
+    gatewayReference: string;
+  }): Promise<AnnualInvoice | null>;
+  requestAnnualRefund(invoiceId: string, userId: string): Promise<AnnualInvoice | null>;
+  recordBillingAlert(input: Omit<BillingAlert, "id" | "createdAt">): Promise<boolean>;
+  countActiveStudents(schoolId: string): Promise<number>;
+}
+
+export interface Subscription {
+  id: string;
+  schoolId: string;
+  academicYearId: string | null;
+  academicYearLabel: string;
+  status: V21SubscriptionStatus;
+  trialEndsAt: string | null;
+  periodStart: string | null;
+  periodEnd: string | null;
+  billedStudents: number;
+  billedAmountXof: number;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export function defaultPlatformSettings(): PlatformSettings {

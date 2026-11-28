@@ -23,6 +23,31 @@
       },
       "createdAt": "2026-03-15",
       "isDemo": true
+    },
+    {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "name": "École Démo V2.1",
+      "phone": "+229 01 00 00 00 02",
+      "city": "Porto-Novo",
+      "subscriptionStatus": "trial",
+      "trialEndsAt": "2026-12-28",
+      "settings": {
+        "reminderRules": {
+          "daysBefore": 3,
+          "dueDay": true,
+          "repeatEveryDays": 7,
+          "maxLateReminders": 3
+        },
+        "templates": {
+          "before_due": "Bonjour {parent}, rappel de l'├®cole {ecole} : la tranche de {montant} FCFA pour {eleve} ({classe}) est due le {echeance}. Merci.",
+          "due_day": "Bonjour {parent}, la tranche de {montant} FCFA pour {eleve} ({classe}) est due aujourd'hui ├á l'├®cole {ecole}. Merci.",
+          "late": "Bonjour {parent}, sauf erreur de notre part, il reste {montant} FCFA ├á r├®gler pour {eleve} ({classe}) ├á l'├®cole {ecole}. Merci de passer r├®gulariser ou de nous contacter.",
+          "receipt": "├ëcole {ecole} : paiement de {montant} FCFA re├ºu le {date} pour {eleve}. Solde restant : {solde} FCFA. Merci."
+        }
+      },
+      "createdAt": "2026-09-01",
+      "isDemo": true,
+      "demoStudentCount": 152
     }
   ],
   "profiles": [
@@ -51,6 +76,14 @@
     {
       "id": "1777428f-0335-4f6e-a71d-7aadf6673414",
       "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
+      "label": "2026-2027",
+      "startDate": "2026-09-01",
+      "endDate": "2027-07-31",
+      "isCurrent": true
+    },
+    {
+      "id": "33333333-3333-4333-8333-333333333333",
+      "schoolId": "11111111-1111-4111-8111-111111111111",
       "label": "2026-2027",
       "startDate": "2026-09-01",
       "endDate": "2027-07-31",
@@ -2906,5 +2939,64 @@
     "role": "director",
     "schoolId": "ec938a2e-1ca7-44f0-9333-01855222db57",
     "isDemo": true
-  }
+  },
+  "annualBilling": {
+    "pricePerStudentAnnualXof": 450,
+    "studentBracketSize": 50,
+    "minimumBracketStudents": 150,
+    "bracketChangeThresholdPercent": 20,
+    "trialDays": 30,
+    "refundDays": 30,
+    "graceDays": 30,
+    "renewalNoticeDays": 30
+  },
+  "subscriptions": [
+    {
+      "id": "55555555-5555-4555-8555-555555555555",
+      "schoolId": "11111111-1111-4111-8111-111111111111",
+      "academicYearId": "33333333-3333-4333-8333-333333333333",
+      "academicYearLabel": "2026-2027",
+      "status": "trial",
+      "trialEndsAt": "2026-12-28",
+      "periodStart": "2026-09-01",
+      "periodEnd": "2027-08-31",
+      "billedStudents": 200,
+      "billedAmountXof": 90000,
+      "createdAt": "2026-09-01T00:00:00.000Z",
+      "updatedAt": "2026-09-01T00:00:00.000Z"
+    }
+  ],
+  "annualInvoices": [
+    {
+      "id": "44444444-4444-4444-8444-444444444444",
+      "schoolId": "11111111-1111-4111-8111-111111111111",
+      "academicYearLabel": "2026-2027",
+      "periodStart": "2026-09-01",
+      "periodEnd": "2027-08-31",
+      "amountXof": 90000,
+      "status": "due",
+      "gatewayReference": null,
+      "paidAt": null,
+      "createdAt": "2026-09-01T00:00:00.000Z",
+      "billedStudents": 200,
+      "unitPriceXof": 450,
+      "bracketSize": 50,
+      "prorated": false,
+      "refundRequestedAt": null,
+      "refundedAt": null
+    }
+  ],
+  "invoices": [
+    {
+      "id": "44444444-4444-4444-8444-444444444444",
+      "schoolId": "11111111-1111-4111-8111-111111111111",
+      "periodStart": "2026-09-01",
+      "periodEnd": "2027-08-31",
+      "amountXof": 90000,
+      "status": "due",
+      "gatewayReference": null,
+      "paidAt": null,
+      "createdAt": "2026-09-01T00:00:00.000Z"
+    }
+  ]
 }

@@ -29,6 +29,8 @@ export interface School {
   settings: SchoolSettings;
   createdAt: string;
   isDemo?: boolean;
+  /** Effectif fictif d'une école de démonstration, sans créer des centaines d'élèves. */
+  demoStudentCount?: number;
 }
 
 export interface Profile {

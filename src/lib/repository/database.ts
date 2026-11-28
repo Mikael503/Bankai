@@ -15,6 +15,9 @@ import type {
   Student,
 } from "@/lib/types";
 import type {
+  AnnualBillingSettings,
+  AnnualInvoice,
+  BillingAlert,
   ConsentEvent,
   GatewayEvent,
   InboundMessage,
@@ -24,6 +27,8 @@ import type {
   OutboxMessage,
   PlatformSettings,
   RateLimitHit,
+  SchoolBillingOverride,
+  Subscription,
   SubscriptionInvoice,
 } from "@/lib/v2/types";
 
@@ -54,4 +59,10 @@ export interface Database {
   gatewayEvents?: GatewayEvent[];
   platformSettings?: PlatformSettings;
   rateLimitHits?: RateLimitHit[];
+  /** Champs V2.1 optionnels : une sauvegarde V2 reste lisible sans migration locale. */
+  annualBilling?: AnnualBillingSettings;
+  billingOverrides?: SchoolBillingOverride[];
+  subscriptions?: Subscription[];
+  annualInvoices?: AnnualInvoice[];
+  billingAlerts?: BillingAlert[];
 }

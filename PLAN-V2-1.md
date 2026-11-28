@@ -772,7 +772,7 @@ Commit: `feat(v2.1): add pure annual pricing and status calculations`
 - Consumes: méthodes du Jalon 1 et fonctions du Jalon 2.
 - Produces: repository V2.1 complet, rapport de dry-run reproductible, jeu de démo annuel.
 
-- [ ] **Step 1: Écrire les tests du repository avant implémentation**
+- [x] **Step 1: Écrire les tests du repository avant implémentation**
 
 ```ts
 // tests/v2-1-repository.test.ts (ajout)
@@ -809,7 +809,7 @@ describe("annual repository", () => {
 });
 ```
 
-- [ ] **Step 2: Écrire le test du dry-run avant implémentation**
+- [x] **Step 2: Écrire le test du dry-run avant implémentation**
 
 ```ts
 // tests/v2-1-migration.test.ts
@@ -825,12 +825,12 @@ describe("migration V2.1 report", () => {
 });
 ```
 
-- [ ] **Step 3: Vérifier que les tests échouent**
+- [x] **Step 3: Vérifier que les tests échouent**
 
 Run: `npm test -- tests/v2-1-repository.test.ts tests/v2-1-migration.test.ts`
 Expected: FAIL car les méthodes et le rapport ne sont pas encore présents.
 
-- [ ] **Step 4: Étendre `V2Repository`**
+- [x] **Step 4: Étendre `V2Repository`**
 
 Dans `src/lib/v2/types.ts`, ajouter à l’interface `V2Repository` :
 
@@ -877,7 +877,7 @@ export interface Subscription {
 }
 ```
 
-- [ ] **Step 5: Implémenter les deux repositories**
+- [x] **Step 5: Implémenter les deux repositories**
 
 Dans `src/lib/v2/repository.ts` :
 - Implémentation locale : stocker les nouveaux objets dans le store JSON, avec `structuredClone` pour éviter les mutations directes ; `createAnnualInvoice` retourne l’objet existant si `(schoolId, academicYearLabel)` existe avec `status !== "cancelled"`.
@@ -885,16 +885,16 @@ Dans `src/lib/v2/repository.ts` :
 - `setAnnualBillingSettings` et `setSchoolBillingOverride` appellent systématiquement `appendAudit` avec `action` respectif `billing.platform.update` et `billing.school_override.set`, `details` contenant `before`, `after` et `reason`.
 - `requestAnnualRefund` n’appelle aucune passerelle : elle positionne seulement `refund_requested_at` et audite `billing.refund.requested`.
 
-- [ ] **Step 6: Exécuter le dry-run et vérifier le rapport**
+- [x] **Step 6: Exécuter le dry-run et vérifier le rapport**
 
 Run: `node scripts/migrate-v2-1.mjs --dry-run`
 Expected: `docs/migration-v2-1.md` régénéré avec les comptages réels de la base de développement et `migration appliquée : non`. Ne pas exécuter `--apply`.
 
-- [ ] **Step 7: Mettre à jour la démo locale**
+- [x] **Step 7: Mettre à jour la démo locale**
 
 Dans `src/demo/demo-seed.json`, ajouter une école `École Démo V2.1` avec `subscription_status: "trial"`, `trial_ends_at` à 30 jours dans le futur, une `academic_years` `2026-2027`, 152 élèves actifs fictifs ou un champ `demoStudentCount` si le jeu complet serait trop lourd, une `subscriptions` avec `billed_students: 200`, `billed_amount_xof: 90_000`, et une facture `due` figée à `90_000`.
 
-- [ ] **Step 8: Vérifier, committer**
+- [x] **Step 8: Vérifier, committer**
 
 Run: `npm run lint && npm run typecheck && npm test && npm run build`
 Commit: `feat(v2.1): add annual repository methods and simulated migration`

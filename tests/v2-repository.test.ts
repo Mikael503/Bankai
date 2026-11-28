@@ -61,6 +61,6 @@ describe("file d'envoi V2 locale", () => {
   });
 
   it("liste les écoles présentes dans le magasin local", async () => {
-    expect(await repository.listSchoolIds()).toEqual([schoolId]);
+    expect(await repository.listSchoolIds()).toContain(schoolId);
   });
 });

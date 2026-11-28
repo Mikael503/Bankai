@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { readAnnualConfig } from "@/lib/v2/annual-pricing";
 import { readV2Config } from "@/lib/v2/config";
-import { confirmPaidInvoice } from "@/lib/v2/payment";
+import { confirmLegacyPaidInvoice, confirmPaidInvoice } from "@/lib/v2/payment";
 import { consumeRateLimit, requestIp } from "@/lib/v2/rate-limit";
 import { getV2Repository } from "@/lib/v2/repository";
 import { verifyWebhookSignature } from "@/lib/v2/webhook";
@@ -21,6 +22,8 @@ const payloadSchema = z.object({
   event: eventSchema.optional(),
   status: eventSchema.optional(),
 });
+
+type LocatedInvoice = { schoolId: string; invoiceId: string; annual: boolean };
 
 export async function POST(request: Request) {
   const config = readV2Config();
@@ -59,14 +62,21 @@ export async function POST(request: Request) {
 
   const eventType = parsed.data.event ?? parsed.data.status ?? "payment.succeeded";
   const repository = getV2Repository();
-  let found: { schoolId: string; invoiceId: string } | null = null;
+  let found: LocatedInvoice | null = null;
   for (const schoolId of await repository.listSchoolIds()) {
     const snapshot = await repository.getV2Snapshot(schoolId);
-    const invoice = snapshot.invoices.find(
+    const annual = (snapshot.annualInvoices ?? []).find(
       (item) => item.gatewayReference === parsed.data.gateway_reference,
     );
-    if (invoice) {
-      found = { schoolId, invoiceId: invoice.id };
+    if (annual) {
+      found = { schoolId, invoiceId: annual.id, annual: true };
+      break;
+    }
+    const legacy = snapshot.invoices.find(
+      (item) => item.gatewayReference === parsed.data.gateway_reference,
+    );
+    if (legacy) {
+      found = { schoolId, invoiceId: legacy.id, annual: false };
       break;
     }
   }
@@ -84,10 +94,26 @@ export async function POST(request: Request) {
   }
 
   const snapshot = await repository.getV2Snapshot(found.schoolId);
+
+  if (found.annual) {
+    const invoice = (snapshot.annualInvoices ?? []).find((item) => item.id === found!.invoiceId);
+    const subscription = await repository.getSubscription(found.schoolId);
+    if (!invoice || !subscription) {
+      return NextResponse.json({ ok: true, ignored: true });
+    }
+    const confirmed = await confirmPaidInvoice(
+      repository,
+      invoice,
+      subscription,
+      parsed.data.provider_event_id,
+      snapshot.annualSettings ?? readAnnualConfig(),
+    );
+    return NextResponse.json({ ok: true, duplicate: !confirmed });
+  }
+
   const invoice = snapshot.invoices.find((item) => item.id === found!.invoiceId);
   if (!invoice) return NextResponse.json({ ok: true, ignored: true });
-
-  const confirmed = await confirmPaidInvoice(
+  const confirmed = await confirmLegacyPaidInvoice(
     repository,
     invoice,
     {
@@ -97,6 +123,5 @@ export async function POST(request: Request) {
     parsed.data.provider_event_id,
     config,
   );
-
   return NextResponse.json({ ok: true, duplicate: !confirmed });
 }

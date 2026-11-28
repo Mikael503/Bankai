@@ -175,11 +175,11 @@ function SchoolRow({
         disabled={pending}
         onClick={() => runV2(
           { type: "generateInvoice", schoolId: school.id },
-          "Facture générée.",
+          "Facture annuelle générée.",
         )}
         type="button"
       >
-        Générer la facture
+        Générer la facture annuelle
       </button>
     </div>
   );

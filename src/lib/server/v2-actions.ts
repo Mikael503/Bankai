@@ -5,11 +5,23 @@ import { z } from "zod";
 import { canAccessSchool } from "@/lib/domain/access";
 import { dateInTimeZone } from "@/lib/domain/dates";
 import { getRepository } from "@/lib/repository";
+import { annualPeriod, inspectAnnualCheckout } from "@/lib/v2/annual-checkout";
+import {
+  priceForStudents,
+  readAnnualConfig,
+  resolveAnnualSettings,
+} from "@/lib/v2/annual-pricing";
+import { annualAccess, isRefundEligible } from "@/lib/v2/annual-status";
+import {
+  OVERRIDE_REASON_ERROR,
+  OVERRIDE_REASON_MAX_LENGTH,
+  OVERRIDE_REASON_MIN_LENGTH,
+} from "@/lib/v2/annual-validation";
 import { readV2Config } from "@/lib/v2/config";
 import { createPaymentGateway } from "@/lib/v2/gateways/payment";
 import { confirmPaidInvoice } from "@/lib/v2/payment";
 import { getV2Repository } from "@/lib/v2/repository";
-import { advanceSubscription, nextBillingPeriod } from "@/lib/v2/subscription";
+import type { Subscription, V21SubscriptionStatus } from "@/lib/v2/types";
 import { firstValidationMessage } from "@/lib/validation";
 import type { ActionResult } from "./actions";
 
@@ -41,6 +53,32 @@ const v2ActionSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("setGraceDays"), days: z.number().int().min(0).max(365) }),
   z.object({ type: z.literal("generateInvoice"), schoolId: uuid }),
   z.object({ type: z.literal("startCheckout") }),
+  z.object({
+    type: z.literal("setAnnualBillingSettings"),
+    input: z.object({
+      pricePerStudentAnnualXof: z.number().int().positive(),
+      studentBracketSize: z.number().int().positive(),
+      minimumBracketStudents: z.number().int().nonnegative(),
+      bracketChangeThresholdPercent: z.number().int().min(1).max(100),
+      trialDays: z.number().int().positive(),
+      refundDays: z.number().int().positive(),
+      graceDays: z.number().int().positive(),
+      renewalNoticeDays: z.number().int().positive(),
+    }),
+  }),
+  z.object({
+    type: z.literal("setSchoolBillingOverride"),
+    schoolId: uuid,
+    pricePerStudentAnnualXof: z.number().int().positive().nullable(),
+    studentBracketSize: z.number().int().positive().nullable(),
+    minimumBracketStudents: z.number().int().nonnegative().nullable(),
+    reason: z
+      .string()
+      .trim()
+      .min(OVERRIDE_REASON_MIN_LENGTH, OVERRIDE_REASON_ERROR)
+      .max(OVERRIDE_REASON_MAX_LENGTH),
+  }),
+  z.object({ type: z.literal("requestRefund"), invoiceId: uuid }),
 ]);
 
 export type V2Action = z.infer<typeof v2ActionSchema>;
@@ -98,24 +136,72 @@ export async function submitV2Action(
     return { ok: true };
   }
 
+  if (action.type === "setAnnualBillingSettings") {
+    if (session.role !== "platform_admin") {
+      return { ok: false, error: "Réservé à l'administration de la plateforme." };
+    }
+    await repository.setAnnualBillingSettings({
+      patch: action.input,
+      userId: session.userId,
+    });
+    revalidatePath("/admin/abonnements");
+    revalidatePath("/abonnement");
+    return { ok: true, notice: "Tarification annuelle enregistrée." };
+  }
+
+  if (action.type === "setSchoolBillingOverride") {
+    if (session.role !== "platform_admin") {
+      return { ok: false, error: "Réservé à l'administration de la plateforme." };
+    }
+    await repository.setSchoolBillingOverride({
+      schoolId: action.schoolId,
+      pricePerStudentAnnualXof: action.pricePerStudentAnnualXof,
+      studentBracketSize: action.studentBracketSize,
+      minimumBracketStudents: action.minimumBracketStudents,
+      reason: action.reason,
+      userId: session.userId,
+    });
+    revalidatePath("/admin/abonnements");
+    revalidatePath("/abonnement");
+    return { ok: true, notice: "Exception enregistrée avec son motif." };
+  }
+
   if (action.type === "generateInvoice") {
     if (session.role !== "platform_admin") {
       return { ok: false, error: "Réservé à l'administration de la plateforme." };
     }
     const today = dateInTimeZone(new Date(), "Africa/Porto-Novo");
-    const invoice = await repository.createInvoice({
+    const period = annualPeriod(today);
+    const settings = await repository.getAnnualBillingSettings();
+    const resolved = resolveAnnualSettings(
+      settings,
+      await repository.getSchoolBillingOverride(action.schoolId),
+    );
+    const students = await repository.countActiveStudents(action.schoolId);
+    const price = priceForStudents({ students, ...resolved });
+    const invoice = await repository.createAnnualInvoice({
       schoolId: action.schoolId,
-      periodStart: today,
-      periodEnd: nextBillingPeriod(today).periodEnd,
-      amountXof: config.subscriptionPriceXof,
+      academicYearLabel: period.label,
+      periodStart: period.start,
+      periodEnd: period.end,
+      amountXof: price.amountXof,
+      billedStudents: price.billedStudents,
+      unitPriceXof: resolved.pricePerStudentAnnualXof,
+      bracketSize: resolved.studentBracketSize,
+      prorated: false,
     });
     await repository.appendAudit({
       schoolId: action.schoolId,
       userId: session.userId,
       action: "subscription.invoice.create",
       entity: "subscription_invoice",
-      entityId: invoice.id,
-      details: { amountXof: invoice.amountXof },
+      entityId: invoice?.id ?? null,
+      details: {
+        amountXof: invoice?.amountXof ?? 0,
+        billedStudents: invoice?.billedStudents ?? price.billedStudents,
+        academicYearLabel: period.label,
+        source: "v2.1",
+      },
     });
     revalidatePath("/admin");
     revalidatePath("/abonnement");
@@ -130,15 +216,42 @@ export async function submitV2Action(
   const schoolId = session.schoolId;
   const userId = session.userId;
   const snapshot = await repository.getV2Snapshot(schoolId);
-  const schoolState = {
-    subscriptionStatus: snapshot.school.subscriptionStatus ?? "trial",
-    trialEndsAt: snapshot.school.trialEndsAt ?? null,
-  };
-  const access = advanceSubscription(
-    schoolState,
-    dateInTimeZone(new Date(), "Africa/Porto-Novo"),
-    snapshot.platformSettings.graceDays ?? config.graceDays,
-  );
+  const annualSettings = snapshot.annualSettings ?? readAnnualConfig();
+
+  if (action.type === "requestRefund") {
+    const invoice = (snapshot.annualInvoices ?? []).find(
+      (item) => item.id === action.invoiceId,
+    );
+    if (!invoice || invoice.status !== "paid") {
+      return { ok: false, error: "Facture annuelle payée introuvable." };
+    }
+    if (
+      !isRefundEligible({
+        paidAt: invoice.paidAt ?? invoice.createdAt,
+        today: dateInTimeZone(new Date(), "Africa/Porto-Novo"),
+        refundDays: annualSettings.refundDays,
+      })
+    ) {
+      return { ok: false, error: "Délai de remboursement dépassé." };
+    }
+    await repository.requestAnnualRefund(action.invoiceId, userId);
+    revalidatePath("/abonnement");
+    return {
+      ok: true,
+      notice: `Demande de remboursement enregistrée. Traitement manuel sous ${annualSettings.refundDays} jours.`,
+    };
+  }
+
+  const subscription = snapshot.subscription ?? await repository.getSubscription(schoolId);
+  const access = annualAccess({
+    status: subscription?.status ?? (snapshot.school.subscriptionStatus as V21SubscriptionStatus),
+    trialEndsAt: subscription?.trialEndsAt ?? snapshot.school.trialEndsAt ?? null,
+    periodEnd: subscription?.periodEnd ?? null,
+    today: dateInTimeZone(new Date(), "Africa/Porto-Novo"),
+    trialDays: annualSettings.trialDays,
+    graceDays: annualSettings.graceDays,
+    renewalNoticeDays: annualSettings.renewalNoticeDays,
+  });
   if (access.readOnly && action.type !== "startCheckout") {
     return {
       ok: false,
@@ -158,8 +271,8 @@ export async function submitV2Action(
   }
 
   if (action.type === "cancelOutboxMessage") {
-    const snapshot = await repository.getV2Snapshot(schoolId);
-    const message = snapshot.outbox.find((item) => item.id === action.outboxMessageId);
+    const current = await repository.getV2Snapshot(schoolId);
+    const message = current.outbox.find((item) => item.id === action.outboxMessageId);
     if (!message || message.schoolId !== schoolId) {
       return { ok: false, error: "Message introuvable." };
     }
@@ -169,8 +282,8 @@ export async function submitV2Action(
     await repository.updateOutbox(message.id, { status: "cancelled" });
     await audit(message.id, "outbox.cancel");
   } else if (action.type === "cancelAllOutbox") {
-    const snapshot = await repository.getV2Snapshot(schoolId);
-    const scheduled = snapshot.outbox.filter((item) => item.status === "scheduled");
+    const current = await repository.getV2Snapshot(schoolId);
+    const scheduled = current.outbox.filter((item) => item.status === "scheduled");
     for (const message of scheduled) {
       await repository.updateOutbox(message.id, { status: "cancelled" });
       await audit(message.id, "outbox.cancel_all");
@@ -185,15 +298,15 @@ export async function submitV2Action(
     if (session.role !== "director") {
       return { ok: false, error: "Réservé au directeur." };
     }
-    const snapshot = await repository.getV2Snapshot(schoolId);
-    if (!snapshot.templates.some((item) => item.id === action.templateId && item.schoolId === schoolId)) {
+    const current = await repository.getV2Snapshot(schoolId);
+    if (!current.templates.some((item) => item.id === action.templateId && item.schoolId === schoolId)) {
       return { ok: false, error: "Modèle introuvable." };
     }
     await repository.setTemplateApproval(action.templateId, "approved");
     await audit(null, "template.approve");
   } else if (action.type === "recordConsent") {
-    const snapshot = await repository.getV2Snapshot(schoolId);
-    const guardian = snapshot.guardians.find(
+    const current = await repository.getV2Snapshot(schoolId);
+    const guardian = current.guardians.find(
       (item) => item.id === action.guardianId && item.schoolId === schoolId,
     );
     if (!guardian) return { ok: false, error: "Parent introuvable." };
@@ -214,7 +327,7 @@ export async function submitV2Action(
     );
 
     if (action.action === "withdrawn") {
-      for (const message of snapshot.outbox.filter(
+      for (const message of current.outbox.filter(
         (item) => item.guardianId === guardian.id && item.status === "scheduled",
       )) {
         await repository.updateOutbox(message.id, {
@@ -234,18 +347,44 @@ export async function submitV2Action(
     });
     revalidatePath(`/eleves/${guardian.studentId}`);
   } else if (action.type === "startCheckout") {
-    if (config.paymentGateway === "http" && config.subscriptionPriceXof <= 0) {
-      return { ok: false, error: "Tarif d'abonnement non configuré." };
-    }
-
+    const resolved = resolveAnnualSettings(
+      annualSettings,
+      await repository.getSchoolBillingOverride(schoolId),
+    );
     const today = dateInTimeZone(new Date(), "Africa/Porto-Novo");
-    const existing = snapshot.invoices.find((item) => item.status === "due");
-    const invoice = existing ?? await repository.createInvoice({
-      schoolId,
-      periodStart: today,
-      periodEnd: nextBillingPeriod(today).periodEnd,
-      amountXof: config.subscriptionPriceXof,
-    });
+    const period = subscription?.periodStart && subscription.periodEnd
+      ? { start: subscription.periodStart, end: subscription.periodEnd, label: subscription.academicYearLabel }
+      : annualPeriod(today);
+    const students = await repository.countActiveStudents(schoolId);
+    const price = subscription
+      ? { billedStudents: subscription.billedStudents, amountXof: subscription.billedAmountXof }
+      : priceForStudents({ students, ...resolved });
+    const existingForPeriod = inspectAnnualCheckout(
+      snapshot.annualInvoices ?? [],
+      period.label,
+    );
+    if (existingForPeriod.kind === "paid") {
+      return {
+        ok: true,
+        notice: "Cette année scolaire est déjà payée : aucun nouveau paiement n'est nécessaire.",
+      };
+    }
+    const invoice = existingForPeriod.invoice
+      ?? await repository.createAnnualInvoice({
+        schoolId,
+        academicYearLabel: period.label,
+        periodStart: period.start,
+        periodEnd: period.end,
+        amountXof: price.amountXof,
+        billedStudents: price.billedStudents,
+        unitPriceXof: resolved.pricePerStudentAnnualXof,
+        bracketSize: resolved.studentBracketSize,
+        prorated: false,
+      });
+    if (!invoice) return { ok: false, error: "Impossible de créer la facture annuelle." };
+    if (config.paymentGateway === "http" && invoice.amountXof <= 0) {
+      return { ok: false, error: "Tarif annuel non configuré." };
+    }
 
     const gateway = createPaymentGateway({
       gateway: config.paymentGateway,
@@ -265,15 +404,29 @@ export async function submitV2Action(
     await repository.setInvoiceGatewayReference(invoice.id, reference);
     let notice: string | undefined;
     if (config.paymentGateway === "mock") {
+      const currentSubscription: Subscription = subscription ?? {
+        id: "",
+        schoolId,
+        academicYearId: null,
+        academicYearLabel: period.label,
+        status: "trial",
+        trialEndsAt: snapshot.school.trialEndsAt ?? null,
+        periodStart: null,
+        periodEnd: null,
+        billedStudents: price.billedStudents,
+        billedAmountXof: price.amountXof,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
       const confirmed = await confirmPaidInvoice(
         repository,
         { ...invoice, gatewayReference: reference },
-        schoolState,
+        currentSubscription,
         `mock-${invoice.id}`,
-        config,
+        resolved,
       );
       notice = confirmed
-        ? "Paiement simulé enregistré : la période d'abonnement est prolongée."
+        ? "Paiement simulé enregistré : l'abonnement annuel est activé."
         : "Ce paiement a déjà été enregistré.";
     }
 
@@ -283,7 +436,7 @@ export async function submitV2Action(
       action: "subscription.checkout.start",
       entity: "subscription_invoice",
       entityId: invoice.id,
-      details: { gateway: gateway.key, source: "v2" },
+      details: { gateway: gateway.key, source: "v2.1" },
     });
     revalidatePath("/abonnement");
     revalidatePath("/admin");

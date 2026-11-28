@@ -2,9 +2,11 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
+import { priceForStudents, readAnnualConfig, shouldWarnBracketChange } from "@/lib/v2/annual-pricing";
+import { annualAccess, isRefundEligible } from "@/lib/v2/annual-status";
 import { runAnnualSubscriptionCycle } from "@/lib/v2/annual-lifecycle";
-import { readAnnualConfig } from "@/lib/v2/annual-pricing";
 import { readV2Config } from "@/lib/v2/config";
+import { confirmPaidInvoice } from "@/lib/v2/payment";
 import { createLocalV2Repository } from "@/lib/v2/repository";
 import { buildPreview } from "@/lib/v2/scheduler";
 import { evaluateSending } from "@/lib/v2/sending-policy";
@@ -132,5 +134,79 @@ describe("cycle quotidien annuel V2.1", () => {
     expect(second.statusesUpdated).toBe(0);
     expect(second.alertsCreated).toBe(0);
     expect((await repository.getV2Snapshot(schoolId)).annualInvoices).toHaveLength(1);
+  });
+});
+
+describe("parcours annuel complet", () => {
+  const timing = {
+    trialDays: 30,
+    graceDays: 30,
+    renewalNoticeDays: 30,
+    refundDays: 30,
+  };
+
+  it("couvre essai → renouvellement → retard → suspension → réactivation", () => {
+    const base = { ...timing, trialEndsAt: null };
+    expect(annualAccess({ ...base, status: "trial", trialEndsAt: "2026-09-30", periodEnd: null, today: "2026-09-01" }).status).toBe("trial");
+    expect(annualAccess({ ...base, status: "active", periodEnd: "2026-08-31", today: "2026-08-01" }).status).toBe("to_renew");
+    expect(annualAccess({ ...base, status: "active", periodEnd: "2026-08-31", today: "2026-09-10" }).status).toBe("past_due");
+    expect(annualAccess({ ...base, status: "active", periodEnd: "2026-08-31", today: "2026-10-01" }).status).toBe("suspended");
+    expect(annualAccess({ ...base, status: "active", periodEnd: "2027-08-31", today: "2026-10-02" }).sendingEnabled).toBe(true);
+  });
+
+  it("fige le prix et n'accorde pas de supplément en cours d'année", () => {
+    const frozen = {
+      pricePerStudentAnnualXof: 450,
+      studentBracketSize: 50,
+      minimumBracketStudents: 150,
+    };
+    const invoicePrice = priceForStudents({ students: 151, ...frozen });
+    expect(invoicePrice.amountXof).toBe(90_000);
+    expect(shouldWarnBracketChange({
+      billedStudents: invoicePrice.billedStudents,
+      actualStudents: 300,
+      thresholdPercent: 20,
+    })).toBe(true);
+  });
+
+  it("n'autorise le remboursement que dans les 30 jours", () => {
+    expect(isRefundEligible({ paidAt: "2026-09-01T08:00:00.000Z", today: "2026-10-01", refundDays: 30 })).toBe(true);
+    expect(isRefundEligible({ paidAt: "2026-09-01T08:00:00.000Z", today: "2026-10-03", refundDays: 30 })).toBe(false);
+  });
+
+  it("réactive immédiatement après paiement et rejoue sans effet", async () => {
+    await repository.upsertSubscription({
+      schoolId,
+      academicYearId: null,
+      academicYearLabel: "2028-2029",
+      status: "suspended",
+      trialEndsAt: null,
+      periodStart: "2028-09-01",
+      periodEnd: "2029-08-31",
+      billedStudents: 150,
+      billedAmountXof: 67_500,
+    });
+    const invoice = await repository.createAnnualInvoice({
+      schoolId,
+      academicYearLabel: "2028-2029",
+      periodStart: "2028-09-01",
+      periodEnd: "2029-08-31",
+      amountXof: 67_500,
+      billedStudents: 150,
+      unitPriceXof: 450,
+      bracketSize: 50,
+      prorated: false,
+    });
+    expect(invoice).not.toBeNull();
+    await repository.setInvoiceGatewayReference(invoice!.id, "ref-webhook-v21");
+    const paidInvoice = { ...invoice!, gatewayReference: "ref-webhook-v21" };
+    const subscription = (await repository.getSubscription(schoolId))!;
+
+    expect(await confirmPaidInvoice(repository, paidInvoice, subscription, "evt-v21-1", settings)).toBe(true);
+    expect(await confirmPaidInvoice(repository, paidInvoice, subscription, "evt-v21-1", settings)).toBe(false);
+    expect((await repository.getSubscription(schoolId))?.status).toBe("active");
+    const current = await repository.getV2Snapshot(schoolId);
+    expect(current.annualInvoices?.find((item) => item.id === invoice!.id)?.status).toBe("paid");
+    expect(current.school.subscriptionStatus).toBe("active");
   });
 });

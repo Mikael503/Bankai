@@ -1,6 +1,6 @@
-# Abonnement annuel V2.1 Implementation Plan
+# Abonnement annuel V2.1 — Livré
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) ou superpowers:executing-plans pour implémenter ce plan jalon par jalon. Les étapes utilisent la syntaxe `- [ ]`.
+> Plan exécuté jalon par jalon dans le worktree `v2-1`. Toutes les étapes ci-dessous sont cochées après vérification verte.
 
 **Goal:** Remplacer l’abonnement mensuel par un forfait annuel par année scolaire, tarifé selon l’effectif, sans casser les écoles existantes ni l’envoi WhatsApp.
 
@@ -36,6 +36,9 @@
 - `src/lib/v2/annual-config.ts` — lecture typée des paramètres V2.1 et fusion plateforme/exception école.
 - `src/lib/v2/annual-pricing.ts` — calcul du prix, tranches, prorata, arrondi, avertissement de dépassement.
 - `src/lib/v2/annual-status.ts` — statuts, accès, renouvellement, éligibilité au remboursement.
+- `src/lib/v2/annual-checkout.ts` — période annuelle et garde anti-double-paiement sur facture soldée.
+- `src/lib/v2/annual-validation.ts` — motif d'exception aligné sur la contrainte SQL (10 caractères).
+- `src/lib/v2/annual-labels.ts` — libellés de statut partagés entre l'espace école et l'administration.
 - `src/lib/v2/annual-lifecycle.ts` — cycle quotidien : statuts, renouvellement, alertes, logs.
 - `src/lib/v2/repository.ts` — ajout des méthodes V2.1 aux deux implémentations (démo et Supabase).
 - `src/lib/server/v2-actions.ts` — actions zod : paramètres plateforme, exception école, checkout annuel, remboursement.
@@ -48,7 +51,7 @@
 - `src/app/abonnement/page.tsx` — écran école V2.1.
 - `src/app/abonnement/recus/page.tsx` — reçu imprimable.
 - `src/app/simulateur/page.tsx`, `src/components/SimulateurForm.tsx` — simulateur public.
-- `tests/v2-1-pricing.test.ts`, `tests/v2-1-status.test.ts`, `tests/v2-1-repository.test.ts`, `tests/v2-1-migration.test.ts`, `tests/v2-1-simulateur.test.ts`, `tests/v2-1-end-to-end.test.ts`.
+- `tests/v2-1-pricing.test.ts`, `tests/v2-1-status.test.ts`, `tests/v2-1-repository.test.ts`, `tests/v2-1-migration.test.ts`, `tests/v2-1-simulateur.test.ts`, `tests/v2-1-end-to-end.test.ts`, `tests/v2-1-checkout.test.ts`, `tests/v2-1-actions.test.ts`, `tests/v2-1-payment-webhook.test.ts`.
 - `.env.example`, `README.md`, `RUNBOOK.md`, `DECISIONS.md`, `PLAN-V2-1.md` — documentation finale.
 
 ---
@@ -263,7 +266,7 @@ grant execute on function public.apply_v2_1_backfill() to service_role;
 
 Dans `export_school_data`, ajouter les clés `subscriptions`, `school_billing_overrides` et `subscription_alerts` filtrées par `school_id`. Dans `delete_school_data`, supprimer ces trois tables avant les tables V2 existantes. Aucune suppression de paiement ni de facture payée n’est ajoutée.
 
-- [x] **Step 5: Écrire le script de migration với dry-run**
+- [x] **Step 5: Écrire le script de migration avec dry-run**
 
 `scripts/migrate-v2-1.mjs` doit respecter exactement ce contrat :
 
@@ -1303,7 +1306,7 @@ Commit: `feat(v2.1): add annual school view, receipts and public simulator`
 - Consumes: tout le Jalon 6, `AnnualInvoice`, `confirmPaidInvoice`.
 - Produces: paiement annuel idempotent, demande de remboursement tracée, documentation de livraison.
 
-- [ ] **Step 1: Écrire le test de bout en bout avant implémentation**
+- [x] **Step 1: Écrire le test de bout en bout avant implémentation**
 
 ```ts
 // tests/v2-1-end-to-end.test.ts
@@ -1347,7 +1350,7 @@ describe("parcours annuel complet", () => {
 
 Le test `priceForStudents({ students: 300, ...price })` utilise volontairement les paramètres figés de la facture : il vérifie qu’un effectif monté à 300 n’augmente pas la facture en cours d’année.
 
-- [ ] **Step 2: Corriger définitivement `confirmPaidInvoice`**
+- [x] **Step 2: Corriger définitivement `confirmPaidInvoice`**
 
 Remplacer le corps de `src/lib/v2/payment.ts` par une version annuelle qui :
 - appelle `repository.appendGatewayEvent` avec `provider_event_id` unique ;
@@ -1367,7 +1370,7 @@ export async function confirmPaidInvoice(
 ): Promise<boolean>
 ```
 
-- [ ] **Step 3: Durcir le webhook de paiement**
+- [x] **Step 3: Durcir le webhook de paiement**
 
 Dans `src/app/api/webhooks/payment/route.ts` :
 - conserver HMAC, limitation de débit et zod existants ;
@@ -1376,7 +1379,7 @@ Dans `src/app/api/webhooks/payment/route.ts` :
 - pour `payment.failed` : enregistrer l’événement et ne pas modifier le statut ;
 - répondre `{ ok: true, duplicate: !confirmed }` pour rendre le rejou sans effet.
 
-- [ ] **Step 4: Ajouter l’action de demande de remboursement**
+- [x] **Step 4: Ajouter l’action de demande de remboursement**
 
 Dans `src/lib/server/v2-actions.ts` :
 
@@ -1410,7 +1413,7 @@ Branche correspondante :
 
 Aucun appel HTTP vers la passerelle : le remboursement automatique est hors périmètre.
 
-- [ ] **Step 5: Mettre à jour la documentation**
+- [x] **Step 5: Mettre à jour la documentation**
 
 Dans `README.md` : décrire le forfait annuel, la grille, le simulateur public, les 8 variables V2.1 et l’ liste des migrations jusqu’à `0007_v2_1.sql`. Indiquer que `PRIX_ABONNEMENT_MENSUEL_XOF` ne concerne plus que l’historique V2.
 
@@ -1425,7 +1428,7 @@ Dans `DECISIONS.md` : ajouter les décisions V2.1 (approche additive, grille par
 
 Dans `PLAN-V2-1.md` : remplacer « Implementation Plan » par « Livré » et cocher les 7 jalons à la fin uniquement après vérification verte.
 
-- [ ] **Step 6: Écrire la section de livraison finale**
+- [x] **Step 6: Écrire la section de livraison finale**
 
 Ajouter à la fin de `PLAN-V2-1.md` :
 
@@ -1437,6 +1440,7 @@ Ajouter à la fin de `PLAN-V2-1.md` :
 - Statuts essai / actif / à renouveler / en retard / suspendu, envoi actif en retard, lecture seule en suspendu.
 - Facture unique non annulée par école et année, prix figé, webhooks idempotents, audit système corrigé.
 - Paramétrage plateforme, exceptions motivées, simulateur public protégé, reçus imprimables.
+- Relecture finale : garde anti-double-paiement, motif aligné à 10 caractères, tableau par école et tests des actions/webhooks.
 
 ### Reporté
 - Paiement trimestriel, remises et codes promo, tarif dégressif, supplément en cours d’année.
@@ -1451,7 +1455,7 @@ Ajouter à la fin de `PLAN-V2-1.md` :
 - Configurer la passerelle réelle et les secrets webhook, puis tester un paiement unique et un rejou d’événement avant réactivation de `PRODUCTION_SENDING`.
 ```
 
-- [ ] **Step 7: Vérification finale et commit**
+- [x] **Step 7: Vérification finale et commit**
 
 Run:
 
@@ -1472,7 +1476,28 @@ Commit: `feat(v2.1): complete annual billing, webhooks and delivery docs`
 
 ## Self-Review
 
-- [ ] Chaque exigence du résumé V2.1 est couverte par un jalon : grille et limites (Jalon 2), unicité/idempotence (Jalons 1, 3, 7), prorata (Jalon 2), statuts et accès (Jalon 4), avertissement 20 % (Jalon 4), paramètres et exceptions (Jalon 5), simulateur (Jalon 6), remboursement (Jalons 2, 6, 7), non-régression V2 (Jalons 1, 3, 7).
-- [ ] Aucune valeur « TBD », « TODO » ou « à compléter » ne subsiste dans le plan ; les seules valeurs vides concernent `.env.example` et restent volontairement non renseignées.
-- [ ] Les noms de types, méthodes et actions sont cohérents d’un jalon à l’autre : `AnnualBillingSettings`, `AnnualInvoice`, `Subscription`, `annualAccess`, `priceForStudents`, `createAnnualInvoice`, `confirmPaidInvoice`.
-- [ ] Aucune commande du plan n’exécute `--apply`, aucun paiement réel, aucun envoi WhatsApp réel ni migration sur données de production sans feu vert explicite.
+- [x] Chaque exigence du résumé V2.1 est couverte par un jalon : grille et limites (Jalon 2), unicité/idempotence (Jalons 1, 3, 7), prorata (Jalon 2), statuts et accès (Jalon 4), avertissement 20 % (Jalon 4), paramètres et exceptions (Jalon 5), simulateur (Jalon 6), remboursement (Jalons 2, 6, 7), non-régression V2 (Jalons 1, 3, 7).
+- [x] Aucune valeur « TBD », « TODO » ou « à compléter » ne subsiste dans le plan ; les seules valeurs vides concernent `.env.example` et restent volontairement non renseignées.
+- [x] Les noms de types, méthodes et actions sont cohérents d’un jalon à l’autre : `AnnualBillingSettings`, `AnnualInvoice`, `Subscription`, `annualAccess`, `priceForStudents`, `createAnnualInvoice`, `confirmPaidInvoice`.
+- [x] Aucune commande du plan n’exécute `--apply`, aucun paiement réel, aucun envoi WhatsApp réel ni migration sur données de production sans feu vert explicite.
+
+## Livraison V2.1
+
+### Fait
+- Forfait annuel par année scolaire, grille par tranches de 50 élèves avec plancher à 150.
+- Statuts essai / actif / à renouveler / en retard / suspendu, envoi actif en retard, lecture seule en suspendu.
+- Facture unique non annulée par école et année, prix figé, webhooks idempotents, audit système corrigé.
+- Paramétrage plateforme, exceptions motivées, simulateur public protégé, reçus imprimables.
+- Relecture finale : garde anti-double-paiement, motif aligné à 10 caractères, tableau par école et tests des actions/webhooks.
+
+### Reporté
+- Paiement trimestriel, remises et codes promo, tarif dégressif, supplément en cours d'année.
+- Remboursement automatique par passerelle, facture fiscale, messages WhatsApp aux directeurs.
+- Rappels aux parents et paiement des frais de scolarité (hors périmètre V2.1).
+
+### Points à vérifier avant production
+- Valider le tarif de 450 FCFA par élève et les tranches avec des directeurs.
+- Valider les règles de remboursement (délai, montant, pièces justificatives, responsable).
+- Vérifier les obligations de facturation et fiscales avec le comptable : le reçu généré n'est pas une facture fiscale.
+- Appliquer `0007_v2_1.sql` sur une copie, exécuter le dry-run, relire `docs/migration-v2-1.md`, puis demander un feu vert explicite avant toute application sur les données réelles.
+- Configurer la passerelle réelle et les secrets webhook, puis tester un paiement unique et un rejou d'événement avant réactivation de `PRODUCTION_SENDING`.

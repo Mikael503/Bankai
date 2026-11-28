@@ -40,6 +40,7 @@ Pour réinitialiser la démo : `npm run seed:demo` (écrase le fichier local).
    - `supabase/migrations/0004_v2.sql` (tables V2, RLS, `consume_rate_limit`, export/suppression)
    - `supabase/migrations/0005_retention.sql` (purge quotidienne)
    - `supabase/migrations/0006_grants.sql` (privilèges explicites `authenticated` / `service_role`)
+    - `supabase/migrations/0007_v2_1.sql` (abonnement annuel V2.1 : `subscriptions`, exceptions, alertes, factures étendues ; **appliquer seulement après dry-run et feu vert explicite**)
 3. Dans **Authentication → Providers → Email**, activez l'authentification par e-mail/mot de passe.
 4. Copiez `.env.example` vers `.env.local` et renseignez :
    - `NEXT_PUBLIC_SUPABASE_URL`
@@ -84,8 +85,8 @@ Les politiques RLS isolent chaque école par `school_id`. Le secrétariat ne peu
 - `/messages` : suivi des statuts (planifié, envoyé, échec, annulé), tentatives, erreurs et événements de livraison.
 - `/consentements` : historique des accords/retraits et formulaire imprimable. Un parent peut répondre `STOP`, `ARRET` ou `DESABONNER`.
 - `/admin/couts` : interrupteur général, consommation par école, alertes 80 %/100 %, coût estimé et export CSV (administrateur plateforme).
-- `/abonnement` : période d'essai, factures, délai de grâce configurable et paiement via la passerelle (mock par défaut).
-- `/admin` : administration des écoles, génération de facture, réglage du délai de grâce.
+- `/abonnement` : période d'essai, factures annuelles, délai de grâce configurable et paiement via la passerelle (mock par défaut).
+- `/admin` : administration des écoles, réglage du délai de grâce et accès à la tarification annuelle.
 
 ### 5.2 Règles garanties
 
@@ -95,7 +96,7 @@ Aucun envoi sans consentement enregistré, sans modèle approuvé, sans montant 
 
 Toutes les variables sont documentées dans `.env.example`. Valeurs par défaut : `PRODUCTION_SENDING=false`, `WHATSAPP_ADAPTER=mock`, `PAYMENT_GATEWAY=mock`, `ALLOWED_TEST_NUMBERS=` vide. Aucun envoi réel ni paiement réel n'est possible dans cette configuration.
 
-À compléter avant production : `WHATSAPP_PROVIDER_NAME` (nom du prestataire retenu), `PAYMENT_GATEWAY_NAME` (`FedaPay` ou `KKiaPay`), `PRIX_ABONNEMENT_MENSUEL_XOF`, `TARIF_PAR_MESSAGE_XOF` et `PLAFOND_MESSAGES_PAR_ECOLE_PAR_MOIS`. Tant que ces valeurs sont vides ou à zéro, les adaptateurs restent `mock` et les montants sont affichés comme « non tarifés ». Les modèles transactionnels sont décrits dans `docs/whatsapp-templates.md` ; ils doivent être approuvés par le prestataire avant activation.
+À compléter avant production : `WHATSAPP_PROVIDER_NAME` (nom du prestataire retenu), `PAYMENT_GATEWAY_NAME` (`FedaPay` ou `KKiaPay`), `TARIF_PAR_MESSAGE_XOF` et `PLAFOND_MESSAGES_PAR_ECOLE_PAR_MOIS`. `PRIX_ABONNEMENT_MENSUEL_XOF` ne concerne plus que l'historique des factures mensuelles V2 : le tarif courant est annuel (voir 5.5). Tant que ces valeurs sont vides ou à zéro, les adaptateurs restent `mock` et les montants sont affichés comme « non tarifés ». Les modèles transactionnels sont décrits dans `docs/whatsapp-templates.md` ; ils doivent être approuvés par le prestataire avant activation.
 
 Test d'envoi réel : renseignez `PRODUCTION_SENDING=true`, l'adaptateur `http`, les identifiants côté serveur et **uniquement** les numéros de `ALLOWED_TEST_NUMBERS`. Aucun autre numéro ne peut être contacté. Ne jamais utiliser de numéro réel d'élève pendant le développement.
 
@@ -107,13 +108,35 @@ Routes de webhooks : `/api/webhooks/whatsapp` (livraison), `/api/webhooks/inboun
 
 Les procédures d'incident sont dans `RUNBOOK.md` (coupure des envois, prestataire en panne, relance, restauration, export/suppression).
 
+### 5.5 V2.1 — forfait annuel
+
+La V2.1 remplace la facturation mensuelle par un **forfait annuel par année scolaire**, tarifé selon l'effectif. La grille par défaut est :
+
+| Élèves facturés | Montant annuel |
+| --- | --- |
+| 0 – 150 | 67 500 FCFA |
+| 151 – 200 | 90 000 FCFA |
+| 201 – 250 | 112 500 FCFA |
+| 251 – 300 | 135 000 FCFA |
+| Au-delà | +22 500 FCFA par tranche de 50 élèves |
+
+Le prix est calculé sur la tranche commencée, avec un plancher de 150 élèves. Il est **figé sur la facture** : aucun supplément n'est demandé en cours d'année, même si l'effectif dépasse la tranche facturée de plus de 20 % (une alerte est alors affichée). Le prorata éventuel est arrondi au multiple de 100 FCFA supérieur. Une seule facture non annulée par école et par année scolaire est autorisée : une année déjà soldée ne peut pas faire l'objet d'un second checkout, et sa référence passerelle n'est jamais écrasée.
+
+Statuts : `essai`, `actif`, `à renouveler`, `en retard` (accès complet et envois actifs) et `suspendu` (lecture seule, envois coupés, réactivation immédiate après paiement). Le remboursement peut être demandé sous 30 jours ; le virement reste manuel et tracé dans `audit_log`.
+
+- `/simulateur` : page publique « Calculer mon prix », sans connexion ni stockage de l'effectif saisi, protégée par limitation de débit (`POST /api/simulateur`).
+- `/admin/abonnements` : tableau « Abonnements par école » (statut, année, effectifs, montant figé, alerte), paramétrage plateforme et exceptions par école avec motif de 10 caractères minimum.
+- `/abonnement/recus` : reçu simplifié imprimable, explicitement « document non fiscal ».
+
+Les huit variables V2.1 (valeurs par défaut identiques à la grille ci-dessus) sont documentées dans `.env.example` : `TARIF_PAR_ELEVE_ANNUEL_XOF`, `TAILLE_TRANCHE_ELEVES`, `TRANCHE_MINIMALE_ELEVES`, `SEUIL_CHANGEMENT_TRANCHE_POURCENT`, `DUREE_ESSAI_JOURS`, `DELAI_REMBOURSEMENT_JOURS`, `DELAI_GRACE_JOURS` et `JOURS_AVANT_FIN_POUR_RENOUVELLEMENT`. La migration `0007_v2_1.sql` est additive ; `node scripts/migrate-v2-1.mjs --dry-run` génère `docs/migration-v2-1.md` sans écrire en base.
+
 ## 6. Commandes
 
 | Commande | Rôle |
 | --- | --- |
 | `npm run dev` | Serveur de développement |
 | `npm run build` / `npm run start` | Build et serveur de production |
-| `npm test` | Tests Vitest (V1 + V2 : idempotence, plafonds, consentement, webhooks, abonnements, circuit complet) |
+| `npm test` | Tests Vitest (V1 + V2 + V2.1 : idempotence, plafonds, consentement, webhooks, grille annuelle, circuit complet) |
 | `npm run typecheck` | Vérification TypeScript |
 | `npm run lint` | ESLint |
 | `npm run seed:demo` | Réinitialise les données de démo locale |
@@ -148,6 +171,7 @@ Données minimales : identité de l'élève, classe, contact du parent, consente
 ## 11. Documents
 
 - `PLAN-V2.md` — plan des 7 jalons et état d'avancement.
+- `PLAN-V2-1.md` — plan et livraison des 7 jalons de l'abonnement annuel.
 - `DECISIONS.md` — décisions architecturales et métier.
 - `RUNBOOK.md` — procédures d'exploitation et d'incident.
 - `docs/whatsapp-templates.md` — modèles transactionnels soumis au prestataire.

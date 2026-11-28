@@ -61,3 +61,15 @@ select public.delete_school_data('UUID_DE_L_ECOLE');
 
 3. L'export inclut les données V1 et V2 : modèles, file d'envoi, événements, messages reçus, consentements, factures et événements passerelle. La suppression retire toutes ces lignes ainsi que les paiements et l'audit de l'école. Aucune suppression de paiement isolée n'est possible dans l'application.
 4. Avant une suppression définitive, conservez l'export JSON et confirmez que l'école n'a plus d'envoi planifié ni de facture due.
+
+## Abonnement annuel V2.1
+
+1. **Vérifier le statut et la facture** : connectez-vous comme directeur, ouvrez `/abonnement`. La page affiche le statut (`Essai`, `Actif`, `À renouveler`, `En retard`, `Suspendu`), l'année scolaire, l'effectif facturé, le prix unitaire figé et le montant annuel. `En retard` conserve l'accès complet et les envois ; `Suspendu` passe en lecture seule jusqu'au paiement. Le cron quotidien dérive ces statuts et crée au plus une facture par année scolaire. Le bouton de paiement disparaît dès que l'année est soldée : aucun second checkout ni écrasement de la référence passerelle n'est possible.
+
+2. **Demander un remboursement manuel sous 30 jours** : sur `/abonnement`, vérifiez la mention « Remboursement possible jusqu'au … ». Actionnez la demande de remboursement : elle est refusée au-delà du délai, enregistre `billing.refund.requested` dans `audit_log` et ne déclenche aucun virement automatique. Traitez le remboursement manuellement auprès de la passerelle, puis marquez `refunded_at` dans `subscription_invoices` une fois le virement effectué.
+
+3. **Définir une exception par école** : connectez-vous comme administrateur plateforme, ouvrez `/admin/abonnements`. Le tableau du haut permet de vérifier le statut et les montants de chaque école. Saisissez ensuite les valeurs spécifiques (prix unitaire, taille de tranche, plancher) et surtout le **motif d'au moins 10 caractères**, puis enregistrez. La ligne est tracée dans `audit_log` avec l'action `billing.school_override.set`, l'auteur et l'état avant/après. Laissez un champ vide pour conserver le paramétrage plateforme.
+
+4. **Ne pas facturer de supplément en cours d'année** : l'alerte « Votre effectif dépasse de plus de 20 % la tranche facturée » n'est qu'informative. Le prix et l'effectif facturés restent figés sur la facture de l'année scolaire, même si l'effectif réel augmente. Le nouveau tarif ne s'applique qu'à la facture de renouvellement.
+
+5. **Migration** : avant toute application sur des données réelles, exécutez `node scripts/migrate-v2-1.mjs --dry-run` et relisez `docs/migration-v2-1.md`. L'option `--apply` est **interdite sans feu vert explicite** ; elle n'est jamais utilisée pendant le développement. Aucun paiement réel ni envoi WhatsApp réel n'est déclenché par cette procédure.

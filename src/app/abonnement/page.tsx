@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { PageHeader } from "@/components/PageHeader";
 import { CheckoutButton } from "@/components/v2/CheckoutButton";
+import { RefundButton } from "@/components/v2/RefundButton";
 import { dateInTimeZone } from "@/lib/domain/dates";
 import { isDemoMode } from "@/lib/repository";
 import { getSchoolData } from "@/lib/server/queries";
+import { annualPeriod, inspectAnnualCheckout } from "@/lib/v2/annual-checkout";
+import { annualStatusLabels } from "@/lib/v2/annual-labels";
 import { priceForStudents, readAnnualConfig } from "@/lib/v2/annual-pricing";
 import { annualAccess, isRefundEligible } from "@/lib/v2/annual-status";
 import { readV2Config } from "@/lib/v2/config";
@@ -12,14 +15,6 @@ import type { V21SubscriptionStatus } from "@/lib/v2/types";
 import { formatFrenchDate, formatXof } from "@/lib/ui";
 
 export const dynamic = "force-dynamic";
-
-const statusLabels: Record<V21SubscriptionStatus, string> = {
-  trial: "Essai",
-  active: "Actif",
-  to_renew: "À renouveler",
-  past_due: "En retard",
-  suspended: "Suspendu",
-};
 
 function addDays(date: string, days: number): string {
   const value = new Date(`${date.slice(0, 10)}T00:00:00.000Z`);
@@ -60,6 +55,8 @@ export default async function AbonnementPage({
   );
   const dueInvoice = annualInvoices.find((item) => item.status === "due")
     ?? legacyInvoices.find((item) => item.status === "due");
+  const periodLabel = subscription?.academicYearLabel ?? annualPeriod(today).label;
+  const checkoutForCurrentYear = inspectAnnualCheckout(annualInvoices, periodLabel);
   const paidAnnualInvoice = annualInvoices.find(
     (item) => item.status === "paid" && item.paidAt,
   );
@@ -116,7 +113,7 @@ export default async function AbonnementPage({
         <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
           <div>
             <dt className="text-slate-500">Statut</dt>
-            <dd className="font-semibold">{statusLabels[access.status]}</dd>
+            <dd className="font-semibold">{annualStatusLabels[access.status]}</dd>
           </div>
           <div>
             <dt className="text-slate-500">Prochaine échéance</dt>
@@ -164,9 +161,17 @@ export default async function AbonnementPage({
           Aucun supplément en cours d&apos;année : le prix reste figé jusqu&apos;au renouvellement.
         </p>
         {refundEligible && refundUntil && (
-          <p className="mt-2 text-sm text-slate-700">
-            Remboursement possible jusqu&apos;au {formatFrenchDate(refundUntil)}.
-          </p>
+          <div className="mt-2">
+            <p className="text-sm text-slate-700">
+              Remboursement possible jusqu&apos;au {formatFrenchDate(refundUntil)}.
+            </p>
+            {!paidAnnualInvoice?.refundRequestedAt && (
+              <RefundButton invoiceId={paidAnnualInvoice!.id} />
+            )}
+            {paidAnnualInvoice?.refundRequestedAt && (
+              <p className="text-sm text-emerald-800">Demande de remboursement enregistrée.</p>
+            )}
+          </div>
         )}
         {paidAnnualInvoice && (
           <Link className="btn-secondary mt-4 inline-block" href="/abonnement/recus">
@@ -201,9 +206,11 @@ export default async function AbonnementPage({
             ))}
           </ul>
         )}
-        <div className="mt-4">
-          <CheckoutButton label={dueInvoice ? "Payer la facture due" : "Payer maintenant"} />
-        </div>
+        {checkoutForCurrentYear.kind !== "paid" && (
+          <div className="mt-4">
+            <CheckoutButton label={dueInvoice ? "Payer la facture due" : "Payer maintenant"} />
+          </div>
+        )}
         {mockMode && (
           <p className="mt-2 text-xs text-amber-800">
             {isDemoMode()

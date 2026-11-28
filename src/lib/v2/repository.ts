@@ -196,7 +196,9 @@ export function createLocalV2Repository(): V2Repository {
 
     async setInvoiceGatewayReference(invoiceId, reference) {
       mutate((db) => {
-        const invoice = db.invoices!.find((item) => item.id === invoiceId);
+        const invoice =
+          db.invoices!.find((item) => item.id === invoiceId)
+          ?? db.annualInvoices!.find((item) => item.id === invoiceId);
         if (invoice) invoice.gatewayReference = reference;
       });
     },
@@ -433,34 +435,9 @@ export function createLocalV2Repository(): V2Repository {
           (item) => item.gatewayReference === input.gatewayReference,
         );
         if (!invoice) return null;
-        if (
-          invoice.status === "paid"
-          || db.gatewayEvents!.some(
-            (event) => event.providerEventId === input.providerEventId,
-          )
-        ) {
-          return structuredClone(invoice);
-        }
+        if (invoice.status === "paid") return structuredClone(invoice);
         invoice.status = "paid";
         invoice.paidAt = now();
-        db.gatewayEvents!.push({
-          id: randomUUID(),
-          schoolId: invoice.schoolId,
-          invoiceId: invoice.id,
-          providerEventId: input.providerEventId,
-          eventType: "payment.succeeded",
-          processed: true,
-          receivedAt: now(),
-        });
-        const subscription = db.subscriptions!.find(
-          (item) => item.schoolId === invoice.schoolId,
-        );
-        if (subscription) {
-          subscription.status = "active";
-          subscription.periodStart = invoice.periodStart;
-          subscription.periodEnd = invoice.periodEnd;
-          subscription.updatedAt = now();
-        }
         return structuredClone(invoice);
       });
     },
@@ -1260,20 +1237,6 @@ export function createSupabaseV2Repository(): V2Repository {
       if (!invoice) return null;
       const row = invoice as Row;
       if (str(row, "status") === "paid") return annualInvoiceRow(row);
-
-      await db
-        .from("gateway_events")
-        .upsert(
-          {
-            school_id: str(row, "school_id"),
-            invoice_id: str(row, "id"),
-            provider_event_id: input.providerEventId,
-            event_type: "payment.succeeded",
-            processed: true,
-          },
-          { onConflict: "provider_event_id", ignoreDuplicates: true },
-        )
-        .throwOnError();
 
       const { data: paid, error } = await db
         .from("subscription_invoices")

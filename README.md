@@ -69,6 +69,8 @@ select id, email from auth.users where email = 'admin@ma-plateforme.bj';
 
 Les politiques RLS isolent chaque école par `school_id`. Le secrétariat ne peut ni modifier le barème ni les réglages. Aucune suppression de paiement n'est possible : un paiement est annulé avec motif et tracé dans `audit_log`.
 
+La page d'accueil publique est servie sur `/` : un visiteur non connecté y voit la présentation et les boutons « Se connecter » (`/connexion`) et « Calculer mon prix » (`/simulateur`). Une fois connecté, `/` affiche le tableau de bord.
+
 ## 4. Parcours recommandé
 
 1. **Années, classes et barème** : créer l'année 2026-2027, les classes, les montants, puis générer 1 à 10 échéances.

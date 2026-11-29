@@ -10,6 +10,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState(demo ? "demo1234" : "");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showSignupHelp, setShowSignupHelp] = useState(false);
   const [pending, startTransition] = useTransition();
 
   function submit(event: React.FormEvent) {
@@ -74,6 +75,22 @@ export default function LoginPage() {
           <button className="btn-primary w-full" disabled={pending} type="submit">
             {pending ? "Connexion…" : "Se connecter"}
           </button>
+          <button
+            type="button"
+            className="text-sm text-brand-700 underline underline-offset-2 hover:text-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100"
+            aria-expanded={showSignupHelp}
+            aria-controls="signup-help"
+            onClick={() => setShowSignupHelp((value) => !value)}
+          >
+            {showSignupHelp ? "Masquer" : "Je n&apos;ai pas de compte ?"}
+          </button>
+          <p
+            id="signup-help"
+            hidden={!showSignupHelp}
+            className="rounded-lg bg-slate-50 p-3 text-xs text-slate-600"
+          >
+            Demandez au directeur de votre école ou à l&apos;administrateur de la plateforme de créer votre accès. Les comptes sont créés par l&apos;équipe de votre école.
+          </p>
         </form>
         {demo ? (
           <p className="mt-5 rounded-lg bg-amber-50 p-3 text-xs text-amber-900">

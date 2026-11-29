@@ -70,7 +70,7 @@ par :
           </button>
           <button
             type="button"
-            className="text-sm text-brand-700 underline underline-offset-2 hover:text-brand-800 focus:outline-none focus:ring-2 focus:ring-brand-100"
+            className="text-sm text-brand-700 underline underline-offset-2 hover:text-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100"
             aria-expanded={showSignupHelp}
             aria-controls="signup-help"
             onClick={() => setShowSignupHelp((value) => !value)}

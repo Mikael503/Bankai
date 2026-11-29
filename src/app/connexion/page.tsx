@@ -82,7 +82,7 @@ export default function LoginPage() {
             aria-controls="signup-help"
             onClick={() => setShowSignupHelp((value) => !value)}
           >
-            {showSignupHelp ? "Masquer" : "Je n&apos;ai pas de compte ?"}
+            {showSignupHelp ? "Masquer" : "Je n'ai pas de compte ?"}
           </button>
           <p
             id="signup-help"

@@ -1441,6 +1441,7 @@ Ajouter à la fin de `PLAN-V2-1.md` :
 - Facture unique non annulée par école et année, prix figé, webhooks idempotents, audit système corrigé.
 - Paramétrage plateforme, exceptions motivées, simulateur public protégé, reçus imprimables.
 - Relecture finale : garde anti-double-paiement, motif aligné à 10 caractères, tableau par école et tests des actions/webhooks.
+- Compatibilité migration : backfill appelable par `service_role`, unicité limitée aux factures annuelles et dry-run enrichi.
 
 ### Reporté
 - Paiement trimestriel, remises et codes promo, tarif dégressif, supplément en cours d’année.
@@ -1489,6 +1490,7 @@ Commit: `feat(v2.1): complete annual billing, webhooks and delivery docs`
 - Facture unique non annulée par école et année, prix figé, webhooks idempotents, audit système corrigé.
 - Paramétrage plateforme, exceptions motivées, simulateur public protégé, reçus imprimables.
 - Relecture finale : garde anti-double-paiement, motif aligné à 10 caractères, tableau par école et tests des actions/webhooks.
+- Compatibilité migration : backfill appelable par `service_role`, unicité limitée aux factures annuelles et dry-run enrichi.
 
 ### Reporté
 - Paiement trimestriel, remises et codes promo, tarif dégressif, supplément en cours d'année.

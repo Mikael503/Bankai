@@ -128,7 +128,7 @@ Statuts : `essai`, `actif`, `à renouveler`, `en retard` (accès complet et envo
 - `/admin/abonnements` : tableau « Abonnements par école » (statut, année, effectifs, montant figé, alerte), paramétrage plateforme et exceptions par école avec motif de 10 caractères minimum.
 - `/abonnement/recus` : reçu simplifié imprimable, explicitement « document non fiscal ».
 
-Les huit variables V2.1 (valeurs par défaut identiques à la grille ci-dessus) sont documentées dans `.env.example` : `TARIF_PAR_ELEVE_ANNUEL_XOF`, `TAILLE_TRANCHE_ELEVES`, `TRANCHE_MINIMALE_ELEVES`, `SEUIL_CHANGEMENT_TRANCHE_POURCENT`, `DUREE_ESSAI_JOURS`, `DELAI_REMBOURSEMENT_JOURS`, `DELAI_GRACE_JOURS` et `JOURS_AVANT_FIN_POUR_RENOUVELLEMENT`. La migration `0007_v2_1.sql` est additive ; `node scripts/migrate-v2-1.mjs --dry-run` génère `docs/migration-v2-1.md` sans écrire en base.
+Les huit variables V2.1 (valeurs par défaut identiques à la grille ci-dessus) sont documentées dans `.env.example` : `TARIF_PAR_ELEVE_ANNUEL_XOF`, `TAILLE_TRANCHE_ELEVES`, `TRANCHE_MINIMALE_ELEVES`, `SEUIL_CHANGEMENT_TRANCHE_POURCENT`, `DUREE_ESSAI_JOURS`, `DELAI_REMBOURSEMENT_JOURS`, `DELAI_GRACE_JOURS` et `JOURS_AVANT_FIN_POUR_RENOUVELLEMENT`. La migration `0007_v2_1.sql` est additive : la colonne `is_annual` distingue les factures annuelles des factures mensuelles V2 historiques et l'index d'unicité ne couvre que les premières. `node scripts/migrate-v2-1.mjs --dry-run` génère `docs/migration-v2-1.md` sans écrire en base ; le rapport signale les écoles ayant plusieurs factures actives et l'état de la colonne `is_annual`. Après le DDL, le backfill est appelable avec la clé `service_role` (`MIGRATION_V2_1_CONFIRM=APPLIQUER` requis pour `--apply`).
 
 ## 6. Commandes
 

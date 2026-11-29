@@ -68,9 +68,11 @@ alter table subscription_invoices
   add column if not exists bracket_size integer not null default 50,
   add column if not exists prorated boolean not null default false,
   add column if not exists refund_requested_at timestamptz,
-  add column if not exists refunded_at timestamptz;
+  add column if not exists refunded_at timestamptz,
+  add column if not exists is_annual boolean not null default false;
 
 -- Les factures V2 historiques restent intactes ; elles reçoivent uniquement un libellé d'année.
+-- Elles ne participent pas à l'unicité annuelle : seul le chemin V2.1 pose is_annual = true.
 update subscription_invoices i
 set academic_year_label = coalesce(
   (select y.label from academic_years y where y.school_id = i.school_id and y.is_current limit 1),
@@ -82,7 +84,7 @@ alter table subscription_invoices alter column academic_year_label set not null;
 
 create unique index if not exists invoices_school_year_active_idx
   on subscription_invoices (school_id, academic_year_label)
-  where status <> 'cancelled';
+  where is_annual and status <> 'cancelled';
 
 create index if not exists subscriptions_school_year_idx on subscriptions (school_id, academic_year_label);
 create index if not exists subscription_alerts_school_idx on subscription_alerts (school_id, created_at desc);
@@ -124,16 +126,14 @@ grant select on subscriptions, school_billing_overrides, subscription_alerts to 
 grant all on subscriptions, school_billing_overrides, subscription_alerts to service_role;
 
 -- Backfill idempotent des écoles existantes, sans écraser un abonnement V2.1 déjà présent.
+-- Appelé par le script avec la clé service_role (auth.uid() absent) : l'accès est donc
+-- réservé à service_role par les grants ci-dessous, comme pour purge_expired_v2_data.
 create or replace function public.apply_v2_1_backfill()
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare
   v_schools integer;
   v_created integer;
 begin
-  if not public.is_platform_admin() then
-    raise exception 'Accès réservé à l’administration de la plateforme';
-  end if;
-
   insert into subscriptions (
     school_id, academic_year_id, academic_year_label, status,
     trial_ends_at, period_start, period_end, billed_students, billed_amount_xof

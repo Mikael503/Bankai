@@ -52,8 +52,33 @@ const counts = {
   subscriptions: await count("subscriptions"),
 };
 
+// L'index d'unicité V2.1 ne couvre que les factures annuelles : les factures
+// mensuelles V2 historiques peuvent être plusieurs par école sans bloquer 0007.
+const { data: activeInvoiceRows, error: activeInvoicesError } = await supabase
+  .from("subscription_invoices")
+  .select("school_id")
+  .neq("status", "cancelled");
+const activeInvoicesBySchool = new Map();
+for (const row of activeInvoiceRows ?? []) {
+  activeInvoicesBySchool.set(row.school_id, (activeInvoicesBySchool.get(row.school_id) ?? 0) + 1);
+}
+const schoolsWithMultipleActiveInvoices = [...activeInvoicesBySchool.values()]
+  .filter((value) => value > 1).length;
+
+const { error: isAnnualColumnError } = await supabase
+  .from("subscription_invoices")
+  .select("is_annual")
+  .limit(1);
+
 const formatCount = (entry) => (entry.value === null ? "table absente" : String(entry.value));
 const warnings = [];
+
+if (isAnnualColumnError) {
+  warnings.push("- Colonne `is_annual` absente : attendue avant l'application du DDL `0007_v2_1.sql`.");
+}
+if (!activeInvoicesError && schoolsWithMultipleActiveInvoices > 0) {
+  warnings.push(`- ${schoolsWithMultipleActiveInvoices} école(s) ont plusieurs factures non annulées : l'index V2.1 est limité aux factures annuelles, l'historique mensuel reste intact.`);
+}
 
 if (counts.subscriptions.value !== null && counts.subscriptions.value > 0) {
   warnings.push("- Des abonnements V2.1 existent déjà : le backfill utilisera ON CONFLICT DO NOTHING.");
@@ -83,6 +108,8 @@ const report = [
   `| Élèves actifs | ${formatCount(counts.activeStudents)} |`,
   `| Factures V2 | ${formatCount(counts.invoices)} |`,
   `| Factures dues | ${formatCount(counts.dueInvoices)} |`,
+  `| Écoles avec plusieurs factures actives | ${activeInvoicesError ? "lecture impossible" : schoolsWithMultipleActiveInvoices} |`,
+  `| Colonne is_annual | ${isAnnualColumnError ? "absente (avant DDL)" : "présente"} |`,
   `| Abonnements V2.1 | ${formatCount(counts.subscriptions)} |`,
   "",
   "## Avertissements",

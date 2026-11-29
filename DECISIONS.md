@@ -41,3 +41,5 @@
 | Facture soldée | Aucun second checkout pour une année déjà payée ; bouton masqué et référence passerelle conservée | Empêche un double débit réel et préserve l'idempotence des webhooks. |
 | Motif d'exception | Longueur minimale de 10 caractères alignée entre interface, zod et contrainte SQL `0007_v2_1.sql` | Évite qu'une valeur acceptée en démo échoue en production avec une erreur non gérée. |
 | Événement passerelle | `appendGatewayEvent` appelé après le soldage effectif de la facture | Un échec de soldage ne consomme pas définitivement l'identifiant de l'événement et reste rejouable. |
+| Backfill V2.1 | `apply_v2_1_backfill()` contrôlé par les grants `service_role` uniquement, sans test interne `is_platform_admin()` (auth.uid() nul sous service_role) | Cohérent avec `purge_expired_v2_data()` : le script de migration peut solder le backfill après le DDL. |
+| Factures historiques V2 | Nouvelle colonne `is_annual` (défaut `false`) ; index d'unicité annuelle limité à `is_annual = true`, snapshot séparant `invoices` et `annualInvoices` | Plusieurs factures mensuelles V2 non annulées ne bloquent pas `0007` et ne sont pas prises pour des factures annuelles. |

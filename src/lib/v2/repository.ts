@@ -6,6 +6,7 @@ import { isDemoMode } from "@/lib/repository";
 import type { Database } from "@/lib/repository/database";
 import type { SchoolSnapshot } from "@/lib/types";
 import { readAnnualConfig } from "./annual-config";
+import { academicYearLabel } from "./annual-pricing";
 import {
   defaultMessagingSettings,
   defaultPlatformSettings,
@@ -698,11 +699,11 @@ export function createSupabaseV2Repository(): V2Repository {
           db.from("message_events").select("*").eq("school_id", schoolId),
           db.from("inbound_messages").select("*").eq("school_id", schoolId),
           db.from("consent_events").select("*").eq("school_id", schoolId),
-          db.from("subscription_invoices").select("*").eq("school_id", schoolId),
+          db.from("subscription_invoices").select("*").eq("school_id", schoolId).eq("is_annual", false),
           db.from("gateway_events").select("*").or(`school_id.eq.${schoolId},school_id.is.null`),
           db.from("platform_settings").select("*").single(),
           db.from("subscriptions").select("*").eq("school_id", schoolId).maybeSingle(),
-          db.from("subscription_invoices").select("*").eq("school_id", schoolId),
+          db.from("subscription_invoices").select("*").eq("school_id", schoolId).eq("is_annual", true),
           db.from("subscription_alerts").select("*").eq("school_id", schoolId),
         ]);
 
@@ -910,10 +911,12 @@ export function createSupabaseV2Repository(): V2Repository {
         .from("subscription_invoices")
         .insert({
           school_id: invoice.schoolId,
+          academic_year_label: academicYearLabel(invoice.periodStart, invoice.periodEnd),
           period_start: invoice.periodStart,
           period_end: invoice.periodEnd,
           amount_xof: invoice.amountXof,
           status: "due",
+          is_annual: false,
         })
         .select("*")
         .single()
@@ -1192,6 +1195,7 @@ export function createSupabaseV2Repository(): V2Repository {
         .select("*")
         .eq("school_id", input.schoolId)
         .eq("academic_year_label", input.academicYearLabel)
+        .eq("is_annual", true)
         .neq("status", "cancelled")
         .maybeSingle();
       if (existing.data) return annualInvoiceRow(existing.data as Row);
@@ -1209,6 +1213,7 @@ export function createSupabaseV2Repository(): V2Repository {
           bracket_size: input.bracketSize,
           prorated: input.prorated,
           status: "due",
+          is_annual: true,
         })
         .select("*")
         .maybeSingle();
@@ -1219,6 +1224,8 @@ export function createSupabaseV2Repository(): V2Repository {
             .select("*")
             .eq("school_id", input.schoolId)
             .eq("academic_year_label", input.academicYearLabel)
+            .eq("is_annual", true)
+            .neq("status", "cancelled")
             .maybeSingle();
           return retry ? annualInvoiceRow(retry as Row) : null;
         }
@@ -1233,6 +1240,8 @@ export function createSupabaseV2Repository(): V2Repository {
         .from("subscription_invoices")
         .select("*")
         .eq("gateway_reference", input.gatewayReference)
+        .eq("is_annual", true)
+        .neq("status", "cancelled")
         .maybeSingle();
       if (!invoice) return null;
       const row = invoice as Row;

@@ -43,33 +43,35 @@ export function SimulateurForm() {
   }
 
   return (
-    <section className="card space-y-3">
-      <label className="block text-sm font-semibold" htmlFor="simulateur-eleves">
-        Nombre d&apos;élèves
-      </label>
-      <input
-        id="simulateur-eleves"
-        className="input"
-        type="number"
-        min={0}
-        max={100_000}
-        step={1}
-        inputMode="numeric"
-        placeholder="Ex. 152"
-        value={students}
-        onChange={(event) => setStudents(event.target.value)}
-      />
-      <button className="btn-primary" type="button" disabled={pending} onClick={calculate}>
+    <section className="pub-card">
+      <div>
+        <label className="pub-label" htmlFor="simulateur-eleves">
+          Nombre d&apos;élèves
+        </label>
+        <input
+          id="simulateur-eleves"
+          className="pub-input"
+          type="number"
+          min={0}
+          max={100_000}
+          step={1}
+          inputMode="numeric"
+          placeholder="Ex. 152"
+          value={students}
+          onChange={(event) => setStudents(event.target.value)}
+        />
+      </div>
+      <button className="pub-btn pub-btn-primary mt-4" type="button" disabled={pending} onClick={calculate}>
         {pending ? "Calcul en cours…" : "Calculer mon prix"}
       </button>
-      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+      {error && <p role="alert" className="pub-error mt-4">{error}</p>}
       {result && (
-        <div role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900">
+        <div role="status" className="pub-result mt-4">
           <p>Élèves facturés : {result.billedStudents}</p>
-          <p className="font-bold">Montant annuel : {result.formattedAmount}</p>
+          <p className="pub-amount">Montant annuel : {result.formattedAmount}</p>
         </div>
       )}
-      <p className="text-xs text-slate-500">
+      <p className="pub-muted mt-4">
         Aucune donnée n&apos;est enregistrée. Le tarif est indiqué à titre indicatif.
       </p>
     </section>

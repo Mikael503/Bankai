@@ -1,19 +1,5 @@
 import Link from "next/link";
-import { Bricolage_Grotesque, Figtree } from "next/font/google";
-
-const bricolage = Bricolage_Grotesque({
-  subsets: ["latin"],
-  weight: ["700", "800"],
-  variable: "--font-bricolage",
-  display: "swap",
-});
-
-const figtree = Figtree({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-figtree",
-  display: "swap",
-});
+import { publicFontClassName } from "@/components/publicFonts";
 
 const css = `
 main:has([data-landing]){max-width:none;padding:0}
@@ -53,7 +39,7 @@ body:has([data-landing]){background:#0c1511}
 
 export function LandingPage() {
   return (
-    <div data-landing="true" data-theme="dark" className={`landing-v2 ${bricolage.variable} ${figtree.variable}`}>
+    <div data-landing="true" data-theme="dark" className={`landing-v2 ${publicFontClassName}`}>
       <style>{css}</style>
       <div className="wrap">
         <section className="hero">

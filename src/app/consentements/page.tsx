@@ -47,9 +47,9 @@ export default async function ConsentementsPage() {
       <section className="card mt-4">
         <h2 className="font-bold">Historique des consentements</h2>
         {history.length === 0 ? (
-          <p className="mt-2 text-sm text-slate-600">Aucun événement enregistré.</p>
+          <p className="mt-2 text-sm text-ink-muted">Aucun événement enregistré.</p>
         ) : (
-          <ul className="mt-3 divide-y divide-slate-100 text-sm">
+          <ul className="mt-3 divide-y divide-line text-sm">
             {history.map((event) => {
               const guardian = guardians.get(event.guardianId);
               const student = guardian ? students.get(guardian.studentId) : undefined;
@@ -59,7 +59,7 @@ export default async function ConsentementsPage() {
                     <strong>{guardian?.fullName ?? "Parent"}</strong>
                     {student ? ` · ${student.firstName} ${student.lastName}` : ""}
                     <br />
-                    <span className="text-xs text-slate-500">
+                    <span className="text-xs text-ink-muted">
                       {sourceLabels[event.source] ?? event.source} ·{" "}
                       {event.recordedBy === "system"
                         ? "Système"
@@ -67,11 +67,11 @@ export default async function ConsentementsPage() {
                     </span>
                   </span>
                   <span className="text-right">
-                    <span className={event.action === "granted" ? "text-emerald-700" : "text-red-700"}>
+                    <span className={event.action === "granted" ? "text-brand-700" : "text-late-fg"}>
                       {event.action === "granted" ? "Accord enregistré" : "Consentement retiré"}
                     </span>
                     <br />
-                    <span className="text-xs text-slate-500">
+                    <span className="text-xs text-ink-muted">
                       {formatFrenchDateTime(event.createdAt, "Africa/Porto-Novo")}
                     </span>
                   </span>
@@ -81,7 +81,7 @@ export default async function ConsentementsPage() {
           </ul>
         )}
         {demoMode && (
-          <p className="mt-3 text-xs text-slate-500">
+          <p className="mt-3 text-xs text-ink-muted">
             Mode démonstration : les modifications restent locales et aucun message n&apos;est envoyé.
           </p>
         )}

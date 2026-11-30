@@ -56,27 +56,27 @@ export function SchoolOverrideForm({
   }
 
   return (
-    <details className="rounded-lg border border-slate-200 p-3">
+    <details className="rounded-lg border border-line p-3">
       <summary className="cursor-pointer font-semibold">{school.name}</summary>
       {override && (
-        <p className="mt-2 text-xs text-slate-600">
+        <p className="mt-2 text-xs text-ink-muted">
           Exception active : {override.reason}
         </p>
       )}
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
-        <label className="flex flex-col text-xs text-slate-600">
+        <label className="flex flex-col text-xs text-ink-muted">
           Prix par élève / an (FCFA)
           <input className="input mt-1" type="number" min={1} value={price} onChange={(e) => setPrice(e.target.value)} />
         </label>
-        <label className="flex flex-col text-xs text-slate-600">
+        <label className="flex flex-col text-xs text-ink-muted">
           Taille de tranche
           <input className="input mt-1" type="number" min={1} value={bracket} onChange={(e) => setBracket(e.target.value)} />
         </label>
-        <label className="flex flex-col text-xs text-slate-600">
+        <label className="flex flex-col text-xs text-ink-muted">
           Plancher facturé
           <input className="input mt-1" type="number" min={0} value={minimum} onChange={(e) => setMinimum(e.target.value)} />
         </label>
-        <label className="flex flex-col text-xs text-slate-600">
+        <label className="flex flex-col text-xs text-ink-muted">
           Motif (obligatoire)
           <input
             className="input mt-1"
@@ -91,8 +91,8 @@ export function SchoolOverrideForm({
       <button className="btn-secondary mt-3" type="button" disabled={pending} onClick={save}>
         Enregistrer l&apos;exception
       </button>
-      {error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}
-      {notice && <p role="status" className="mt-2 text-sm text-emerald-800">{notice}</p>}
+      {error && <p role="alert" className="mt-2 text-sm text-late-fg">{error}</p>}
+      {notice && <p role="status" className="mt-2 text-sm text-brand-700">{notice}</p>}
     </details>
   );
 }

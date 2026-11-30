@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { PublicTheme } from "@/components/PublicTheme";
 import { signInAction } from "@/lib/server/actions";
 
 export default function LoginPage() {
@@ -24,20 +23,20 @@ export default function LoginPage() {
   }
 
   return (
-    <PublicTheme maxWidth="560px">
-      <section className="pub-hero pub-hero--compact">
-        <h1>Connexion</h1>
-        <p>Espace réservé au directeur et au secrétariat.</p>
+    <div className="mx-auto mt-6 max-w-md">
+      <section className="rounded-3xl bg-brand-600 px-6 py-8 text-on-brand">
+        <h1 className="font-display text-3xl font-semibold tracking-[-0.015em]">Connexion</h1>
+        <p className="mt-2 text-sm text-on-brand/90">Espace réservé au directeur et au secrétariat.</p>
       </section>
 
-      <section className="pub-card">
+      <section className="mt-4 rounded-3xl border border-line bg-card p-6">
         <form onSubmit={submit} className="space-y-4">
           <div>
-            <label className="pub-label" htmlFor="email">Adresse e-mail</label>
+            <label className="label" htmlFor="email">Adresse e-mail</label>
             <input
               id="email"
               type="email"
-              className="pub-input"
+              className="input"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               autoComplete="email"
@@ -45,13 +44,12 @@ export default function LoginPage() {
             />
           </div>
           <div>
-            <label className="pub-label" htmlFor="password">Mot de passe</label>
-            <div className="pub-input-wrap">
+            <label className="label" htmlFor="password">Mot de passe</label>
+            <div className="relative">
               <input
                 id="password"
                 type={showPassword ? "text" : "password"}
-                className="pub-input"
-                style={{ paddingRight: 56 }}
+                className="input pr-12"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 autoComplete="current-password"
@@ -59,7 +57,7 @@ export default function LoginPage() {
               />
               <button
                 type="button"
-                className="pub-eye"
+                className="absolute right-1.5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-lg text-ink-muted hover:bg-brand-50 hover:text-brand-600"
                 aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
                 aria-pressed={showPassword}
                 title={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
@@ -78,13 +76,13 @@ export default function LoginPage() {
               </button>
             </div>
           </div>
-          {error ? <p role="alert" className="pub-error">{error}</p> : null}
-          <button className="pub-btn pub-btn-primary w-full" disabled={pending} type="submit">
+          {error ? <p role="alert" className="rounded-xl bg-late-bg p-3 text-sm text-late-fg">{error}</p> : null}
+          <button className="btn-primary w-full" disabled={pending} type="submit">
             {pending ? "Connexion…" : "Se connecter"}
           </button>
           <button
             type="button"
-            className="pub-link"
+            className="text-sm font-semibold text-brand-600 underline underline-offset-2 hover:text-brand-700"
             aria-expanded={showSignupHelp}
             aria-controls="signup-help"
             onClick={() => setShowSignupHelp((value) => !value)}
@@ -94,21 +92,21 @@ export default function LoginPage() {
           <p
             id="signup-help"
             hidden={!showSignupHelp}
-            className="pub-note"
+            className="rounded-xl bg-brand-50 p-3 text-xs text-ink-muted"
           >
             Demandez au directeur de votre école ou à l&apos;administrateur de la plateforme de créer votre accès. Les comptes sont créés par l&apos;équipe de votre école.
           </p>
         </form>
         {demo ? (
-          <p className="pub-note mt-5">
+          <p className="mt-5 rounded-xl bg-brand-50 p-3 text-xs text-ink-muted">
             Mode démo : identifiants pré-remplis. Aucun compte Supabase n&apos;est nécessaire.
           </p>
         ) : (
-          <p className="pub-note mt-5">
+          <p className="mt-5 rounded-xl bg-brand-50 p-3 text-xs text-ink-muted">
             Connectez-vous avec le compte créé dans Supabase Auth. Les identifiants de démo ne fonctionnent pas dans cet environnement.
           </p>
         )}
       </section>
-    </PublicTheme>
+    </div>
   );
 }

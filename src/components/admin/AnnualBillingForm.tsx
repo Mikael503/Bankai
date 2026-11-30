@@ -49,7 +49,7 @@ export function AnnualBillingForm({ settings }: { settings: AnnualBillingSetting
       <h2 className="font-bold">Paramètres de la tarification annuelle</h2>
       <div className="grid gap-3 sm:grid-cols-2">
         {fields.map((field) => (
-          <label key={field.key} className="flex flex-col text-xs text-slate-600">
+          <label key={field.key} className="flex flex-col text-xs text-ink-muted">
             {field.label}
             <input
               className="input mt-1"
@@ -68,8 +68,8 @@ export function AnnualBillingForm({ settings }: { settings: AnnualBillingSetting
       <button className="btn-primary" type="button" disabled={pending} onClick={save}>
         Enregistrer la tarification
       </button>
-      {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-      {notice && <p role="status" className="text-sm text-emerald-800">{notice}</p>}
+      {error && <p role="alert" className="text-sm text-late-fg">{error}</p>}
+      {notice && <p role="status" className="text-sm text-brand-700">{notice}</p>}
     </section>
   );
 }

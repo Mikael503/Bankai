@@ -20,7 +20,7 @@ export function BottomNav() {
   if (pathname === "/connexion") return null;
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)]">
+    <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card pb-[env(safe-area-inset-bottom)]">
       <ul className="mx-auto flex max-w-2xl">
         {links.map((link) => {
           const active = link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
@@ -29,7 +29,7 @@ export function BottomNav() {
               <Link
                 href={link.href}
                 className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-[10px] font-semibold ${
-                  active ? "text-brand-600" : "text-slate-500"
+                  active ? "text-brand-600" : "text-ink-muted"
                 }`}
               >
                 <span className="text-lg leading-none">{link.icon}</span>

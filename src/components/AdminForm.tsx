@@ -70,12 +70,12 @@ export function AdminForm({
 
   return (
     <div className="space-y-4">
-      {error ? <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
-      {notice ? <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p> : null}
+      {error ? <p role="alert" className="rounded-lg bg-late-bg p-3 text-sm text-late-fg">{error}</p> : null}
+      {notice ? <p role="status" className="rounded-lg bg-brand-50 p-3 text-sm text-brand-700">{notice}</p> : null}
 
       <section className="card space-y-3">
         <h2 className="font-bold">Écoles</h2>
-        {schools.length === 0 ? <p className="text-sm text-slate-600">Aucune école.</p> : null}
+        {schools.length === 0 ? <p className="text-sm text-ink-muted">Aucune école.</p> : null}
         {schools.map((school) => (
           <SchoolRow key={school.id} school={school} pending={pending} run={run} runV2={runV2} />
         ))}
@@ -83,7 +83,7 @@ export function AdminForm({
 
       <section className="card space-y-3">
         <h2 className="font-bold">Délai de grâce des abonnements</h2>
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-ink-muted">
           Nombre de jours pendant lesquels l&apos;école peut encore écrire après une échéance non réglée.
         </p>
         <input
@@ -147,9 +147,9 @@ function SchoolRow({
   const [trialEndsAt, setTrialEndsAt] = useState(school.trialEndsAt ?? "");
 
   return (
-    <div className="rounded-lg border border-slate-200 p-3">
+    <div className="rounded-lg border border-line p-3">
       <p className="font-semibold">{school.name}</p>
-      <p className="text-xs text-slate-500">{school.city} · {school.subscriptionStatus}</p>
+      <p className="text-xs text-ink-muted">{school.city} · {school.subscriptionStatus}</p>
       <div className="mt-2 grid grid-cols-2 gap-2">
         <select className="input" value={status} onChange={(event) => setStatus(event.target.value as SubscriptionStatus)}>
           <option value="trial">Essai</option>

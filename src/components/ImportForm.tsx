@@ -68,16 +68,16 @@ export function ImportForm({ classes }: { classes: Array<{ id: string; name: str
         </div>
       </div>
 
-      {error ? <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
-      {done ? <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{done}</p> : null}
+      {error ? <p role="alert" className="rounded-lg bg-late-bg p-3 text-sm text-late-fg">{error}</p> : null}
+      {done ? <p role="status" className="rounded-lg bg-brand-50 p-3 text-sm text-brand-700">{done}</p> : null}
 
       {rows.length > 0 ? (
         <section className="card">
           <h2 className="font-bold">Aperçu</h2>
-          <p className="mt-1 text-xs text-slate-600">{validCount} ligne(s) valide(s) · {invalidCount} erreur(s)</p>
+          <p className="mt-1 text-xs text-ink-muted">{validCount} ligne(s) valide(s) · {invalidCount} erreur(s)</p>
           <div className="mt-3 space-y-2">
             {rows.map((row) => (
-              <div key={row.line} className={`rounded-lg p-2 text-xs ${row.error ? "bg-red-50 text-red-800" : "bg-slate-50"}`}>
+              <div key={row.line} className={`rounded-lg p-2 text-xs ${row.error ? "bg-late-bg text-late-fg" : "bg-surface"}`}>
                 <strong>Ligne {row.line}</strong> · {row.firstName} {row.lastName} · {row.className} · {row.guardianName}
                 {row.error ? <p>{row.error}</p> : null}
               </div>

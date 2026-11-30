@@ -128,7 +128,7 @@ export function PaymentForm({ students, today, demo, initialStudentId }: Props) 
             <input id="reference" className="input" value={reference} onChange={(event) => setReference(event.target.value)} />
           </div>
         </div>
-        {error ? <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
+        {error ? <p role="alert" className="rounded-lg bg-late-bg p-3 text-sm text-late-fg">{error}</p> : null}
         <button className="btn-primary w-full" disabled={pending || !studentId} type="submit">
           {pending ? "Enregistrement…" : "Enregistrer le paiement"}
         </button>

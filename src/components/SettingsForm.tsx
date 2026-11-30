@@ -51,13 +51,13 @@ export function SettingsForm({ settings, profiles, canEdit }: { settings: School
   }
 
   if (!canEdit) {
-    return <p className="card text-sm text-amber-800">Les réglages sont réservés au directeur.</p>;
+    return <p className="card text-sm text-partial-fg">Les réglages sont réservés au directeur.</p>;
   }
 
   return (
     <div className="space-y-4">
-      {error ? <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
-      {notice ? <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p> : null}
+      {error ? <p role="alert" className="rounded-lg bg-late-bg p-3 text-sm text-late-fg">{error}</p> : null}
+      {notice ? <p role="status" className="rounded-lg bg-brand-50 p-3 text-sm text-brand-700">{notice}</p> : null}
 
       <section className="card space-y-3">
         <h2 className="font-bold">Règles de rappel</h2>
@@ -80,7 +80,7 @@ export function SettingsForm({ settings, profiles, canEdit }: { settings: School
 
       <section className="card space-y-3">
         <h2 className="font-bold">Modèles de messages</h2>
-        <p className="text-xs text-slate-600">Variables : {'{parent}'}, {'{eleve}'}, {'{classe}'}, {'{montant}'}, {'{echeance}'}, {'{ecole}'}, {'{date}'}, {'{solde}'}.</p>
+        <p className="text-xs text-ink-muted">Variables : {'{parent}'}, {'{eleve}'}, {'{classe}'}, {'{montant}'}, {'{echeance}'}, {'{ecole}'}, {'{date}'}, {'{solde}'}.</p>
         {(Object.keys(TEMPLATE_LABELS) as TemplateKey[]).map((key) => (
           <div key={key}>
             <label className="label" htmlFor={`template-${key}`}>{TEMPLATE_LABELS[key]}</label>
@@ -97,15 +97,15 @@ export function SettingsForm({ settings, profiles, canEdit }: { settings: School
 
       <section className="card space-y-3">
         <h2 className="font-bold">Utilisateurs</h2>
-        <ul className="divide-y divide-slate-100 text-sm">
+        <ul className="divide-y divide-line text-sm">
           {profiles.map((profile) => (
             <li key={profile.id} className="flex justify-between py-2">
-              <span>{profile.fullName}<br /><span className="text-xs text-slate-500">{profile.email}</span></span>
+              <span>{profile.fullName}<br /><span className="text-xs text-ink-muted">{profile.email}</span></span>
               <span className="text-xs">{profile.role === "director" ? "Directeur" : "Secrétariat"}</span>
             </li>
           ))}
         </ul>
-        <div className="grid gap-2 border-t border-slate-100 pt-3">
+        <div className="grid gap-2 border-t border-line pt-3">
           <input className="input" placeholder="Nom complet" value={staffName} onChange={(event) => setStaffName(event.target.value)} />
           <input className="input" type="email" placeholder="Adresse e-mail" value={staffEmail} onChange={(event) => setStaffEmail(event.target.value)} />
           <select className="input" value={staffRole} onChange={(event) => setStaffRole(event.target.value as typeof staffRole)}>

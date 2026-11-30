@@ -34,30 +34,30 @@ export default async function PreviewPage() {
         subtitle="Calcul sans écriture : aucun message n'est envoyé depuis cet écran."
       />
       <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-slate-700">Candidats identifiés</h2>
+        <h2 className="text-sm font-semibold text-ink">Candidats identifiés</h2>
         {preview.length === 0 && (
-          <p className="rounded-lg bg-white p-4 text-sm text-slate-600">
+          <p className="rounded-lg bg-card p-4 text-sm text-ink-muted">
             Aucun rappel à préparer pour le moment.
           </p>
         )}
         {preview.map((item) => (
-          <div key={item.idempotencyKey} className="rounded-lg border border-slate-200 bg-white p-3">
+          <div key={item.idempotencyKey} className="rounded-lg border border-line bg-card p-3">
             <p className="font-medium">
               {item.candidate.studentName} · {formatXof(item.candidate.amountXof)}
             </p>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-ink-muted">
               {item.candidate.className} · échéance du {item.candidate.dueDate}
             </p>
-            <p className={`mt-1 text-xs ${item.decision.ok ? "text-emerald-700" : "text-amber-700"}`}>
+            <p className={`mt-1 text-xs ${item.decision.ok ? "text-brand-700" : "text-partial-fg"}`}>
               {item.decision.ok ? "Prêt pour l'envoi automatique" : item.decision.reason}
             </p>
           </div>
         ))}
       </section>
       <section className="mt-6 space-y-3">
-        <h2 className="text-sm font-semibold text-slate-700">File d&apos;envoi</h2>
+        <h2 className="text-sm font-semibold text-ink">File d&apos;envoi</h2>
         <OutboxPreview rows={rows} />
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-ink-muted">
           Le cron quotidien passe vers 8 h à Porto-Novo. Une heure personnalisée différente sera traitée au prochain passage quotidien.
         </p>
       </section>

@@ -68,7 +68,7 @@ export function StudentForm({ classes, student, guardians = [] }: Props) {
   }
 
   if (classes.length === 0) {
-    return <p className="card text-sm text-red-700">Créez d&apos;abord une classe dans « Années et classes ».</p>;
+    return <p className="card text-sm text-late-fg">Créez d&apos;abord une classe dans « Années et classes ».</p>;
   }
 
   return (
@@ -90,7 +90,7 @@ export function StudentForm({ classes, student, guardians = [] }: Props) {
         </select>
       </div>
 
-      <fieldset className="space-y-3 rounded-lg border border-slate-200 p-3">
+      <fieldset className="space-y-3 rounded-lg border border-line p-3">
         <legend className="px-1 text-sm font-semibold">Parent principal</legend>
         <div>
           <label className="label" htmlFor="primaryName">Nom du parent</label>
@@ -112,7 +112,7 @@ export function StudentForm({ classes, student, guardians = [] }: Props) {
         ) : null}
       </fieldset>
 
-      <fieldset className="space-y-3 rounded-lg border border-slate-200 p-3">
+      <fieldset className="space-y-3 rounded-lg border border-line p-3">
         <legend className="px-1 text-sm font-semibold">Second contact (facultatif)</legend>
         <div>
           <label className="label" htmlFor="secondaryName">Nom</label>
@@ -131,7 +131,7 @@ export function StudentForm({ classes, student, guardians = [] }: Props) {
         ) : null}
       </fieldset>
 
-      {error ? <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
+      {error ? <p role="alert" className="rounded-lg bg-late-bg p-3 text-sm text-late-fg">{error}</p> : null}
       <button className="btn-primary w-full" disabled={pending} type="submit">
         {pending ? "Enregistrement…" : student ? "Enregistrer les modifications" : "Créer l'élève"}
       </button>

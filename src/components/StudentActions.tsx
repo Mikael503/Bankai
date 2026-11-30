@@ -35,7 +35,7 @@ export function StudentActions({ studentId, payments = [], archived = false }: P
 
   if (payments.length > 0) {
     return (
-      <div className="mt-4 space-y-3 border-t border-slate-100 pt-3">
+      <div className="mt-4 space-y-3 border-t border-line pt-3">
         <div>
           <label className="label" htmlFor="reverse-payment">Annuler un paiement (sans suppression)</label>
           <select id="reverse-payment" className="input" value={paymentId} onChange={(event) => setPaymentId(event.target.value)}>
@@ -58,7 +58,7 @@ export function StudentActions({ studentId, payments = [], archived = false }: P
             Annuler le paiement
           </button>
         </div>
-        {error ? <p role="alert" className="text-sm text-red-700">{error}</p> : null}
+        {error ? <p role="alert" className="text-sm text-late-fg">{error}</p> : null}
       </div>
     );
   }
@@ -68,7 +68,7 @@ export function StudentActions({ studentId, payments = [], archived = false }: P
   return (
     <section className="card mt-4">
       <h2 className="font-bold">Ajustement individuel</h2>
-      <p className="mt-1 text-xs text-slate-600">Montant négatif = remise. Le motif est obligatoire.</p>
+      <p className="mt-1 text-xs text-ink-muted">Montant négatif = remise. Le motif est obligatoire.</p>
       <div className="mt-3 space-y-2">
         <input className="input" type="number" inputMode="numeric" placeholder="Montant (ex. -5000)" value={amount} onChange={(event) => setAmount(event.target.value)} />
         <input className="input" placeholder="Motif de l'ajustement" value={reason} onChange={(event) => setReason(event.target.value)} />
@@ -96,7 +96,7 @@ export function StudentActions({ studentId, payments = [], archived = false }: P
             Archiver l&apos;élève
           </button>
         )}
-        {error ? <p role="alert" className="text-sm text-red-700">{error}</p> : null}
+        {error ? <p role="alert" className="text-sm text-late-fg">{error}</p> : null}
       </div>
     </section>
   );

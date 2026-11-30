@@ -49,13 +49,13 @@ export function SetupForm({ years, classes, fees, canEdit }: Props) {
   }
 
   if (!canEdit) {
-    return <p className="card text-sm text-amber-800">La configuration des années, classes et barèmes est réservée au directeur.</p>;
+    return <p className="card text-sm text-partial-fg">La configuration des années, classes et barèmes est réservée au directeur.</p>;
   }
 
   return (
     <div className="space-y-4">
-      {error ? <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
-      {notice ? <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p> : null}
+      {error ? <p role="alert" className="rounded-lg bg-late-bg p-3 text-sm text-late-fg">{error}</p> : null}
+      {notice ? <p role="status" className="rounded-lg bg-brand-50 p-3 text-sm text-brand-700">{notice}</p> : null}
 
       <section className="card space-y-3">
         <h2 className="font-bold">1. Année scolaire</h2>
@@ -104,7 +104,7 @@ export function SetupForm({ years, classes, fees, canEdit }: Props) {
         >
           Créer la classe
         </button>
-        {classes.length > 0 ? <p className="text-xs text-slate-600">Classes : {classes.map((item) => item.name).join(", ")}</p> : null}
+        {classes.length > 0 ? <p className="text-xs text-ink-muted">Classes : {classes.map((item) => item.name).join(", ")}</p> : null}
       </section>
 
       <section className="card space-y-3">
@@ -126,7 +126,7 @@ export function SetupForm({ years, classes, fees, canEdit }: Props) {
           Enregistrer le barème
         </button>
         {fees.length > 0 ? (
-          <ul className="divide-y divide-slate-100 text-xs">
+          <ul className="divide-y divide-line text-xs">
             {fees.map((fee) => (
               <li key={fee.id} className="flex justify-between py-1">
                 <span>{classes.find((item) => item.id === fee.classId)?.name} · {fee.label}</span>

@@ -88,22 +88,22 @@ export default async function AbonnementPage({
       />
 
       {access.readOnly && (
-        <div role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">
+        <div role="alert" className="rounded-lg bg-late-bg p-3 text-sm text-late-fg">
           Lecture seule : contacts et envois automatiques suspendus. Régularisez l&apos;abonnement pour reprendre immédiatement.
         </div>
       )}
       {access.status === "past_due" && (
-        <div role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+        <div role="alert" className="rounded-lg bg-partial-bg p-3 text-sm text-partial-fg">
           Abonnement en retard : accès complet et envois actifs pendant le délai de grâce.
         </div>
       )}
       {hasBracketAlert && (
-        <div role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+        <div role="alert" className="rounded-lg bg-partial-bg p-3 text-sm text-partial-fg">
           Votre effectif dépasse de plus de 20 % la tranche facturée. Aucun supplément ne sera demandé cette année.
         </div>
       )}
       {params.paid === "1" && (
-        <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">
+        <p role="status" className="rounded-lg bg-brand-50 p-3 text-sm text-brand-700">
           Paiement enregistré.
         </p>
       )}
@@ -112,25 +112,25 @@ export default async function AbonnementPage({
         <h2 className="font-bold">Situation actuelle</h2>
         <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
           <div>
-            <dt className="text-slate-500">Statut</dt>
+            <dt className="text-ink-muted">Statut</dt>
             <dd className="font-semibold">{annualStatusLabels[access.status]}</dd>
           </div>
           <div>
-            <dt className="text-slate-500">Prochaine échéance</dt>
+            <dt className="text-ink-muted">Prochaine échéance</dt>
             <dd className="font-semibold">{nextDue ? formatFrenchDate(nextDue) : "Non définie"}</dd>
           </div>
           <div>
-            <dt className="text-slate-500">Tarif annuel</dt>
+            <dt className="text-ink-muted">Tarif annuel</dt>
             <dd className="font-semibold">
               {annualAmount && annualAmount > 0 ? formatXof(annualAmount) : "Non tarifé"}
             </dd>
           </div>
           <div>
-            <dt className="text-slate-500">Effectif actuel</dt>
+            <dt className="text-ink-muted">Effectif actuel</dt>
             <dd className="font-semibold">{actualStudents} élève(s)</dd>
           </div>
         </dl>
-        <p className="mt-3 text-xs text-slate-500">
+        <p className="mt-3 text-xs text-ink-muted">
           Date civile du jour : {formatFrenchDate(today)} (Africa/Porto-Novo).
         </p>
       </section>
@@ -139,37 +139,37 @@ export default async function AbonnementPage({
         <h2 className="font-bold">Détail de l&apos;abonnement annuel</h2>
         <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
           <div>
-            <dt className="text-slate-500">Année scolaire</dt>
+            <dt className="text-ink-muted">Année scolaire</dt>
             <dd className="font-semibold">{subscription?.academicYearLabel ?? "Non définie"}</dd>
           </div>
           <div>
-            <dt className="text-slate-500">Effectif facturé</dt>
+            <dt className="text-ink-muted">Effectif facturé</dt>
             <dd className="font-semibold">
               {billedStudents !== null ? `${billedStudents} élève(s)` : "Non défini"}
             </dd>
           </div>
           <div>
-            <dt className="text-slate-500">Prix unitaire figé</dt>
+            <dt className="text-ink-muted">Prix unitaire figé</dt>
             <dd className="font-semibold">{formatXof(unitPriceXof)} / élève / an</dd>
           </div>
           <div>
-            <dt className="text-slate-500">Prix estimé à l&apos;effectif actuel</dt>
+            <dt className="text-ink-muted">Prix estimé à l&apos;effectif actuel</dt>
             <dd className="font-semibold">{formatXof(estimated.amountXof)}</dd>
           </div>
         </dl>
-        <p className="mt-3 text-sm text-emerald-800">
+        <p className="mt-3 text-sm text-brand-700">
           Aucun supplément en cours d&apos;année : le prix reste figé jusqu&apos;au renouvellement.
         </p>
         {refundEligible && refundUntil && (
           <div className="mt-2">
-            <p className="text-sm text-slate-700">
+            <p className="text-sm text-ink">
               Remboursement possible jusqu&apos;au {formatFrenchDate(refundUntil)}.
             </p>
             {!paidAnnualInvoice?.refundRequestedAt && (
               <RefundButton invoiceId={paidAnnualInvoice!.id} />
             )}
             {paidAnnualInvoice?.refundRequestedAt && (
-              <p className="text-sm text-emerald-800">Demande de remboursement enregistrée.</p>
+              <p className="text-sm text-brand-700">Demande de remboursement enregistrée.</p>
             )}
           </div>
         )}
@@ -183,9 +183,9 @@ export default async function AbonnementPage({
       <section className="card mt-4">
         <h2 className="font-bold">Factures</h2>
         {invoices.length === 0 ? (
-          <p className="mt-2 text-sm text-slate-600">Aucune facture pour le moment.</p>
+          <p className="mt-2 text-sm text-ink-muted">Aucune facture pour le moment.</p>
         ) : (
-          <ul className="mt-3 divide-y divide-slate-100 text-sm">
+          <ul className="mt-3 divide-y divide-line text-sm">
             {invoices.map((invoice) => (
               <li key={invoice.id} className="flex flex-wrap justify-between gap-2 py-2">
                 <span>
@@ -194,7 +194,7 @@ export default async function AbonnementPage({
                     : ""}
                   {formatFrenchDate(invoice.periodStart)} → {formatFrenchDate(invoice.periodEnd)}
                   <br />
-                  <span className="text-xs text-slate-500">
+                  <span className="text-xs text-ink-muted">
                     {invoice.status === "paid" ? "Payée" : invoice.status === "due" ? "À régler" : "Annulée"}
                     {invoice.paidAt ? ` le ${formatFrenchDate(invoice.paidAt.slice(0, 10))}` : ""}
                   </span>
@@ -212,7 +212,7 @@ export default async function AbonnementPage({
           </div>
         )}
         {mockMode && (
-          <p className="mt-2 text-xs text-amber-800">
+          <p className="mt-2 text-xs text-partial-fg">
             {isDemoMode()
               ? "Mode démonstration : le paiement est simulé, aucun débit n'est effectué."
               : "Passerelle mock : aucun paiement réel n'est effectué."}

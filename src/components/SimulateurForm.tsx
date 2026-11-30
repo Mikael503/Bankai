@@ -43,14 +43,14 @@ export function SimulateurForm() {
   }
 
   return (
-    <section className="pub-card">
+    <section className="card space-y-4">
       <div>
-        <label className="pub-label" htmlFor="simulateur-eleves">
+        <label className="label" htmlFor="simulateur-eleves">
           Nombre d&apos;élèves
         </label>
         <input
           id="simulateur-eleves"
-          className="pub-input"
+          className="input"
           type="number"
           min={0}
           max={100_000}
@@ -61,17 +61,17 @@ export function SimulateurForm() {
           onChange={(event) => setStudents(event.target.value)}
         />
       </div>
-      <button className="pub-btn pub-btn-primary mt-4" type="button" disabled={pending} onClick={calculate}>
+      <button className="btn-primary" type="button" disabled={pending} onClick={calculate}>
         {pending ? "Calcul en cours…" : "Calculer mon prix"}
       </button>
-      {error && <p role="alert" className="pub-error mt-4">{error}</p>}
+      {error && <p role="alert" className="rounded-xl bg-late-bg p-3 text-sm text-late-fg">{error}</p>}
       {result && (
-        <div role="status" className="pub-result mt-4">
+        <div role="status" className="rounded-2xl bg-brand-50 p-4 text-sm text-ink">
           <p>Élèves facturés : {result.billedStudents}</p>
-          <p className="pub-amount">Montant annuel : {result.formattedAmount}</p>
+          <p className="text-lg font-bold text-brand-700">Montant annuel : {result.formattedAmount}</p>
         </div>
       )}
-      <p className="pub-muted mt-4">
+      <p className="text-xs text-ink-muted">
         Aucune donnée n&apos;est enregistrée. Le tarif est indiqué à titre indicatif.
       </p>
     </section>

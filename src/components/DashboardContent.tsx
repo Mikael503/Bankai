@@ -44,18 +44,18 @@ export async function DashboardContent() {
       <section className="grid grid-cols-2 gap-2" aria-label="Totaux">
         {cards.map((card) => (
           <div key={card.label} className="card">
-            <p className="text-xs text-slate-500">{card.label}</p>
+            <p className="text-xs text-ink-muted">{card.label}</p>
             <p className="mt-1 text-sm font-bold">{card.value}</p>
           </div>
         ))}
       </section>
 
-      <div className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-800">
+      <div className="mt-3 rounded-lg bg-late-bg p-3 text-sm text-late-fg">
         {dashboard.overdueStudents} élève{dashboard.overdueStudents > 1 ? "s" : ""} concerné{dashboard.overdueStudents > 1 ? "s" : ""} par un retard.
       </div>
 
       {usage.alert !== "none" && (
-        <div className={`mt-3 rounded-lg p-3 text-sm ${usage.alert === "stop" ? "bg-red-50 text-red-800" : "bg-amber-50 text-amber-800"}`}>
+        <div className={`mt-3 rounded-lg p-3 text-sm ${usage.alert === "stop" ? "bg-late-bg text-late-fg" : "bg-partial-bg text-partial-fg"}`}>
           {alertLabel(usage.alert)} ({usage.percent} %).
         </div>
       )}
@@ -78,9 +78,9 @@ export async function DashboardContent() {
       <section className="card mt-5">
         <h2 className="font-bold">Retards par classe</h2>
         {dashboard.lateByClass.length === 0 ? (
-          <p className="mt-2 text-sm text-slate-600">Aucun retard enregistré.</p>
+          <p className="mt-2 text-sm text-ink-muted">Aucun retard enregistré.</p>
         ) : (
-          <ul className="mt-3 divide-y divide-slate-100 text-sm">
+          <ul className="mt-3 divide-y divide-line text-sm">
             {dashboard.lateByClass.map((row) => (
               <li key={row.className} className="flex justify-between py-2">
                 <span>{row.className} ({row.students})</span>
@@ -94,9 +94,9 @@ export async function DashboardContent() {
       <section className="card mt-4">
         <h2 className="font-bold">Paiements récents</h2>
         {dashboard.recentPayments.length === 0 ? (
-          <p className="mt-2 text-sm text-slate-600">Aucun paiement enregistré.</p>
+          <p className="mt-2 text-sm text-ink-muted">Aucun paiement enregistré.</p>
         ) : (
-          <ul className="mt-3 divide-y divide-slate-100 text-sm">
+          <ul className="mt-3 divide-y divide-line text-sm">
             {dashboard.recentPayments.map((payment) => {
               const student = snapshot.students.find((item) => item.id === payment.studentId);
               return (
@@ -104,7 +104,7 @@ export async function DashboardContent() {
                   <span>
                     {student ? `${student.firstName} ${student.lastName}` : "Élève"} · {formatFrenchDate(payment.paidAt)}
                     <br />
-                    <span className="text-xs text-slate-500">{paymentMethodLabel(payment.method)}</span>
+                    <span className="text-xs text-ink-muted">{paymentMethodLabel(payment.method)}</span>
                   </span>
                   <strong>{formatXof(payment.amountXof)}</strong>
                 </li>

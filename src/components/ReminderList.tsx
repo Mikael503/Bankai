@@ -66,9 +66,9 @@ export function ReminderList({
 
   return (
     <>
-      {error ? <p role="alert" className="mb-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
+      {error ? <p role="alert" className="mb-3 rounded-lg bg-late-bg p-3 text-sm text-late-fg">{error}</p> : null}
       {ready.length === 0 && blocked.length === 0 && pendingReminders.length === 0 ? (
-        <p className="card text-sm text-slate-600">Aucun rappel à préparer aujourd&apos;hui.</p>
+        <p className="card text-sm text-ink-muted">Aucun rappel à préparer aujourd&apos;hui.</p>
       ) : null}
 
       <ul className="space-y-3">
@@ -77,7 +77,7 @@ export function ReminderList({
             <div className="flex justify-between gap-2">
               <div>
                 <p className="font-semibold">{candidate.studentName} · {candidate.className}</p>
-                <p className="text-xs text-slate-500">{candidate.guardianName} · {reminderLabel(candidate.ruleKey)} · échéance {formatFrenchDate(candidate.dueDate)}</p>
+                <p className="text-xs text-ink-muted">{candidate.guardianName} · {reminderLabel(candidate.ruleKey)} · échéance {formatFrenchDate(candidate.dueDate)}</p>
               </div>
               <strong className="text-sm">{formatXof(candidate.amountXof)}</strong>
             </div>
@@ -94,9 +94,9 @@ export function ReminderList({
           <h2 className="font-bold">À confirmer</h2>
           <ul className="mt-2 space-y-3 text-sm">
             {pendingReminders.map((reminder) => (
-              <li key={reminder.id} className="rounded-lg border border-slate-200 p-3">
+              <li key={reminder.id} className="rounded-lg border border-line p-3">
                 <p className="font-semibold">{reminder.studentName}</p>
-                <p className="mt-1 text-xs text-slate-600">{reminder.messageText}</p>
+                <p className="mt-1 text-xs text-ink-muted">{reminder.messageText}</p>
                 <button className="btn-secondary mt-2 w-full" disabled={pending} onClick={() => confirm(reminder.id)} type="button">
                   Confirmer « Envoyé »
                 </button>
@@ -109,11 +109,11 @@ export function ReminderList({
       {blocked.length > 0 ? (
         <section className="card mt-5">
           <h2 className="font-bold">Rappels bloqués</h2>
-          <ul className="mt-2 divide-y divide-slate-100 text-sm">
+          <ul className="mt-2 divide-y divide-line text-sm">
             {blocked.map((candidate, index) => (
               <li key={`${candidate.studentId}-${index}`} className="flex justify-between py-2">
                 <span>{candidate.studentName}</span>
-                <span className="text-amber-800">{candidate.blockedReason ?? "indisponible"}</span>
+                <span className="text-partial-fg">{candidate.blockedReason ?? "indisponible"}</span>
               </li>
             ))}
           </ul>

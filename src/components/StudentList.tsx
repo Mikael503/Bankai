@@ -45,7 +45,7 @@ export function StudentList({ rows }: { rows: StudentRow[] }) {
         </div>
       </div>
 
-      <p className="mt-3 text-xs text-slate-500">{filtered.length} élève{filtered.length > 1 ? "s" : ""}</p>
+      <p className="mt-3 text-xs text-ink-muted">{filtered.length} élève{filtered.length > 1 ? "s" : ""}</p>
 
       <ul className="mt-2 space-y-2">
         {filtered.map((row) => (
@@ -54,16 +54,16 @@ export function StudentList({ rows }: { rows: StudentRow[] }) {
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <p className="font-semibold">{row.studentName}</p>
-                  <p className="text-xs text-slate-500">{row.className} · {row.guardianName}</p>
+                  <p className="text-xs text-ink-muted">{row.className} · {row.guardianName}</p>
                 </div>
                 <span className={`badge ${statusClass(row.balance.status)}`}>{row.balance.status}</span>
               </div>
               <div className="mt-2 flex justify-between text-sm">
-                <span className="text-slate-600">Solde</span>
+                <span className="text-ink-muted">Solde</span>
                 <strong>{formatXof(row.balance.balanceXof)}</strong>
               </div>
               {row.balance.overdueXof > 0 ? (
-                <div className="flex justify-between text-sm text-red-700">
+                <div className="flex justify-between text-sm text-late-fg">
                   <span>En retard</span>
                   <strong>{formatXof(row.balance.overdueXof)}</strong>
                 </div>

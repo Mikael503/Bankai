@@ -17,8 +17,8 @@ export function PageHeader({ title, subtitle, backHref, action }: PageHeaderProp
               ← Retour
             </Link>
           ) : null}
-          <h1 className="text-xl font-bold tracking-tight text-slate-900">{title}</h1>
-          {subtitle ? <p className="mt-1 text-sm text-slate-600">{subtitle}</p> : null}
+          <h1 className="font-display text-xl font-semibold tracking-tight text-ink">{title}</h1>
+          {subtitle ? <p className="mt-1 text-sm text-ink-muted">{subtitle}</p> : null}
         </div>
         {action}
       </div>

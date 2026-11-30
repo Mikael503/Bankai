@@ -46,16 +46,16 @@ export function OutboxPreview({ rows }: { rows: OutboxRow[] }) {
   }
 
   if (rows.length === 0) {
-    return <p className="rounded-lg bg-white p-4 text-sm text-slate-600">Aucun message planifié.</p>;
+    return <p className="rounded-lg bg-card p-4 text-sm text-ink-muted">Aucun message planifié.</p>;
   }
 
   return (
     <div className="space-y-3">
-      {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+      {error && <p className="rounded-lg bg-late-bg p-3 text-sm text-late-fg">{error}</p>}
       {rows.map((row) => (
-        <div key={row.id} className="rounded-lg border border-slate-200 bg-white p-3">
+        <div key={row.id} className="rounded-lg border border-line bg-card p-3">
           <p className="font-medium">{row.label}</p>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-ink-muted">
             {ruleLabels[row.ruleLabel] ?? row.ruleLabel} · {row.scheduledFor} ·{" "}
             {statusLabels[row.status] ?? row.status}
           </p>
@@ -64,7 +64,7 @@ export function OutboxPreview({ rows }: { rows: OutboxRow[] }) {
               type="button"
               disabled={pending}
               onClick={() => cancel(row.id)}
-              className="mt-2 rounded border border-slate-300 px-3 py-1 text-xs font-medium text-slate-700 disabled:opacity-50"
+              className="mt-2 rounded border border-line px-3 py-1 text-xs font-medium text-ink disabled:opacity-50"
             >
               Annuler ce message
             </button>
@@ -75,7 +75,7 @@ export function OutboxPreview({ rows }: { rows: OutboxRow[] }) {
         type="button"
         disabled={pending}
         onClick={() => cancel(null)}
-        className="rounded-lg bg-slate-800 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+        className="rounded-lg bg-ink px-4 py-2 text-sm font-medium text-on-brand disabled:opacity-50"
       >
         Tout annuler
       </button>

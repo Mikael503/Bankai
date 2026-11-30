@@ -58,7 +58,7 @@ export default async function MessagesPage({
             key={filter}
             href={`/messages?statut=${filter}`}
             className={`rounded-full px-3 py-1 text-xs font-medium ${
-              filter === currentFilter ? "bg-brand-600 text-white" : "bg-white text-slate-600"
+              filter === currentFilter ? "bg-brand-600 text-on-brand" : "bg-card text-ink-muted"
             }`}
           >
             {filter === "tous" ? "Tous" : statusLabels[filter] ?? filter}
@@ -67,7 +67,7 @@ export default async function MessagesPage({
       </div>
 
       {messages.length === 0 && (
-        <p className="rounded-lg bg-white p-4 text-sm text-slate-600">Aucun message pour ce filtre.</p>
+        <p className="rounded-lg bg-card p-4 text-sm text-ink-muted">Aucun message pour ce filtre.</p>
       )}
 
       <div className="space-y-3">
@@ -78,22 +78,22 @@ export default async function MessagesPage({
             message.lastErrorCode ?? "",
           );
           return (
-            <article key={message.id} className="rounded-lg border border-slate-200 bg-white p-3">
+            <article key={message.id} className="rounded-lg border border-line bg-card p-3">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="font-medium">
                     {student ? `${student.firstName} ${student.lastName}` : "Élève"}
                   </p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-ink-muted">
                     {statusLabels[message.status] ?? message.status} ·{" "}
                     {formatFrenchDateTime(message.scheduledFor, "Africa/Porto-Novo")} ·{" "}
                     {formatXof(message.costEstimateXof)}
                   </p>
                 </div>
-                <span className="text-xs text-slate-400">Tentative {message.attempts}/3</span>
+                <span className="text-xs text-ink-muted">Tentative {message.attempts}/3</span>
               </div>
               {message.lastErrorCode && (
-                <p className="mt-2 text-xs text-amber-700">
+                <p className="mt-2 text-xs text-partial-fg">
                   {errorLabels[message.lastErrorCode] ?? "Erreur lors de l'envoi."}
                 </p>
               )}
@@ -107,7 +107,7 @@ export default async function MessagesPage({
                   </a>
                 )}
                 {!definitive && message.status === "failed" && (
-                  <span className="text-slate-500">Nouvelle tentative automatique prévue.</span>
+                  <span className="text-ink-muted">Nouvelle tentative automatique prévue.</span>
                 )}
               </div>
             </article>

@@ -1,101 +1,317 @@
 import Link from "next/link";
-import { publicFontClassName } from "@/components/publicFonts";
+import { DashboardPreview } from "@/components/landing/DashboardPreview";
+import { LandingPhoto } from "@/components/landing/LandingPhoto";
+import { PriceCalculator } from "@/components/landing/PriceCalculator";
+import { readAnnualConfig } from "@/lib/v2/annual-config";
 
-const css = `
-main:has([data-landing]){max-width:none;padding:0}
-body:has([data-landing]){background:#0c1511}
-.landing-v2{--bg:#f4f7f4;--surface:#fff;--ink:#10241b;--muted:#51645a;--line:#dce6df;--brand:#0e5a3a;--soft:#e2f0e8;--hero:#0b3f2a;--hero2:#0e5a3a;--accent:#f2b632;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--bg);color:var(--ink);font-family:var(--font-figtree),system-ui,sans-serif;font-size:17px;line-height:1.6;font-weight:400}
-.landing-v2[data-theme="dark"]{--bg:#0c1511;--surface:#13211a;--ink:#eaf3ed;--muted:#9db3a6;--line:#24372d;--brand:#3fbf86;--soft:#173226;--hero:#0a2a1d;--hero2:#0e4a32}
-@media (prefers-color-scheme:dark){.landing-v2:not([data-theme="light"]){--bg:#0c1511;--surface:#13211a;--ink:#eaf3ed;--muted:#9db3a6;--line:#24372d;--brand:#3fbf86;--soft:#173226;--hero:#0a2a1d;--hero2:#0e4a32}}
-.landing-v2 *,.landing-v2 *::before,.landing-v2 *::after{box-sizing:border-box}
-.landing-v2 h1,.landing-v2 h2{font-family:var(--font-bricolage),var(--font-figtree),sans-serif;margin:0;letter-spacing:-.02em;line-height:1.1}
-.landing-v2 .wrap{max-width:1000px;margin:0 auto;padding:28px 22px 56px}
-.landing-v2 .hero{background:linear-gradient(135deg,var(--hero) 0%,var(--hero2) 100%);color:#f3faf5;border-radius:28px;padding:clamp(28px,6vw,64px);position:relative;overflow:hidden}
-.landing-v2 .hero::after{content:"";position:absolute;right:-90px;top:-90px;width:320px;height:320px;border-radius:50%;border:1px solid rgba(255,255,255,.14);box-shadow:0 0 0 46px rgba(255,255,255,.04),0 0 0 92px rgba(255,255,255,.03)}
-.landing-v2 .eyebrow{display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:15px;color:#cfe8da}
-.landing-v2 .eyebrow::before{content:"";width:28px;height:3px;border-radius:3px;background:var(--accent)}
-.landing-v2 .hero h1{font-size:clamp(36px,6vw,64px);font-weight:800;margin:18px 0 16px;position:relative}
-.landing-v2 .hero p{font-size:clamp(17px,2vw,20px);color:#cfe3d7;max-width:34em;margin:0 0 30px;position:relative}
-.landing-v2 .cta{display:flex;gap:12px;flex-wrap:wrap;position:relative;z-index:1}
-.landing-v2 .btn{display:inline-block;min-height:0;padding:14px 26px;border-radius:14px;font-family:var(--font-figtree),sans-serif;font-weight:600;font-size:16px;text-decoration:none;transition:transform .15s}
-.landing-v2 .btn:hover{transform:translateY(-2px)}
-.landing-v2 .btn:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-.landing-v2 .btn.main{background:#fff;color:#0b3f2a}
-.landing-v2 .btn.ghost{border:1px solid rgba(255,255,255,.45);color:#fff}
-.landing-v2 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px}
-.landing-v2 .card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:26px;display:flex;flex-direction:column;gap:14px;box-shadow:none}
-.landing-v2 .ico{width:46px;height:46px;border-radius:14px;background:var(--soft);color:var(--brand);display:grid;place-items:center}
-.landing-v2 .ico svg{width:24px;height:24px}
-.landing-v2 .card h2{font-size:22px;font-weight:700}
-.landing-v2 .card p{margin:0;color:var(--muted);font-size:16px}
-.landing-v2 .account{margin-top:18px;display:flex;align-items:center;gap:18px;background:var(--soft);border-radius:22px;padding:24px 26px}
-.landing-v2 .account .ico{background:var(--surface);flex:none}
-.landing-v2 .account h2{font-size:20px;font-weight:700;margin-bottom:4px}
-.landing-v2 .account p{margin:0;color:var(--muted);font-size:16px}
-@media (max-width:820px){.landing-v2 .grid{grid-template-columns:1fr}}
-@media (prefers-reduced-motion:no-preference){.landing-v2 .hero{animation:landing-in .7s ease both}}
-@keyframes landing-in{from{opacity:0;transform:translateY(14px)}}
-`;
+function LogoMark() {
+  return (
+    <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="9" className="fill-brand-600" />
+      <path d="M9 17l5 5 9-11" fill="none" className="stroke-on-brand" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function CheckIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="text-brand-600" aria-hidden="true">
+      <path d="M5 12l4 4 10-10" />
+    </svg>
+  );
+}
+
+const features = [
+  {
+    title: "Suivi des paiements",
+    description:
+      "Échéances, soldes et encaissements en FCFA entiers, par classe et par élève. Chaque paiement garde une trace : une erreur s'annule avec un motif, rien ne disparaît en silence.",
+    wide: true,
+    icon: (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M5 4h14v16l-3-2-2 2-2-2-2 2-2-2-3 2z" />
+        <path d="M9 9h6M9 13h4" />
+      </svg>
+    ),
+    tags: [
+      { label: "Tranche 1 · payée", tone: "bg-paid-bg text-paid-fg" },
+      { label: "Tranche 2 · payée", tone: "bg-paid-bg text-paid-fg" },
+      { label: "Tranche 3 · à payer", tone: "bg-partial-bg text-partial-fg" },
+    ],
+  },
+  {
+    title: "Les retards, tout de suite",
+    description:
+      "Quatre statuts lisibles, écrits en toutes lettres. Triez par montant en retard et exportez la liste en un clic.",
+    wide: false,
+    icon: (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3 2" />
+      </svg>
+    ),
+    tags: [
+      { label: "Soldé", tone: "bg-paid-bg text-paid-fg" },
+      { label: "À jour", tone: "bg-current-bg text-current-fg" },
+      { label: "Partiel", tone: "bg-partial-bg text-partial-fg" },
+      { label: "En retard", tone: "bg-late-bg text-late-fg" },
+    ],
+  },
+  {
+    title: "Relances WhatsApp",
+    description:
+      "Un message poli et prêt pour chaque parent en retard, envoyé avec son consentement. Vous gardez la main : aperçu, annulation et plafonds.",
+    wide: false,
+    icon: (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M4 5h16v11H9l-5 4z" />
+        <path d="M8 9h8M8 12h5" />
+      </svg>
+    ),
+    tags: [
+      { label: "Heures calmes", tone: "bg-brand-50 text-ink" },
+      { label: "Plafond de messages", tone: "bg-brand-50 text-ink" },
+      { label: "Suivi des livraisons", tone: "bg-brand-50 text-ink" },
+    ],
+  },
+  {
+    title: "Import depuis Excel",
+    description:
+      "Importez vos élèves et leurs parents depuis un fichier CSV. Les erreurs s'affichent ligne par ligne avant validation et les doublons sont repérés.",
+    wide: true,
+    icon: (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <rect x="4" y="5" width="16" height="14" rx="2" />
+        <path d="M4 10h16M10 10v9" />
+      </svg>
+    ),
+    tags: [
+      { label: "Excel et CSV", tone: "bg-brand-50 text-ink" },
+      { label: "Aperçu des erreurs", tone: "bg-brand-50 text-ink" },
+      { label: "Doublons détectés", tone: "bg-brand-50 text-ink" },
+    ],
+  },
+];
+
+const steps = [
+  {
+    number: "01",
+    title: "Importez vos élèves",
+    description:
+      "Un fichier Excel ou CSV suffit. Définissez vos classes, vos frais et le nombre de tranches de paiement.",
+  },
+  {
+    number: "02",
+    title: "Enregistrez les paiements",
+    description:
+      "Espèces ou mobile money, en quelques gestes. Un reçu est prêt à être envoyé au parent.",
+  },
+  {
+    number: "03",
+    title: "Relancez sans effort",
+    description:
+      "La liste des retards et les messages sont prêts chaque jour. Vous vérifiez, puis les rappels partent aux parents qui ont donné leur accord.",
+  },
+];
+
+const pricingPoints = [
+  "Prix calculé par tranches de 50 élèves",
+  "Prix figé pour toute l'année scolaire",
+  "Messages WhatsApp aux parents inclus",
+];
 
 export function LandingPage() {
+  const settings = readAnnualConfig();
+
   return (
-    <div data-landing="true" data-theme="dark" className={`landing-v2 ${publicFontClassName}`}>
-      <style>{css}</style>
-      <div className="wrap">
-        <section className="hero">
-          <span className="eyebrow">Écoles privées du Bénin</span>
-          <h1>Suivi des frais de scolarité</h1>
-          <p>Gérez les frais de votre école : élèves, paiements, retards et relances WhatsApp, au même endroit.</p>
-          <div className="cta">
-            <Link className="btn main" href="/connexion">Se connecter</Link>
-            <Link className="btn ghost" href="/simulateur">Calculer mon prix</Link>
-          </div>
-        </section>
+    <div data-landing="true" className="min-h-screen bg-surface text-ink">
+      <header className="mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-4 px-6 py-5">
+        <Link href="/" className="flex items-center gap-2.5 text-ink">
+          <LogoMark />
+          <span className="font-display text-xl font-semibold tracking-[-0.01em]">Suivi des frais de scolarité</span>
+        </Link>
+        <nav className="flex flex-wrap items-center gap-1.5">
+          <a href="#fonctions" className="min-h-11 px-3.5 py-3 text-[15px] font-medium text-ink hover:text-brand-600">Fonctionnalités</a>
+          <a href="#tarifs" className="min-h-11 px-3.5 py-3 text-[15px] font-medium text-ink hover:text-brand-600">Tarifs</a>
+          <Link href="/connexion" className="btn min-h-11 rounded-xl bg-brand-600 px-[22px] py-3 text-[15px] font-semibold text-on-brand hover:bg-brand-700">Se connecter</Link>
+        </nav>
+      </header>
 
-        <div className="grid">
-          <article className="card">
-            <span className="ico">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M4 19V9M10 19V5M16 19v-7M22 19H2" />
-              </svg>
-            </span>
-            <h2>Suivi des paiements</h2>
-            <p>Échéances, soldes et encaissements en FCFA entiers, par classe et par élève.</p>
-          </article>
-          <article className="card">
-            <span className="ico">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M21 12a8.5 8.5 0 0 1-12.4 7.5L3 21l1.6-5.3A8.5 8.5 0 1 1 21 12Z" />
-              </svg>
-            </span>
-            <h2>Relances WhatsApp</h2>
-            <p>Rappels automatiques aux parents, avec consentement, plafonds et suivi des livraisons.</p>
-          </article>
-          <article className="card">
-            <span className="ico">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <rect x="3" y="5" width="18" height="16" rx="3" />
-                <path d="M3 10h18M8 3v4M16 3v4" />
-              </svg>
-            </span>
-            <h2>Abonnement annuel</h2>
-            <p>Un forfait par année scolaire, calculé selon l’effectif. 30 jours d’essai pour démarrer.</p>
-          </article>
+      <section id="accueil" className="mx-auto flex max-w-[1180px] flex-wrap items-center gap-14 px-6 pb-[88px] pt-12">
+        <div className="flex min-w-0 flex-1 basis-[460px] flex-col gap-6">
+          <span className="text-[13px] font-semibold uppercase tracking-[0.12em] text-brand-600">Écoles privées du Bénin</span>
+          <h1 className="m-0 font-display text-[clamp(2.5rem,5.4vw,4.25rem)] font-semibold leading-[1.04] tracking-[-0.02em] text-ink">
+            Sachez qui a payé. Relancez les autres, sans y penser.
+          </h1>
+          <p className="m-0 max-w-[540px] text-[19px] leading-[1.6] text-ink-muted">
+            Élèves, paiements, retards et rappels WhatsApp au même endroit. Simple à prendre en main, en FCFA, et fait pour fonctionner sur un téléphone.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/connexion" className="btn min-h-[52px] rounded-[14px] bg-brand-600 px-7 py-[15px] text-base font-semibold text-on-brand hover:bg-brand-700">Se connecter</Link>
+            <Link href="/simulateur" className="btn min-h-[52px] rounded-[14px] border border-line bg-card px-7 py-3.5 text-base font-semibold text-ink hover:bg-brand-50">Calculer mon prix</Link>
+          </div>
+          <ul className="mt-2 flex list-none flex-wrap gap-x-7 gap-y-2.5 p-0 text-sm font-medium text-ink-muted">
+            {["30 jours d'essai", "Un forfait par année scolaire", "Rien à installer"].map((item) => (
+              <li key={item} className="flex items-center gap-2">
+                <CheckIcon />
+                {item}
+              </li>
+            ))}
+          </ul>
         </div>
+        <div className="min-w-0 flex-1 basis-[440px]">
+          <DashboardPreview />
+        </div>
+      </section>
 
-        <aside className="account">
-          <span className="ico">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <circle cx="12" cy="8" r="4" />
-              <path d="M4 21a8 8 0 0 1 16 0" />
-            </svg>
-          </span>
-          <div>
-            <h2>Pas encore de compte ?</h2>
-            <p>Demandez au directeur de votre école ou à l’administrateur de la plateforme de créer votre accès.</p>
+      <section id="fonctions" className="bg-brand-50">
+        <div className="mx-auto max-w-[1180px] px-6 py-[88px]">
+          <div className="mb-11 flex max-w-[700px] flex-col gap-3.5">
+            <span className="text-[13px] font-semibold uppercase tracking-[0.12em] text-brand-600">Fonctionnalités</span>
+            <h2 className="m-0 font-display text-[clamp(2rem,4vw,3rem)] font-semibold leading-[1.1] tracking-[-0.015em]">
+              Ce dont le secrétariat a besoin. Rien de plus.
+            </h2>
+            <p className="m-0 text-lg leading-[1.6] text-ink-muted">
+              Quelques écrans clairs pour suivre l&apos;argent de l&apos;école, sans formation longue.
+            </p>
           </div>
-        </aside>
-      </div>
+
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+            {features.map((feature) => (
+              <article
+                key={feature.title}
+                className={`flex min-w-0 flex-col gap-4 rounded-3xl border border-line bg-card p-8 ${feature.wide ? "md:col-span-2" : ""}`}
+              >
+                <div className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-brand-100 text-brand-600">
+                  {feature.icon}
+                </div>
+                <h3 className="m-0 font-display text-[26px] font-semibold leading-[1.2]">{feature.title}</h3>
+                <p className="m-0 max-w-[540px] text-base leading-[1.6] text-ink-muted">{feature.description}</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {feature.tags.map((tag) => (
+                    <span key={tag.label} className={`rounded-full px-3.5 py-2 text-[13px] font-semibold ${tag.tone}`}>
+                      {tag.label}
+                    </span>
+                  ))}
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <ul className="mt-8 flex list-none flex-wrap gap-x-9 gap-y-3 p-0 text-[15px] font-medium text-ink">
+            {[
+              "Chaque école ne voit que ses propres données",
+              "Interface entièrement en français",
+              "Pensé d'abord pour le téléphone",
+            ].map((item) => (
+              <li key={item} className="flex items-center gap-2">
+                <CheckIcon />
+                {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section id="etapes">
+        <div className="mx-auto max-w-[1180px] px-6 py-[88px]">
+          <div className="mb-12 flex max-w-[700px] flex-col gap-3.5">
+            <span className="text-[13px] font-semibold uppercase tracking-[0.12em] text-brand-600">Mise en route</span>
+            <h2 className="m-0 font-display text-[clamp(2rem,4vw,3rem)] font-semibold leading-[1.1] tracking-[-0.015em]">
+              Prêt en trois étapes.
+            </h2>
+          </div>
+          <div className="flex flex-wrap gap-10">
+            {steps.map((step) => (
+              <div key={step.number} className="flex min-w-0 flex-1 basis-[280px] flex-col gap-3 border-t-2 border-ink pt-6">
+                <span className="font-display text-5xl font-medium leading-none text-brand-600">{step.number}</span>
+                <h3 className="m-0 text-[21px] font-semibold">{step.title}</h3>
+                <p className="m-0 text-base leading-[1.6] text-ink-muted">{step.description}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-14 grid grid-cols-1 gap-5 md:grid-cols-3">
+            <LandingPhoto
+              className="md:col-span-2"
+              src="/landing/secretariat.svg"
+              alt="Illustration du secrétariat d'une école privée : une secrétaire derrière son bureau, deux élèves devant l'ordinateur."
+              caption="Le secrétariat garde la vue sur les paiements, les retards et les messages."
+              sizes="(max-width: 768px) 100vw, 760px"
+            />
+            <LandingPhoto
+              src="/landing/parent-phone.svg"
+              alt="Illustration d'un parent qui reçoit un rappel de paiement sur son téléphone."
+              caption="Chaque rappel arrive sur le téléphone du parent, avec son accord."
+              ratio="portrait"
+              sizes="(max-width: 768px) 100vw, 360px"
+            />
+          </div>
+        </div>
+      </section>
+
+      <section id="tarifs" className="bg-brand-50">
+        <div className="mx-auto flex max-w-[1180px] flex-wrap items-center gap-14 px-6 py-[88px]">
+          <div className="flex min-w-0 flex-1 basis-[400px] flex-col gap-5">
+            <span className="text-[13px] font-semibold uppercase tracking-[0.12em] text-brand-600">Tarifs</span>
+            <h2 className="m-0 font-display text-[clamp(2rem,4vw,3rem)] font-semibold leading-[1.1] tracking-[-0.015em]">
+              Un forfait par année scolaire, selon votre effectif.
+            </h2>
+            <p className="m-0 max-w-[480px] text-lg leading-[1.6] text-ink-muted">
+              Pas d&apos;abonnement mensuel à surveiller : vous payez une fois pour toute l&apos;année scolaire, après 30 jours d&apos;essai.
+            </p>
+            <ul className="m-0 mt-2 flex list-none flex-col gap-3 p-0 text-base font-medium text-ink">
+              {pricingPoints.map((item) => (
+                <li key={item} className="flex items-center gap-2.5">
+                  <CheckIcon size={20} />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="min-w-0 flex-1 basis-[420px]">
+            <PriceCalculator
+              pricePerStudentAnnualXof={settings.pricePerStudentAnnualXof}
+              studentBracketSize={settings.studentBracketSize}
+              minimumBracketStudents={settings.minimumBracketStudents}
+            />
+          </div>
+        </div>
+      </section>
+
+      <section id="connexion" className="bg-brand-600 text-on-brand">
+        <div className="mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-9 px-6 py-[88px]">
+          <div className="flex min-w-0 flex-1 basis-[480px] flex-col gap-4">
+            <h2 className="m-0 max-w-[640px] font-display text-[clamp(2rem,4.4vw,3.25rem)] font-semibold leading-[1.08] tracking-[-0.015em]">
+              Prêt à voir clair dans vos frais de scolarité ?
+            </h2>
+            <p className="m-0 max-w-[520px] text-lg leading-[1.6] text-on-brand/90">
+              Connectez-vous pour suivre vos élèves, vos paiements et vos retards.
+            </p>
+            <p className="m-0 max-w-[520px] text-sm leading-[1.6] text-on-brand/95">
+              Pas encore de compte ? Demandez au directeur de votre école ou à l&apos;administrateur de la plateforme de créer votre accès.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/connexion" className="btn min-h-[52px] rounded-[14px] bg-surface px-7 py-[15px] text-base font-semibold text-ink hover:bg-card">Se connecter</Link>
+            <Link href="/simulateur" className="btn min-h-[52px] rounded-[14px] border border-on-brand/50 px-7 py-3.5 text-base font-semibold text-on-brand hover:bg-card/10">Calculer mon prix</Link>
+          </div>
+        </div>
+      </section>
+
+      <footer className="mx-auto flex max-w-[1180px] flex-wrap items-start justify-between gap-6 px-6 pb-12 pt-10">
+        <div className="flex max-w-[420px] flex-col gap-2">
+          <span className="font-display text-lg font-semibold">Suivi des frais de scolarité</span>
+          <p className="m-0 text-sm leading-[1.6] text-ink-muted">
+            Pour les écoles privées du Bénin. Les écrans présentés sur cette page utilisent des données fictives.
+          </p>
+        </div>
+        <nav className="flex flex-wrap gap-x-2 gap-y-1">
+          <a href="#fonctions" className="px-3 py-2.5 text-sm font-medium text-ink hover:text-brand-600">Fonctionnalités</a>
+          <a href="#tarifs" className="px-3 py-2.5 text-sm font-medium text-ink hover:text-brand-600">Tarifs</a>
+          <Link href="/connexion" className="px-3 py-2.5 text-sm font-medium text-ink hover:text-brand-600">Se connecter</Link>
+        </nav>
+      </footer>
     </div>
   );
 }

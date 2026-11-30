@@ -71,7 +71,7 @@ export default async function AnnualBillingAdminPage() {
         <h2 className="font-bold">Abonnements par école</h2>
         <div className="mt-3 overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="text-xs uppercase text-slate-500">
+            <thead className="text-xs uppercase text-ink-muted">
               <tr>
                 <th className="py-2 pr-3">École</th>
                 <th className="py-2 pr-3">Statut</th>
@@ -82,7 +82,7 @@ export default async function AnnualBillingAdminPage() {
                 <th className="py-2">Alerte</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-line">
               {rows.map((row) => (
                 <tr key={row.school.id}>
                   <td className="py-2 pr-3 font-semibold">{row.school.name}</td>
@@ -105,7 +105,7 @@ export default async function AnnualBillingAdminPage() {
       </div>
       <section className="card mt-4 space-y-3">
         <h2 className="font-bold">Exceptions par école</h2>
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-ink-muted">
           Les champs vides conservent le paramétrage plateforme. Toute exception est tracée dans le journal d’audit avec son motif.
         </p>
         {rows.map(({ school, override }) => (

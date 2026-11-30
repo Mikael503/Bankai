@@ -30,7 +30,7 @@ export default async function RemindersPage() {
     <>
       <PageHeader title="Rappels du jour" subtitle={`Messages prêts à envoyer · ${today}`} />
       <ReminderList candidates={candidates} pendingReminders={pendingReminders} demo={isDemoMode()} />
-      <p className="mt-4 text-xs text-slate-500">
+      <p className="mt-4 text-xs text-ink-muted">
         Le lien WhatsApp manuel reste disponible même lorsque l&apos;envoi automatique est coupé. La confirmation reste manuelle ici.
       </p>
     </>

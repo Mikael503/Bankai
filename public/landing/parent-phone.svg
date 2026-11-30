@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000">
+  <rect width="800" height="1000" fill="#DCEEF7"/>
+  <circle cx="660" cy="150" r="210" fill="#EAF3F8"/>
+  <circle cx="120" cy="900" r="240" fill="#CFE7F4" opacity="0.8"/>
+
+  <!-- Avant-bras -->
+  <path d="M210 1000V806c0-74 58-132 132-132h74v326z" fill="#8A5A3B"/>
+  <path d="M210 1000V820c0-26 12-50 32-66v246z" fill="#7A4C30"/>
+
+  <!-- Téléphone -->
+  <rect x="262" y="196" width="292" height="612" rx="42" fill="#333538"/>
+  <rect x="278" y="212" width="260" height="580" rx="30" fill="#FAFAFA"/>
+  <rect x="366" y="228" width="84" height="10" rx="5" fill="#333538"/>
+
+  <!-- Messages -->
+  <rect x="302" y="278" width="186" height="92" rx="20" fill="#EAF3F8"/>
+  <rect x="320" y="300" width="130" height="10" rx="5" fill="#9FB6C2"/>
+  <rect x="320" y="322" width="96" height="10" rx="5" fill="#C3D4DD"/>
+  <rect x="320" y="344" width="116" height="10" rx="5" fill="#C3D4DD"/>
+
+  <rect x="338" y="398" width="172" height="120" rx="20" fill="#087AB7"/>
+  <rect x="356" y="420" width="122" height="10" rx="5" fill="#DCEEF7"/>
+  <rect x="356" y="442" width="136" height="10" rx="5" fill="#DCEEF7"/>
+  <rect x="356" y="464" width="92" height="10" rx="5" fill="#B9DCEB"/>
+  <path d="M452 492l6 6 12-14" fill="none" stroke="#FAFAFA" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M464 492l6 6 12-14" fill="none" stroke="#FAFAFA" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <rect x="302" y="546" width="200" height="72" rx="20" fill="#EAF3F8"/>
+  <rect x="320" y="568" width="142" height="10" rx="5" fill="#9FB6C2"/>
+  <rect x="320" y="590" width="102" height="10" rx="5" fill="#C3D4DD"/>
+
+  <rect x="386" y="646" width="124" height="60" rx="20" fill="#087AB7"/>
+  <rect x="404" y="668" width="74" height="10" rx="5" fill="#DCEEF7"/>
+  <path d="M474 684l5 5 10-12" fill="none" stroke="#FAFAFA" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Barre de saisie -->
+  <rect x="296" y="726" width="224" height="46" rx="23" fill="#EAF3F8"/>
+  <rect x="316" y="743" width="92" height="10" rx="5" fill="#C3D4DD"/>
+  <circle cx="492" cy="749" r="17" fill="#087AB7"/>
+  <path d="M485 749l14-6-5 14-2-6z" fill="#FAFAFA"/>
+
+  <!-- Pouce -->
+  <path d="M262 690c-28 0-50 22-50 50v54c0 30 24 54 54 54h30V690z" fill="#8A5A3B"/>
+  <path d="M262 706c-20 0-36 16-36 36v48c0 22 18 40 40 40h16V706z" fill="#7A4C30" opacity="0.55"/>
+
+  <!-- Doigts sur le bord droit -->
+  <rect x="546" y="420" width="44" height="58" rx="22" fill="#8A5A3B"/>
+  <rect x="550" y="492" width="40" height="58" rx="20" fill="#8A5A3B"/>
+  <rect x="548" y="564" width="38" height="56" rx="19" fill="#8A5A3B"/>
+  <rect x="544" y="634" width="34" height="50" rx="17" fill="#8A5A3B"/>
+
+  <!-- Accents -->
+  <circle cx="150" cy="250" r="26" fill="#E8B33F"/>
+  <circle cx="120" cy="318" r="12" fill="#087AB7"/>
+  <circle cx="676" cy="740" r="20" fill="#E8B33F"/>
+  <circle cx="700" cy="800" r="10" fill="#087AB7"/>
+</svg>

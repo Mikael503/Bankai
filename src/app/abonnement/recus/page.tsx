@@ -23,18 +23,18 @@ export default async function RecusPage() {
       <PageHeader title="Reçu d&apos;abonnement" subtitle="Document simplifié, non fiscal" backHref="/abonnement" />
       {!invoice ? (
         <section className="card">
-          <p className="text-sm text-slate-600">Aucun reçu disponible pour le moment.</p>
+          <p className="text-sm text-ink-muted">Aucun reçu disponible pour le moment.</p>
         </section>
       ) : (
         <section className="card print:border-0">
           <h2 className="text-lg font-bold">Reçu simplifié — document non fiscal</h2>
           <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
             <div>
-              <dt className="text-slate-500">École</dt>
+              <dt className="text-ink-muted">École</dt>
               <dd className="font-semibold">{snapshot.school.name}</dd>
             </div>
             <div>
-              <dt className="text-slate-500">Année scolaire</dt>
+              <dt className="text-ink-muted">Année scolaire</dt>
               <dd className="font-semibold">
                 {"academicYearLabel" in invoice && invoice.academicYearLabel
                   ? invoice.academicYearLabel
@@ -42,25 +42,25 @@ export default async function RecusPage() {
               </dd>
             </div>
             <div>
-              <dt className="text-slate-500">Période couverte</dt>
+              <dt className="text-ink-muted">Période couverte</dt>
               <dd className="font-semibold">
                 {formatFrenchDate(invoice.periodStart)} → {formatFrenchDate(invoice.periodEnd)}
               </dd>
             </div>
             <div>
-              <dt className="text-slate-500">Date de paiement</dt>
+              <dt className="text-ink-muted">Date de paiement</dt>
               <dd className="font-semibold">{formatFrenchDate((invoice.paidAt ?? "").slice(0, 10))}</dd>
             </div>
             <div>
-              <dt className="text-slate-500">Montant payé</dt>
+              <dt className="text-ink-muted">Montant payé</dt>
               <dd className="font-bold">{formatXof(invoice.amountXof)}</dd>
             </div>
             <div>
-              <dt className="text-slate-500">Référence passerelle</dt>
+              <dt className="text-ink-muted">Référence passerelle</dt>
               <dd className="font-semibold">{invoice.gatewayReference ?? "Non renseignée"}</dd>
             </div>
           </dl>
-          <p className="mt-4 text-xs text-slate-500">
+          <p className="mt-4 text-xs text-ink-muted">
             Ce reçu n&apos;est pas une facture fiscale. Il atteste du paiement de l&apos;abonnement annuel.
           </p>
           <div className="mt-4 flex flex-wrap gap-2 print:hidden">

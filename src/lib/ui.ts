@@ -6,10 +6,10 @@ export { formatFrenchDate, formatFrenchDateTime } from "@/lib/domain/dates";
 export { reminderLabel } from "@/lib/domain/reminders";
 
 export function statusClass(status: BalanceStatus): string {
-  if (status === "Soldé") return "bg-emerald-100 text-emerald-800";
-  if (status === "À jour") return "bg-sky-100 text-sky-800";
-  if (status === "Partiel") return "bg-amber-100 text-amber-900";
-  return "bg-red-100 text-red-800";
+  if (status === "Soldé") return "bg-paid-bg text-paid-fg";
+  if (status === "À jour") return "bg-current-bg text-current-fg";
+  if (status === "Partiel") return "bg-partial-bg text-partial-fg";
+  return "bg-late-bg text-late-fg";
 }
 
 export function paymentMethodLabel(method: PaymentMethod): string {

@@ -28,8 +28,8 @@ export function RefundButton({ invoiceId }: { invoiceId: string }) {
       <button className="btn-secondary" type="button" disabled={pending} onClick={requestRefund}>
         Demander le remboursement
       </button>
-      {error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}
-      {notice && <p role="status" className="mt-2 text-sm text-emerald-800">{notice}</p>}
+      {error && <p role="alert" className="mt-2 text-sm text-late-fg">{error}</p>}
+      {notice && <p role="status" className="mt-2 text-sm text-brand-700">{notice}</p>}
     </div>
   );
 }

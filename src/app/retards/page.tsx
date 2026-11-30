@@ -20,7 +20,7 @@ export default async function LatePage() {
         action={<a className="btn-secondary text-xs" href="/api/retards.csv">Exporter CSV</a>}
       />
 
-      {rows.length === 0 ? <p className="card text-sm text-slate-600">Aucun retard à afficher.</p> : null}
+      {rows.length === 0 ? <p className="card text-sm text-ink-muted">Aucun retard à afficher.</p> : null}
 
       <ul className="space-y-2">
         {rows.map((row) => (
@@ -29,19 +29,19 @@ export default async function LatePage() {
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <p className="font-semibold">{row.studentName}</p>
-                  <p className="text-xs text-slate-500">{row.className} · {row.guardianName}</p>
+                  <p className="text-xs text-ink-muted">{row.className} · {row.guardianName}</p>
                 </div>
                 <span className={`badge ${statusClass(row.balance.status)}`}>{row.balance.status}</span>
               </div>
-              <div className="mt-2 flex justify-between text-sm text-red-700">
+              <div className="mt-2 flex justify-between text-sm text-late-fg">
                 <span>Montant en retard</span>
                 <strong>{formatXof(row.balance.overdueXof)}</strong>
               </div>
-              <div className="flex justify-between text-xs text-slate-500">
+              <div className="flex justify-between text-xs text-ink-muted">
                 <span>Solde total</span>
                 <span>{formatXof(row.balance.balanceXof)}</span>
               </div>
-              {!row.hasConsent ? <p className="mt-1 text-xs text-amber-800">Consentement WhatsApp manquant</p> : null}
+              {!row.hasConsent ? <p className="mt-1 text-xs text-partial-fg">Consentement WhatsApp manquant</p> : null}
             </Link>
           </li>
         ))}

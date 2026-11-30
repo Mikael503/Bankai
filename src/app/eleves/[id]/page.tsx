@@ -45,13 +45,13 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
 
       <section className="card">
         <div className="grid grid-cols-2 gap-2 text-sm">
-          <div><span className="text-slate-500">Dû total</span><p className="font-semibold">{formatXof(balance.totalDueXof)}</p></div>
-          <div><span className="text-slate-500">Payé total</span><p className="font-semibold">{formatXof(balance.paidTotalXof)}</p></div>
-          <div><span className="text-slate-500">Solde</span><p className="font-semibold">{formatXof(balance.balanceXof)}</p></div>
-          <div><span className="text-slate-500">En retard</span><p className="font-semibold text-red-700">{formatXof(balance.overdueXof)}</p></div>
+          <div><span className="text-ink-muted">Dû total</span><p className="font-semibold">{formatXof(balance.totalDueXof)}</p></div>
+          <div><span className="text-ink-muted">Payé total</span><p className="font-semibold">{formatXof(balance.paidTotalXof)}</p></div>
+          <div><span className="text-ink-muted">Solde</span><p className="font-semibold">{formatXof(balance.balanceXof)}</p></div>
+          <div><span className="text-ink-muted">En retard</span><p className="font-semibold text-late-fg">{formatXof(balance.overdueXof)}</p></div>
         </div>
         {guardians.length > 0 ? (
-          <p className="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-600">
+          <p className="mt-3 border-t border-line pt-3 text-xs text-ink-muted">
             Parent : {guardians.map((item) => `${item.fullName}${item.whatsappConsent ? " (WhatsApp ✓)" : " (consentement manquant)"}`).join(" · ")}
           </p>
         ) : null}
@@ -65,16 +65,16 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
       <section className="card mt-4">
         <h2 className="font-bold">Échéancier</h2>
         {installments.length === 0 ? (
-          <p className="mt-2 text-sm text-slate-600">Aucune échéance générée.</p>
+          <p className="mt-2 text-sm text-ink-muted">Aucune échéance générée.</p>
         ) : (
-          <ul className="mt-3 divide-y divide-slate-100 text-sm">
+          <ul className="mt-3 divide-y divide-line text-sm">
             {installments.map((item) => (
               <li key={item.id} className="flex justify-between py-2">
                 <span>{item.label} · {formatFrenchDate(item.dueDate)}</span>
                 <span className="text-right">
                   <strong>{formatXof(item.amountXof)}</strong>
                   <br />
-                  <span className="text-xs text-slate-500">{formatXof(allocated[item.id] ?? 0)} imputés</span>
+                  <span className="text-xs text-ink-muted">{formatXof(allocated[item.id] ?? 0)} imputés</span>
                 </span>
               </li>
             ))}
@@ -84,18 +84,18 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
 
       <section className="card mt-4">
         <h2 className="font-bold">Paiements</h2>
-        {payments.length === 0 ? <p className="mt-2 text-sm text-slate-600">Aucun paiement.</p> : (
-          <ul className="mt-3 divide-y divide-slate-100 text-sm">
+        {payments.length === 0 ? <p className="mt-2 text-sm text-ink-muted">Aucun paiement.</p> : (
+          <ul className="mt-3 divide-y divide-line text-sm">
             {payments.map((payment: Payment) => (
               <li key={payment.id} className="py-2">
                 <div className="flex justify-between">
                   <span>{formatFrenchDate(payment.paidAt)} · {paymentMethodLabel(payment.method)}</span>
-                  <strong className={payment.status === "reversed" ? "text-slate-400 line-through" : ""}>{formatXof(payment.amountXof)}</strong>
+                  <strong className={payment.status === "reversed" ? "text-ink-muted line-through" : ""}>{formatXof(payment.amountXof)}</strong>
                 </div>
                 {payment.status === "reversed" ? (
-                  <p className="text-xs text-red-700">Annulé : {payment.reversalReason}</p>
+                  <p className="text-xs text-late-fg">Annulé : {payment.reversalReason}</p>
                 ) : null}
-                {payment.reference ? <p className="text-xs text-slate-500">Réf. {payment.reference}</p> : null}
+                {payment.reference ? <p className="text-xs text-ink-muted">Réf. {payment.reference}</p> : null}
               </li>
             ))}
           </ul>
@@ -106,7 +106,7 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
       {adjustments.length > 0 ? (
         <section className="card mt-4">
           <h2 className="font-bold">Ajustements</h2>
-          <ul className="mt-3 divide-y divide-slate-100 text-sm">
+          <ul className="mt-3 divide-y divide-line text-sm">
             {adjustments.map((item) => (
               <li key={item.id} className="flex justify-between py-2">
                 <span>{item.reason}</span>
@@ -119,17 +119,17 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
 
       <section className="card mt-4">
         <h2 className="font-bold">Rappels ouverts</h2>
-        {reminders.length === 0 ? <p className="mt-2 text-sm text-slate-600">Aucun rappel ouvert.</p> : (
-          <ul className="mt-3 divide-y divide-slate-100 text-sm">
+        {reminders.length === 0 ? <p className="mt-2 text-sm text-ink-muted">Aucun rappel ouvert.</p> : (
+          <ul className="mt-3 divide-y divide-line text-sm">
             {reminders.map((item) => (
               <li key={item.id} className="py-2">
                 <div className="flex justify-between">
                   <span>{reminderLabel(item.ruleKey)}</span>
-                  <span className={item.confirmedSentAt ? "text-emerald-700" : "text-amber-700"}>
+                  <span className={item.confirmedSentAt ? "text-brand-700" : "text-partial-fg"}>
                     {item.confirmedSentAt ? "Envoyé" : "À confirmer"}
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-slate-600">{item.messageText}</p>
+                <p className="mt-1 text-xs text-ink-muted">{item.messageText}</p>
               </li>
             ))}
           </ul>
@@ -139,12 +139,12 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
       <section className="card mt-4">
         <h2 className="font-bold">Messages reçus</h2>
         {inboundMessages.length === 0 ? (
-          <p className="mt-2 text-sm text-slate-600">Aucun message reçu du parent.</p>
+          <p className="mt-2 text-sm text-ink-muted">Aucun message reçu du parent.</p>
         ) : (
-          <ul className="mt-3 divide-y divide-slate-100 text-sm">
+          <ul className="mt-3 divide-y divide-line text-sm">
             {inboundMessages.map((item) => (
               <li key={item.id} className="py-2">
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-ink-muted">
                   {formatFrenchDateTime(item.receivedAt, "Africa/Porto-Novo")}
                   {item.isOptOut ? " · Désabonnement" : ""}
                 </p>

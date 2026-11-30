@@ -34,12 +34,12 @@ export default async function AdminCostsPage() {
       <section className="card mt-4">
         <h2 className="font-bold">Consommation du mois</h2>
         {rows.length === 0 && (
-          <p className="mt-2 text-sm text-slate-600">Aucune école enregistrée.</p>
+          <p className="mt-2 text-sm text-ink-muted">Aucune école enregistrée.</p>
         )}
         {rows.length > 0 && (
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="text-xs text-slate-500">
+              <thead className="text-xs text-ink-muted">
                 <tr>
                   <th className="py-2">École</th>
                   <th className="py-2">Mois</th>
@@ -49,7 +49,7 @@ export default async function AdminCostsPage() {
                   <th className="py-2">Plafond</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line">
                 {rows.map((row) => (
                   <tr key={`${row.schoolId}-${row.month}`}>
                     <td className="py-2 font-medium">{row.schoolName}</td>
@@ -59,7 +59,7 @@ export default async function AdminCostsPage() {
                     <td className="py-2">
                       {config.messageRateXof > 0 ? formatXof(row.estimatedXof) : "Non tarifé"}
                     </td>
-                    <td className={`py-2 ${row.alert === "stop" ? "text-red-700" : row.alert === "warning" ? "text-amber-700" : ""}`}>
+                    <td className={`py-2 ${row.alert === "stop" ? "text-late-fg" : row.alert === "warning" ? "text-partial-fg" : ""}`}>
                       {row.percent} % · {alertLabel(row.alert)}
                     </td>
                   </tr>

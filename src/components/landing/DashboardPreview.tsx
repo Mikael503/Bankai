@@ -6,7 +6,7 @@ const lateClasses = [
 
 const students = [
   { name: "Aïcha K.", className: "6e A", amount: "45 000 FCFA", status: "Partiel", tone: "bg-partial-bg text-partial-fg" },
-  { name: "Marc D.", className: "5e B", amount: "90 000 FCFA", status: "En retard", tone: "bg-late-bg text-late-fg" },
+  { name: "Marc D.", className: "5e B", amount: "85 000 FCFA", status: "En retard", tone: "bg-late-bg text-late-fg" },
   { name: "Fatou S.", className: "3e A", amount: "0 FCFA", status: "Soldé", tone: "bg-paid-bg text-paid-fg" },
   { name: "Hervé A.", className: "6e A", amount: "0 FCFA", status: "À jour", tone: "bg-current-bg text-current-fg" },
 ];

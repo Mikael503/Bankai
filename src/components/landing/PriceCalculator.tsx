@@ -54,7 +54,7 @@ export function PriceCalculator(props: PriceCalculatorProps) {
         </div>
       </div>
       <p className="text-[13px] leading-[1.55] text-on-brand/95">
-        Tarif indicatif : 450 FCFA par élève et par an, avec une première tranche jusqu&apos;à 150 élèves. 30 jours d&apos;essai avant le premier paiement.
+        Tarif indicatif : {props.pricePerStudentAnnualXof} FCFA par élève et par an, avec une première tranche jusqu&apos;à 150 élèves. 30 jours d&apos;essai avant le premier paiement.
       </p>
     </div>
   );

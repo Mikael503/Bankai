@@ -112,15 +112,15 @@ Les procédures d'incident sont dans `RUNBOOK.md` (coupure des envois, prestatai
 
 ### 5.5 V2.1 — forfait annuel
 
-La V2.1 remplace la facturation mensuelle par un **forfait annuel par année scolaire**, tarifé selon l'effectif. La grille par défaut est :
+La V2.1 remplace la facturation mensuelle par un **forfait annuel par année scolaire**, tarifé selon l'effectif (500 FCFA par élève et par an par défaut). La grille par défaut est :
 
 | Élèves facturés | Montant annuel |
 | --- | --- |
-| 0 – 150 | 67 500 FCFA |
-| 151 – 200 | 90 000 FCFA |
-| 201 – 250 | 112 500 FCFA |
-| 251 – 300 | 135 000 FCFA |
-| Au-delà | +22 500 FCFA par tranche de 50 élèves |
+| 0 – 150 | 75 000 FCFA |
+| 151 – 200 | 100 000 FCFA |
+| 201 – 250 | 125 000 FCFA |
+| 251 – 300 | 150 000 FCFA |
+| Au-delà | +25 000 FCFA par tranche de 50 élèves |
 
 Le prix est calculé sur la tranche commencée, avec un plancher de 150 élèves. Il est **figé sur la facture** : aucun supplément n'est demandé en cours d'année, même si l'effectif dépasse la tranche facturée de plus de 20 % (une alerte est alors affichée). Le prorata éventuel est arrondi au multiple de 100 FCFA supérieur. Une seule facture non annulée par école et par année scolaire est autorisée : une année déjà soldée ne peut pas faire l'objet d'un second checkout, et sa référence passerelle n'est jamais écrasée.
 

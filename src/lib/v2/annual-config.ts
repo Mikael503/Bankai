@@ -1,7 +1,7 @@
 import type { AnnualBillingSettings } from "./types";
 
 export const ANNUAL_DEFAULTS: AnnualBillingSettings = {
-  pricePerStudentAnnualXof: 450,
+  pricePerStudentAnnualXof: 500,
   studentBracketSize: 50,
   minimumBracketStudents: 150,
   bracketChangeThresholdPercent: 20,

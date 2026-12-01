@@ -74,7 +74,7 @@ function v2Snapshot(status: SubscriptionStatus, periodEnd: string | null): V2Sna
       periodStart: null,
       periodEnd,
       billedStudents: 150,
-      billedAmountXof: 67_500,
+      billedAmountXof: 75_000,
       createdAt: "2026-01-01T00:00:00.000Z",
       updatedAt: "2026-01-01T00:00:00.000Z",
     },
@@ -156,12 +156,12 @@ describe("parcours annuel complet", () => {
 
   it("fige le prix et n'accorde pas de supplément en cours d'année", () => {
     const frozen = {
-      pricePerStudentAnnualXof: 450,
+      pricePerStudentAnnualXof: 500,
       studentBracketSize: 50,
       minimumBracketStudents: 150,
     };
     const invoicePrice = priceForStudents({ students: 151, ...frozen });
-    expect(invoicePrice.amountXof).toBe(90_000);
+    expect(invoicePrice.amountXof).toBe(100_000);
     expect(shouldWarnBracketChange({
       billedStudents: invoicePrice.billedStudents,
       actualStudents: 300,
@@ -184,16 +184,16 @@ describe("parcours annuel complet", () => {
       periodStart: "2028-09-01",
       periodEnd: "2029-08-31",
       billedStudents: 150,
-      billedAmountXof: 67_500,
+      billedAmountXof: 75_000,
     });
     const invoice = await repository.createAnnualInvoice({
       schoolId,
       academicYearLabel: "2028-2029",
       periodStart: "2028-09-01",
       periodEnd: "2029-08-31",
-      amountXof: 67_500,
+      amountXof: 75_000,
       billedStudents: 150,
-      unitPriceXof: 450,
+      unitPriceXof: 500,
       bracketSize: 50,
       prorated: false,
     });

@@ -12,9 +12,9 @@
 
 - Interface 100 % française ; montants entiers affichés `10 000 FCFA` ; fuseau métier `Africa/Porto-Novo`.
 - Code, noms de variables, de types et de tables en anglais ; textes visibles par l’utilisateur en français.
-- `TARIF_PAR_ELEVE_ANNUEL_XOF=450`, `TAILLE_TRANCHE_ELEVES=50`, `TRANCHE_MINIMALE_ELEVES=150`.
+- `TARIF_PAR_ELEVE_ANNUEL_XOF=500`, `TAILLE_TRANCHE_ELEVES=50`, `TRANCHE_MINIMALE_ELEVES=150`.
 - `SEUIL_CHANGEMENT_TRANCHE_POURCENT=20`, `DUREE_ESSAI_JOURS=30`, `DELAI_REMBOURSEMENT_JOURS=30`, `DELAI_GRACE_JOURS=30`, `JOURS_AVANT_FIN_POUR_RENOUVELLEMENT=30`.
-- Grille attendue : `0–150 → 67 500 FCFA`, `151–200 → 90 000`, `201–250 → 112 500`, `251–300 → 135 000`, puis `+22 500 FCFA` par tranche de 50.
+- Grille attendue : `0–150 → 75 000 FCFA`, `151–200 → 100 000`, `201–250 → 125 000`, `251–300 → 150 000`, puis `+25 000 FCFA` par tranche de 50.
 - Une seule facture non annulée par école et par année scolaire ; prix figé sur la facture ; webhooks et factures idempotents.
 - Statuts métier : `essai`, `actif`, `à renouveler`, `en retard`, `suspendu`. `en retard` garde accès complet et envoi actif ; `suspendu` est en lecture seule avec envoi coupé, réactivé immédiatement après paiement.
 - Aucun supplément en cours d’année ; avertissement seulement si l’effectif dépasse la tranche facturée de plus de 20 %.
@@ -443,16 +443,16 @@ import {
 } from "@/lib/v2/annual-pricing";
 
 const base = {
-  pricePerStudentAnnualXof: 450,
+  pricePerStudentAnnualXof: 500,
   studentBracketSize: 50,
   minimumBracketStudents: 150,
 };
 
 describe("priceForStudents", () => {
   it.each([
-    [0, 67_500], [1, 67_500], [99, 67_500], [100, 67_500], [150, 67_500],
-    [151, 90_000], [200, 90_000], [201, 112_500], [250, 112_500],
-    [251, 135_000], [500, 225_000], [501, 247_500],
+    [0, 75_000], [1, 75_000], [99, 75_000], [100, 75_000], [150, 75_000],
+    [151, 100_000], [200, 100_000], [201, 125_000], [250, 125_000],
+    [251, 150_000], [300, 150_000], [301, 175_000], [500, 250_000], [501, 275_000],
   ])("calcule le prix de %i élèves", (students, expected) => {
     expect(priceForStudents({ students, ...base }).amountXof).toBe(expected);
   });
@@ -486,12 +486,12 @@ describe("priceForStudents", () => {
 
 describe("prorateAnnualAmount", () => {
   it("arrondit au multiple de 100 FCFA supérieur", () => {
-    expect(prorateAnnualAmount({ annualAmountXof: 67_500, daysUsed: 1, totalDays: 365 }).amountXof).toBe(200);
-    expect(prorateAnnualAmount({ annualAmountXof: 67_500, daysUsed: 365, totalDays: 365 }).amountXof).toBe(67_500);
+    expect(prorateAnnualAmount({ annualAmountXof: 75_000, daysUsed: 1, totalDays: 365 }).amountXof).toBe(300);
+    expect(prorateAnnualAmount({ annualAmountXof: 75_000, daysUsed: 365, totalDays: 365 }).amountXof).toBe(75_000);
   });
 
   it("rejette une période invalide", () => {
-    expect(() => prorateAnnualAmount({ annualAmountXof: 67_500, daysUsed: 0, totalDays: 0 })).toThrow();
+    expect(() => prorateAnnualAmount({ annualAmountXof: 75_000, daysUsed: 0, totalDays: 0 })).toThrow();
   });
 });
 
@@ -522,7 +522,7 @@ Expected: FAIL avec modules introuvables.
 import type { AnnualBillingSettings, SchoolBillingOverride } from "./types";
 
 export const ANNUAL_DEFAULTS: AnnualBillingSettings = {
-  pricePerStudentAnnualXof: 450,
+  pricePerStudentAnnualXof: 500,
   studentBracketSize: 50,
   minimumBracketStudents: 150,
   bracketChangeThresholdPercent: 20,
@@ -745,7 +745,7 @@ Ajouter exactement :
 
 ```env
 # V2.1 — Abonnement annuel (valeurs validées)
-TARIF_PAR_ELEVE_ANNUEL_XOF=450
+TARIF_PAR_ELEVE_ANNUEL_XOF=500
 TAILLE_TRANCHE_ELEVES=50
 TRANCHE_MINIMALE_ELEVES=150
 SEUIL_CHANGEMENT_TRANCHE_POURCENT=20
@@ -787,9 +787,9 @@ describe("annual repository", () => {
       academicYearLabel: "2026-2027",
       periodStart: "2026-09-01",
       periodEnd: "2027-08-31",
-      amountXof: 67_500,
+      amountXof: 75_000,
       billedStudents: 150,
-      unitPriceXof: 450,
+      unitPriceXof: 500,
       bracketSize: 50,
       prorated: false,
     };
@@ -1221,7 +1221,7 @@ import { priceForStudents } from "@/lib/v2/annual-pricing";
 
 describe("simulateur public", () => {
   it("retourne la grille sans session ni stockage", () => {
-    expect(priceForStudents({ students: 251, pricePerStudentAnnualXof: 450, studentBracketSize: 50, minimumBracketStudents: 150 }).amountXof).toBe(135_000);
+    expect(priceForStudents({ students: 251, pricePerStudentAnnualXof: 500, studentBracketSize: 50, minimumBracketStudents: 150 }).amountXof).toBe(150_000);
   });
 });
 ```
@@ -1328,12 +1328,12 @@ describe("parcours annuel complet", () => {
 
   it("fige le prix et n'accorde pas de supplément en cours d'année", () => {
     const frozenSettings = {
-      pricePerStudentAnnualXof: 450,
+      pricePerStudentAnnualXof: 500,
       studentBracketSize: 50,
       minimumBracketStudents: 150,
     };
     const invoicePrice = priceForStudents({ students: 151, ...frozenSettings });
-    expect(invoicePrice.amountXof).toBe(90_000);
+    expect(invoicePrice.amountXof).toBe(100_000);
     expect(shouldWarnBracketChange({
       billedStudents: invoicePrice.billedStudents,
       actualStudents: 300,
@@ -1449,7 +1449,7 @@ Ajouter à la fin de `PLAN-V2-1.md` :
 - Rappels aux parents et paiement des frais de scolarité (hors périmètre V2.1).
 
 ### Points à vérifier avant production
-- Valider le tarif de 450 FCFA par élève et les tranches avec des directeurs.
+- Valider le tarif de 500 FCFA par élève et les tranches avec des directeurs.
 - Valider les règles de remboursement (délai, montant, pièces justificatives, responsable).
 - Vérifier les obligations de facturation et fiscales avec le comptable : le reçu généré n’est pas une facture fiscale.
 - Appliquer `0007_v2_1.sql` sur une copie, exécuter le dry-run, relire `docs/migration-v2-1.md`, puis demander un feu vert explicite avant toute application sur les données réelles.
@@ -1498,7 +1498,7 @@ Commit: `feat(v2.1): complete annual billing, webhooks and delivery docs`
 - Rappels aux parents et paiement des frais de scolarité (hors périmètre V2.1).
 
 ### Points à vérifier avant production
-- Valider le tarif de 450 FCFA par élève et les tranches avec des directeurs.
+- Valider le tarif de 500 FCFA par élève et les tranches avec des directeurs.
 - Valider les règles de remboursement (délai, montant, pièces justificatives, responsable).
 - Vérifier les obligations de facturation et fiscales avec le comptable : le reçu généré n'est pas une facture fiscale.
 - Appliquer `0007_v2_1.sql` sur une copie, exécuter le dry-run, relire `docs/migration-v2-1.md`, puis demander un feu vert explicite avant toute application sur les données réelles.

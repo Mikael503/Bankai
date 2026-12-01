@@ -15,7 +15,7 @@ function input(overrides: Partial<Parameters<typeof computeBalance>[0]> = {}): P
 describe("calcul des soldes", () => {
   it("calcule dû, payé et solde", () => {
     const result = computeBalance(
-      input({ payments: [{ amountXof: 30000, status: "valid" }, { amountXof: 90000, status: "reversed" }] }),
+      input({ payments: [{ amountXof: 30000, status: "valid" }, { amountXof: 80000, status: "reversed" }] }),
       today,
     );
     expect(result.totalDueXof).toBe(100000);

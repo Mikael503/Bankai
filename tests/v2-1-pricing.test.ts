@@ -8,25 +8,27 @@ import {
 } from "@/lib/v2/annual-pricing";
 
 const base = {
-  pricePerStudentAnnualXof: 450,
+  pricePerStudentAnnualXof: 500,
   studentBracketSize: 50,
   minimumBracketStudents: 150,
 };
 
 describe("priceForStudents", () => {
   it.each([
-    [0, 67_500],
-    [1, 67_500],
-    [99, 67_500],
-    [100, 67_500],
-    [150, 67_500],
-    [151, 90_000],
-    [200, 90_000],
-    [201, 112_500],
-    [250, 112_500],
-    [251, 135_000],
-    [500, 225_000],
-    [501, 247_500],
+    [0, 75_000],
+    [1, 75_000],
+    [99, 75_000],
+    [100, 75_000],
+    [150, 75_000],
+    [151, 100_000],
+    [200, 100_000],
+    [201, 125_000],
+    [250, 125_000],
+    [251, 150_000],
+    [300, 150_000],
+    [301, 175_000],
+    [500, 250_000],
+    [501, 275_000],
   ])("calcule le prix de %i élèves", (students, expected) => {
     expect(priceForStudents({ students, ...base }).amountXof).toBe(expected);
   });
@@ -71,16 +73,16 @@ describe("priceForStudents", () => {
 describe("prorateAnnualAmount", () => {
   it("arrondit au multiple de 100 FCFA supérieur", () => {
     expect(
-      prorateAnnualAmount({ annualAmountXof: 67_500, daysUsed: 1, totalDays: 365 }).amountXof,
-    ).toBe(200);
+      prorateAnnualAmount({ annualAmountXof: 75_000, daysUsed: 1, totalDays: 365 }).amountXof,
+    ).toBe(300);
     expect(
-      prorateAnnualAmount({ annualAmountXof: 67_500, daysUsed: 365, totalDays: 365 }).amountXof,
-    ).toBe(67_500);
+      prorateAnnualAmount({ annualAmountXof: 75_000, daysUsed: 365, totalDays: 365 }).amountXof,
+    ).toBe(75_000);
   });
 
   it("rejette une période invalide", () => {
     expect(() =>
-      prorateAnnualAmount({ annualAmountXof: 67_500, daysUsed: 0, totalDays: 0 }),
+      prorateAnnualAmount({ annualAmountXof: 75_000, daysUsed: 0, totalDays: 0 }),
     ).toThrow();
   });
 });

@@ -18,9 +18,9 @@ const invoiceInput = {
   academicYearLabel: "2026-2027",
   periodStart: "2026-09-01",
   periodEnd: "2027-08-31",
-  amountXof: 67_500,
+  amountXof: 75_000,
   billedStudents: 150,
-  unitPriceXof: 450,
+  unitPriceXof: 500,
   bracketSize: 50,
   prorated: false,
 };
@@ -42,7 +42,7 @@ describe("appendAudit", () => {
 describe("repository annuel V2.1", () => {
   it("lit les paramètres annuels par défaut", async () => {
     const settings = await repository.getAnnualBillingSettings();
-    expect(settings.pricePerStudentAnnualXof).toBe(450);
+    expect(settings.pricePerStudentAnnualXof).toBe(500);
     expect(settings.studentBracketSize).toBe(50);
     expect(settings.minimumBracketStudents).toBe(150);
   });
@@ -51,7 +51,7 @@ describe("repository annuel V2.1", () => {
     const first = await repository.createAnnualInvoice(invoiceInput);
     const second = await repository.createAnnualInvoice(invoiceInput);
     expect(second?.id).toBe(first?.id);
-    expect(second?.amountXof).toBe(67_500);
+    expect(second?.amountXof).toBe(75_000);
   });
 
   it("trace une exception avec son motif et son auteur", async () => {
@@ -78,7 +78,7 @@ describe("repository annuel V2.1", () => {
       periodStart: "2026-09-01",
       periodEnd: "2027-08-31",
       billedStudents: 150,
-      billedAmountXof: 67_500,
+      billedAmountXof: 75_000,
     });
     const input = {
       schoolId,

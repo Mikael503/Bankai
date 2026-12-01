@@ -103,16 +103,16 @@ describe("actions annuelles V2.1", () => {
       periodStart: "2026-09-01",
       periodEnd: "2027-08-31",
       billedStudents: 200,
-      billedAmountXof: 90_000,
+      billedAmountXof: 100_000,
     });
     const created = await repository.createAnnualInvoice({
       schoolId,
       academicYearLabel: "2026-2027",
       periodStart: "2026-09-01",
       periodEnd: "2027-08-31",
-      amountXof: 90_000,
+      amountXof: 100_000,
       billedStudents: 200,
-      unitPriceXof: 450,
+      unitPriceXof: 500,
       bracketSize: 50,
       prorated: false,
     });

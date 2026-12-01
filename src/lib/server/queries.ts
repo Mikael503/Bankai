@@ -10,7 +10,7 @@ export async function getSessionOrRedirect(): Promise<Session> {
 
 export async function getSchoolData(): Promise<{ session: Session; snapshot: SchoolSnapshot }> {
   const session = await getSessionOrRedirect();
-  if (!session.schoolId) redirect("/admin");
+  if (!session.schoolId) redirect(session.role === "platform_admin" ? "/admin" : "/");
   const snapshot = await getRepository().getSnapshot(session.schoolId);
   return { session, snapshot };
 }

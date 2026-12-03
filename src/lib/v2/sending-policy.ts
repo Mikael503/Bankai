@@ -85,6 +85,14 @@ export function evaluateSending(
     graceDays: settings.graceDays,
     renewalNoticeDays: settings.renewalNoticeDays,
   });
+  if (access.status === "trial") {
+    return {
+      ok: false,
+      code: "reminders_not_in_trial",
+      reason: "Les relances WhatsApp sont disponibles après la souscription.",
+    };
+  }
+
   if (!access.sendingEnabled) {
     return {
       ok: false,

@@ -1503,3 +1503,34 @@ Commit: `feat(v2.1): complete annual billing, webhooks and delivery docs`
 - Vérifier les obligations de facturation et fiscales avec le comptable : le reçu généré n'est pas une facture fiscale.
 - Appliquer `0007_v2_1.sql` sur une copie, exécuter le dry-run, relire `docs/migration-v2-1.md`, puis demander un feu vert explicite avant toute application sur les données réelles.
 - Configurer la passerelle réelle et les secrets webhook, puis tester un paiement unique et un rejou d'événement avant réactivation de `PRODUCTION_SENDING`.
+
+---
+
+## Livraison V2.2 — Licence unique, inscription libre et essai de 30 jours
+
+> Détail par jalons : `docs/superpowers/plans/2026-12-01-licence-inscription.md`. Conception : `docs/superpowers/specs/2026-12-01-licence-inscription-design.md`.
+
+### Fait
+
+- **Tarification** : licence unique de 100 000 FCFA, maintenance de 30 000 FCFA/an dès la 2e année ; table `price_plans` versionnée, `startCheckout`/`generateInvoice` facturent `licence` puis `maintenance`, action admin `setPricePlan`. Le forfait par élève n'est plus proposé aux nouveaux flux ; les factures historiques restent lisibles.
+- **Inscription libre** : `/inscription` (RPC `register_school_account`), une école par e-mail et un WhatsApp par école, honeypot, limitation de débit, messages non énumérants. `/auth/confirmation`, `/inscription/verifiez-votre-email`, mot de passe oublié.
+- **Essai sur confirmation** : trigger `start_trial_on_confirmation`, `trial_ends_at = confirmation + 30 j`, connexion impossible avant confirmation.
+- **Droits par statut** : `droitsParStatut` (essai/actif/grâce/lecture seule) appliqué aux actions, à l'outbox (serveur + trigger base) et au planificateur. Relances WhatsApp bloquées en essai et en lecture seule ; `/rappels` verrouillée avec le message exact et un lien Abonnement.
+- **E-mails** : six modèles français HTML + texte (`#087AB7`), `EmailProvider` mock/Brevo, idempotence `email_log` (unique école + type), aucun e-mail d'élève.
+- **Cycle d'essai** : `runTrialLifecycle` branché dans le cron (lecture seule J0, e-mail J30, marquage J46, e-mail J53) ; il ne supprime rien.
+- **Purge** : `scripts/purge-schools.mjs`, `--dry-run` par défaut, `--apply` seulement si `PURGE_AUTOMATIQUE=true`, jamais une école ayant payé, `DONNEES_CONSERVEES_JOURS_APRES_ESSAI=60`.
+- **Interface** : accueil avec CTA « Essai gratuit de 30 jours » et deux cartes tarifaires, `/simulateur` redirigé vers `/`, CGU et politique de confidentialité (mention des 60 jours).
+- **Vérification** : `lint`, `typecheck`, `npm test` (217 tests) et `build` verts.
+
+### Reporté
+
+- E-mail de maintenance / rappel de renouvellement.
+- Relance automatique des directeurs pour la maintenance.
+- Suppression réelle automatisée : la purge reste un geste humain explicite.
+
+### Points à vérifier avant production
+
+- Appliquer `0008_licence.sql` après `0007_v2_1.sql`, sur une copie d'abord.
+- Configurer Brevo et le SMTP Supabase en suivant `docs/email.md`, renseigner `BREVO_API_KEY`, `EMAIL_FROM`, `APP_URL`.
+- Vérifier l'arrivée réelle des six e-mails et la redirection `/auth/confirmation` en production.
+- Confirmer avec le comptable les mentions des CGU et de la politique de confidentialité (60 jours).

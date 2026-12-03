@@ -13,6 +13,14 @@ export type ApprovalStatus = "pending" | "approved" | "rejected";
 export type ConsentAction = "granted" | "withdrawn";
 export type ConsentSource = "form" | "staff" | "inbound";
 export type InvoiceStatus = "due" | "paid" | "cancelled";
+export type LicenceInvoiceKind = "annual" | "licence" | "maintenance";
+export type TrialEmailType =
+  | "welcome"
+  | "trial_reminder_7"
+  | "trial_reminder_1"
+  | "trial_ended"
+  | "deletion_warning_30"
+  | "deletion_warning_7";
 export type V2SubscriptionStatus = "trial" | "active" | "past_due" | "suspended";
 export type V21SubscriptionStatus =
   | "trial"
@@ -50,6 +58,31 @@ export interface AnnualInvoice extends SubscriptionInvoice {
   prorated: boolean;
   refundRequestedAt: string | null;
   refundedAt: string | null;
+  /** Type de facture : historique par effectif, licence unique ou maintenance. */
+  invoiceKind?: LicenceInvoiceKind;
+  planId?: string | null;
+  planVersion?: number | null;
+}
+
+export interface PricePlan {
+  id: string;
+  code: string;
+  version: number;
+  licenceXof: number;
+  maintenanceXof: number;
+  maintenancePeriodMonths: number;
+  effectiveFrom: string;
+  retiredAt: string | null;
+}
+
+export interface EmailLogEntry {
+  id: string;
+  schoolId: string;
+  type: TrialEmailType;
+  status: "pending" | "sent" | "failed";
+  providerMessageId: string | null;
+  sentAt: string | null;
+  createdAt: string;
 }
 
 export interface BillingAlert {
@@ -195,6 +228,9 @@ export interface V2Snapshot extends SchoolSnapshot {
   annualInvoices?: AnnualInvoice[];
   billingAlerts?: BillingAlert[];
   annualSettings?: AnnualBillingSettings;
+  /** Champs licence : plan tarifaire courant et journal des e-mails d'essai. */
+  pricePlan?: PricePlan | null;
+  emailLog?: EmailLogEntry[];
 }
 
 export interface V2Config {
@@ -315,6 +351,31 @@ export interface V2Repository {
   requestAnnualRefund(invoiceId: string, userId: string): Promise<AnnualInvoice | null>;
   recordBillingAlert(input: Omit<BillingAlert, "id" | "createdAt">): Promise<boolean>;
   countActiveStudents(schoolId: string): Promise<number>;
+  /** Plan tarifaire courant (licence + maintenance). */
+  getPricePlan(): Promise<PricePlan>;
+  createPricePlanVersion(input: {
+    licenceXof: number;
+    maintenanceXof: number;
+    maintenancePeriodMonths: number;
+    userId: string;
+  }): Promise<PricePlan>;
+  /** Marque la licence payée, fixe l'échéance de maintenance et annule le marquage. */
+  setLicencePaid(input: {
+    schoolId: string;
+    paidAt: string;
+    maintenanceDueAt: string;
+  }): Promise<void>;
+  setSchoolDeletionMarkedAt(schoolId: string, date: string | null): Promise<void>;
+  setSchoolTrialEndsAt(schoolId: string, date: string | null): Promise<void>;
+  /** Réserve l'envoi d'un e-mail (unique école + type) ; faux s'il existe déjà. */
+  claimEmail(schoolId: string, type: TrialEmailType): Promise<boolean>;
+  markEmailSent(
+    schoolId: string,
+    type: TrialEmailType,
+    providerMessageId: string,
+  ): Promise<void>;
+  releaseEmailClaim(schoolId: string, type: TrialEmailType): Promise<void>;
+  listEmailLog(schoolId: string): Promise<EmailLogEntry[]>;
 }
 
 export interface Subscription {

@@ -1,5 +1,6 @@
 import { PageHeader } from "@/components/PageHeader";
 import { AnnualBillingForm } from "@/components/admin/AnnualBillingForm";
+import { PricePlanForm } from "@/components/admin/PricePlanForm";
 import { SchoolOverrideForm } from "@/components/admin/SchoolOverrideForm";
 import { dateInTimeZone } from "@/lib/domain/dates";
 import { getAdminData } from "@/lib/server/queries";
@@ -15,6 +16,7 @@ export const dynamic = "force-dynamic";
 export default async function AnnualBillingAdminPage() {
   const { snapshot } = await getAdminData();
   const repository = getV2Repository();
+  const plan = await repository.getPricePlan();
   const settings = await repository.getAnnualBillingSettings();
   const today = dateInTimeZone(new Date(), "Africa/Porto-Novo");
   const rows = await Promise.all(
@@ -63,11 +65,12 @@ export default async function AnnualBillingAdminPage() {
   return (
     <>
       <PageHeader
-        title="Tarification annuelle"
-        subtitle="Forfait par année scolaire et exceptions par école"
+        title="Tarification et licence"
+        subtitle="Licence unique, maintenance annuelle et exceptions par école"
         backHref="/admin"
       />
-      <section className="card">
+      <PricePlanForm plan={plan} />
+      <section className="card mt-4">
         <h2 className="font-bold">Abonnements par école</h2>
         <div className="mt-3 overflow-x-auto">
           <table className="w-full text-left text-sm">

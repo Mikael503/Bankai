@@ -5,16 +5,22 @@ import { RefundButton } from "@/components/v2/RefundButton";
 import { dateInTimeZone } from "@/lib/domain/dates";
 import { isDemoMode } from "@/lib/repository";
 import { getSchoolData } from "@/lib/server/queries";
-import { annualPeriod, inspectAnnualCheckout } from "@/lib/v2/annual-checkout";
-import { annualStatusLabels } from "@/lib/v2/annual-labels";
-import { priceForStudents, readAnnualConfig } from "@/lib/v2/annual-pricing";
-import { annualAccess, isRefundEligible } from "@/lib/v2/annual-status";
+import { readAnnualConfig } from "@/lib/v2/annual-pricing";
+import { isRefundEligible } from "@/lib/v2/annual-status";
 import { readV2Config } from "@/lib/v2/config";
+import { defaultPricePlan } from "@/lib/v2/licence";
 import { getV2Repository } from "@/lib/v2/repository";
-import type { V21SubscriptionStatus } from "@/lib/v2/types";
+import { droitsParStatut, effectiveStatus, type AccessStatus } from "@/lib/v2/status-rights";
 import { formatFrenchDate, formatXof } from "@/lib/ui";
 
 export const dynamic = "force-dynamic";
+
+const statusLabels: Record<AccessStatus, string> = {
+  essai: "Essai gratuit",
+  actif: "Actif",
+  grace: "En retard",
+  lecture_seule: "Lecture seule",
+};
 
 function addDays(date: string, days: number): string {
   const value = new Date(`${date.slice(0, 10)}T00:00:00.000Z`);
@@ -28,21 +34,25 @@ export default async function AbonnementPage({
   searchParams: Promise<{ paid?: string }>;
 }) {
   const { snapshot } = await getSchoolData();
-  const config = readV2Config();
   const repository = getV2Repository();
   const v2 = await repository.getV2Snapshot(snapshot.school.id);
+  const config = readV2Config();
   const settings = v2.annualSettings ?? readAnnualConfig();
+  const plan = v2.pricePlan ?? defaultPricePlan();
   const today = dateInTimeZone(new Date(), "Africa/Porto-Novo");
-  const subscription = v2.subscription ?? null;
-  const access = annualAccess({
-    status: subscription?.status ?? (snapshot.school.subscriptionStatus as V21SubscriptionStatus),
-    trialEndsAt: subscription?.trialEndsAt ?? snapshot.school.trialEndsAt ?? null,
-    periodEnd: subscription?.periodEnd ?? null,
+
+  const licencePaidAt = snapshot.school.licencePaidAt ?? null;
+  const maintenanceDueAt = snapshot.school.maintenanceDueAt ?? null;
+  const trialEndsAt = snapshot.school.trialEndsAt ?? null;
+
+  const status = effectiveStatus({
+    status: snapshot.school.subscriptionStatus,
+    trialEndsAt,
+    periodEnd: v2.subscription?.periodEnd ?? null,
     today,
-    trialDays: settings.trialDays,
-    graceDays: settings.graceDays,
-    renewalNoticeDays: settings.renewalNoticeDays,
+    graceDays: v2.platformSettings.graceDays ?? config.graceDays,
   });
+  const rights = droitsParStatut(status);
 
   const annualInvoices = [...(v2.annualInvoices ?? [])].sort((a, b) =>
     b.periodStart.localeCompare(a.periodStart),
@@ -53,29 +63,34 @@ export default async function AbonnementPage({
   const invoices = [...annualInvoices, ...legacyInvoices].sort((a, b) =>
     b.periodStart.localeCompare(a.periodStart),
   );
-  const dueInvoice = annualInvoices.find((item) => item.status === "due")
-    ?? legacyInvoices.find((item) => item.status === "due");
-  const periodLabel = subscription?.academicYearLabel ?? annualPeriod(today).label;
-  const checkoutForCurrentYear = inspectAnnualCheckout(annualInvoices, periodLabel);
-  const paidAnnualInvoice = annualInvoices.find(
-    (item) => item.status === "paid" && item.paidAt,
+
+  const dueInvoice = annualInvoices.find(
+    (invoice) =>
+      (invoice.invoiceKind === "licence" || invoice.invoiceKind === "maintenance")
+      && invoice.status === "due",
   );
-  const nextDue = subscription?.periodEnd ?? snapshot.school.trialEndsAt ?? dueInvoice?.periodEnd ?? null;
-  const annualAmount = subscription?.billedAmountXof ?? dueInvoice?.amountXof ?? null;
-  const actualStudents = await repository.countActiveStudents(snapshot.school.id);
-  const estimated = priceForStudents({ students: actualStudents, ...settings });
-  const billedStudents = subscription?.billedStudents ?? annualInvoices[0]?.billedStudents ?? null;
-  const unitPriceXof = annualInvoices.find((item) => item.unitPriceXof > 0)?.unitPriceXof
-    ?? settings.pricePerStudentAnnualXof;
-  const hasBracketAlert = (v2.billingAlerts ?? []).some(
-    (alert) => !subscription || alert.academicYearLabel === subscription.academicYearLabel,
+  const paidLicenceInvoice = annualInvoices.find(
+    (invoice) => invoice.invoiceKind === "licence" && invoice.status === "paid",
   );
-  const refundUntil = paidAnnualInvoice?.paidAt
-    ? addDays(paidAnnualInvoice.paidAt, settings.refundDays)
+  const maintenanceDue = Boolean(maintenanceDueAt) && today >= maintenanceDueAt!.slice(0, 10);
+  const amountDue = dueInvoice?.amountXof
+    ?? (!licencePaidAt ? plan.licenceXof : maintenanceDue ? plan.maintenanceXof : 0);
+  const checkoutLabel = dueInvoice
+    ? "Payer la facture due"
+    : !licencePaidAt
+      ? "Régler la licence"
+      : "Régler la maintenance";
+
+  const nextDue = !licencePaidAt
+    ? null
+    : maintenanceDueAt;
+  const refundUntil = paidLicenceInvoice?.paidAt
+    ? addDays(paidLicenceInvoice.paidAt, settings.refundDays)
     : null;
-  const refundEligible = paidAnnualInvoice?.paidAt
-    ? isRefundEligible({ paidAt: paidAnnualInvoice.paidAt, today, refundDays: settings.refundDays })
+  const refundEligible = paidLicenceInvoice?.paidAt
+    ? isRefundEligible({ paidAt: paidLicenceInvoice.paidAt, today, refundDays: settings.refundDays })
     : false;
+
   const params = await searchParams;
   const mockMode = config.paymentGateway === "mock" || isDemoMode();
 
@@ -83,23 +98,25 @@ export default async function AbonnementPage({
     <>
       <PageHeader
         title="Abonnement"
-        subtitle="Statut du compte, factures et renouvellement annuel"
+        subtitle="Licence unique, maintenance annuelle et factures"
         backHref="/"
       />
 
-      {access.readOnly && (
+      {rights.estEnLectureSeule && (
         <div role="alert" className="rounded-lg bg-late-bg p-3 text-sm text-late-fg">
-          Lecture seule : contacts et envois automatiques suspendus. Régularisez l&apos;abonnement pour reprendre immédiatement.
+          Lecture seule : consultation et export uniquement. Réglez la licence pour
+          retrouver toutes les fonctionnalités et les relances WhatsApp.
         </div>
       )}
-      {access.status === "past_due" && (
-        <div role="alert" className="rounded-lg bg-partial-bg p-3 text-sm text-partial-fg">
-          Abonnement en retard : accès complet et envois actifs pendant le délai de grâce.
+      {status === "essai" && (
+        <div role="status" className="rounded-lg bg-brand-50 p-3 text-sm text-brand-700">
+          Essai gratuit en cours. Les relances WhatsApp sont disponibles après la
+          souscription.
         </div>
       )}
-      {hasBracketAlert && (
+      {status === "grace" && (
         <div role="alert" className="rounded-lg bg-partial-bg p-3 text-sm text-partial-fg">
-          Votre effectif dépasse de plus de 20 % la tranche facturée. Aucun supplément ne sera demandé cette année.
+          Maintenance en retard : l&apos;accès complet reste ouvert pendant le délai de grâce.
         </div>
       )}
       {params.paid === "1" && (
@@ -113,21 +130,29 @@ export default async function AbonnementPage({
         <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
           <div>
             <dt className="text-ink-muted">Statut</dt>
-            <dd className="font-semibold">{annualStatusLabels[access.status]}</dd>
+            <dd className="font-semibold">{statusLabels[status]}</dd>
           </div>
           <div>
-            <dt className="text-ink-muted">Prochaine échéance</dt>
-            <dd className="font-semibold">{nextDue ? formatFrenchDate(nextDue) : "Non définie"}</dd>
-          </div>
-          <div>
-            <dt className="text-ink-muted">Tarif annuel</dt>
+            <dt className="text-ink-muted">Licence</dt>
             <dd className="font-semibold">
-              {annualAmount && annualAmount > 0 ? formatXof(annualAmount) : "Non tarifé"}
+              {licencePaidAt
+                ? `Réglée le ${formatFrenchDate(licencePaidAt.slice(0, 10))}`
+                : "Non réglée"}
             </dd>
           </div>
           <div>
-            <dt className="text-ink-muted">Effectif actuel</dt>
-            <dd className="font-semibold">{actualStudents} élève(s)</dd>
+            <dt className="text-ink-muted">Maintenance</dt>
+            <dd className="font-semibold">
+              {maintenanceDueAt
+                ? `Prochaine échéance le ${formatFrenchDate(maintenanceDueAt)}`
+                : "À partir de la 2e année"}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-ink-muted">Fin d&apos;essai</dt>
+            <dd className="font-semibold">
+              {trialEndsAt ? formatFrenchDate(trialEndsAt) : "Démarre à la confirmation"}
+            </dd>
           </div>
         </dl>
         <p className="mt-3 text-xs text-ink-muted">
@@ -136,47 +161,52 @@ export default async function AbonnementPage({
       </section>
 
       <section className="card mt-4">
-        <h2 className="font-bold">Détail de l&apos;abonnement annuel</h2>
+        <h2 className="font-bold">Tarif</h2>
         <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
           <div>
-            <dt className="text-ink-muted">Année scolaire</dt>
-            <dd className="font-semibold">{subscription?.academicYearLabel ?? "Non définie"}</dd>
+            <dt className="text-ink-muted">Licence unique</dt>
+            <dd className="font-semibold">{formatXof(plan.licenceXof)}</dd>
           </div>
           <div>
-            <dt className="text-ink-muted">Effectif facturé</dt>
+            <dt className="text-ink-muted">Maintenance</dt>
             <dd className="font-semibold">
-              {billedStudents !== null ? `${billedStudents} élève(s)` : "Non défini"}
+              {formatXof(plan.maintenanceXof)} / an, dès la 2e année
             </dd>
           </div>
           <div>
-            <dt className="text-ink-muted">Prix unitaire figé</dt>
-            <dd className="font-semibold">{formatXof(unitPriceXof)} / élève / an</dd>
+            <dt className="text-ink-muted">Plan</dt>
+            <dd className="font-semibold">Version {plan.version}</dd>
           </div>
           <div>
-            <dt className="text-ink-muted">Prix estimé à l&apos;effectif actuel</dt>
-            <dd className="font-semibold">{formatXof(estimated.amountXof)}</dd>
+            <dt className="text-ink-muted">Montant à régler</dt>
+            <dd className="font-semibold">
+              {amountDue > 0 ? formatXof(amountDue) : "Aucun"}
+            </dd>
           </div>
         </dl>
-        <p className="mt-3 text-sm text-brand-700">
-          Aucun supplément en cours d&apos;année : le prix reste figé jusqu&apos;au renouvellement.
-        </p>
-        {refundEligible && refundUntil && (
-          <div className="mt-2">
+        {amountDue > 0 && (
+          <div className="mt-4">
+            <CheckoutButton label={checkoutLabel} />
+          </div>
+        )}
+        {mockMode && amountDue > 0 && (
+          <p className="mt-2 text-xs text-partial-fg">
+            {isDemoMode()
+              ? "Mode démonstration : le paiement est simulé, aucun débit n'est effectué."
+              : "Passerelle mock : aucun paiement réel n'est effectué."}
+          </p>
+        )}
+        {refundEligible && refundUntil && paidLicenceInvoice && (
+          <div className="mt-4">
             <p className="text-sm text-ink">
               Remboursement possible jusqu&apos;au {formatFrenchDate(refundUntil)}.
             </p>
-            {!paidAnnualInvoice?.refundRequestedAt && (
-              <RefundButton invoiceId={paidAnnualInvoice!.id} />
-            )}
-            {paidAnnualInvoice?.refundRequestedAt && (
+            {!paidLicenceInvoice.refundRequestedAt ? (
+              <RefundButton invoiceId={paidLicenceInvoice.id} />
+            ) : (
               <p className="text-sm text-brand-700">Demande de remboursement enregistrée.</p>
             )}
           </div>
-        )}
-        {paidAnnualInvoice && (
-          <Link className="btn-secondary mt-4 inline-block" href="/abonnement/recus">
-            Voir le reçu
-          </Link>
         )}
       </section>
 
@@ -189,8 +219,8 @@ export default async function AbonnementPage({
             {invoices.map((invoice) => (
               <li key={invoice.id} className="flex flex-wrap justify-between gap-2 py-2">
                 <span>
-                  {"academicYearLabel" in invoice && invoice.academicYearLabel
-                    ? `${invoice.academicYearLabel} · `
+                  {"invoiceKind" in invoice && invoice.invoiceKind
+                    ? `${invoice.invoiceKind === "licence" ? "Licence" : invoice.invoiceKind === "maintenance" ? "Maintenance" : "Annuel"} · `
                     : ""}
                   {formatFrenchDate(invoice.periodStart)} → {formatFrenchDate(invoice.periodEnd)}
                   <br />
@@ -206,16 +236,9 @@ export default async function AbonnementPage({
             ))}
           </ul>
         )}
-        {checkoutForCurrentYear.kind !== "paid" && (
-          <div className="mt-4">
-            <CheckoutButton label={dueInvoice ? "Payer la facture due" : "Payer maintenant"} />
-          </div>
-        )}
-        {mockMode && (
-          <p className="mt-2 text-xs text-partial-fg">
-            {isDemoMode()
-              ? "Mode démonstration : le paiement est simulé, aucun débit n'est effectué."
-              : "Passerelle mock : aucun paiement réel n'est effectué."}
+        {nextDue && (
+          <p className="mt-3 text-xs text-ink-muted">
+            Prochaine maintenance : {formatFrenchDate(nextDue)}.
           </p>
         )}
       </section>

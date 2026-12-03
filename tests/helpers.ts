@@ -10,7 +10,7 @@ export function makeSnapshot(overrides: Partial<SchoolSnapshot> = {}): SchoolSna
       name: "École Espoir",
       phone: "",
       city: "Cotonou",
-      subscriptionStatus: "trial",
+      subscriptionStatus: "active",
       trialEndsAt: null,
       settings: DEFAULT_SCHOOL_SETTINGS,
       createdAt: "2026-01-01T00:00:00.000Z",

@@ -28,6 +28,9 @@ function snapshot(overrides: Partial<V2Snapshot> = {}): V2Snapshot {
   const base = makeSnapshot();
   return {
     ...base,
+    // Les règles testées ci-dessous concernent une école active : l'essai est
+    // couvert par un test dédié.
+    school: { ...base.school, subscriptionStatus: "active", trialEndsAt: null },
     messagingSettings: {
       schoolId: base.school.id,
       autoEnabled: true,
@@ -171,5 +174,19 @@ describe("politique d'envoi V2", () => {
   it("bloque un montant nul", () => {
     expect(evaluateSending(snapshot(), { ...candidate, amountXof: 0 }, TODAY, config))
       .toMatchObject({ ok: false, code: "no_amount_due" });
+  });
+
+  it("bloque toute relance pendant l'essai gratuit", () => {
+    const trial = snapshot({
+      school: {
+        ...makeSnapshot().school,
+        subscriptionStatus: "trial",
+        trialEndsAt: "2026-12-31",
+      },
+    });
+    expect(evaluateSending(trial, candidate, TODAY, config)).toMatchObject({
+      ok: false,
+      code: "reminders_not_in_trial",
+    });
   });
 });

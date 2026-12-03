@@ -1,4 +1,5 @@
 import { applyInvoicePaid, type SubscriptionState } from "./subscription";
+import { maintenanceDueAtFromPayment } from "./licence";
 import type {
   AnnualBillingSettings,
   AnnualInvoice,
@@ -48,6 +49,19 @@ export async function confirmPaidInvoice(
   });
   // Le statut historique de l'école suit l'abonnement annuel pour les écritures V1.
   await repository.setSchoolSubscription(invoice.schoolId, "active", subscription.trialEndsAt);
+
+  const invoiceKind = invoice.invoiceKind ?? "annual";
+  if (invoiceKind === "licence" || invoiceKind === "maintenance") {
+    // Une licence réglée ouvre la maintenance un an plus tard et annule toute
+    // suppression programmée. Une maintenance réglée repousse l'échéance d'un an.
+    const paidAt = (paid.paidAt ?? new Date().toISOString()).slice(0, 10);
+    await repository.setLicencePaid({
+      schoolId: invoice.schoolId,
+      paidAt,
+      maintenanceDueAt: maintenanceDueAtFromPayment(paidAt),
+    });
+  }
+
   await repository.appendAudit({
     schoolId: invoice.schoolId,
     userId: "system",
@@ -57,6 +71,7 @@ export async function confirmPaidInvoice(
     details: {
       event: "payment.succeeded",
       academicYearLabel: paid.academicYearLabel,
+      invoiceKind,
       graceDays: settings.graceDays,
     },
   });

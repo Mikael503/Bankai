@@ -89,6 +89,11 @@ const schoolRow = (row: Record<string, unknown>): School => ({
   trialEndsAt: row.trial_ends_at ? String(row.trial_ends_at) : null,
   settings: (row.settings as School["settings"]) ?? DEFAULT_SCHOOL_SETTINGS,
   createdAt: String(row.created_at),
+  whatsappPhoneE164: row.whatsapp_phone_e164 ? String(row.whatsapp_phone_e164) : null,
+  directorName: row.director_name ? String(row.director_name) : null,
+  licencePaidAt: row.licence_paid_at ? String(row.licence_paid_at) : null,
+  maintenanceDueAt: row.maintenance_due_at ? String(row.maintenance_due_at) : null,
+  deletionMarkedAt: row.deletion_marked_at ? String(row.deletion_marked_at) : null,
 });
 
 const profileRow = (row: Record<string, unknown>): Profile => ({

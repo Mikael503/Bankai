@@ -31,6 +31,12 @@ export interface School {
   isDemo?: boolean;
   /** Effectif fictif d'une école de démonstration, sans créer des centaines d'élèves. */
   demoStudentCount?: number;
+  /** Champs de l'inscription libre et de la licence (optionnels pour les anciennes données). */
+  whatsappPhoneE164?: string | null;
+  directorName?: string | null;
+  licencePaidAt?: string | null;
+  maintenanceDueAt?: string | null;
+  deletionMarkedAt?: string | null;
 }
 
 export interface Profile {

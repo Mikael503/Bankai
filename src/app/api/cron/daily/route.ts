@@ -5,6 +5,7 @@ import { readV2Config } from "@/lib/v2/config";
 import { createWhatsAppGateway } from "@/lib/v2/gateways/whatsapp";
 import { getV2Repository } from "@/lib/v2/repository";
 import { dispatchDueMessages, runDailyScheduler } from "@/lib/v2/scheduler";
+import { runTrialLifecycle } from "@/lib/server/trial-lifecycle";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +19,9 @@ export async function GET(request: Request) {
 
   const repository = getV2Repository();
   const now = new Date();
+  // Le cycle d'essai passe avant la planification : une école en lecture seule
+  // ne doit préparer aucune relance.
+  const trial = await runTrialLifecycle(repository, now);
   // Le cycle annuel passe avant la planification pour qu'une suspension coupe l'envoi immédiatement.
   const annual = await runAnnualSubscriptionCycle(repository, readAnnualConfig(), now);
   const planned = await runDailyScheduler(repository, config, now);
@@ -28,5 +32,5 @@ export async function GET(request: Request) {
     token: config.whatsappApiToken,
   });
   const dispatched = await dispatchDueMessages(repository, gateway, config, now);
-  return NextResponse.json({ ok: true, annual, planned, dispatched });
+  return NextResponse.json({ ok: true, trial, annual, planned, dispatched });
 }

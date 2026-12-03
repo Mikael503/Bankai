@@ -41,7 +41,8 @@ Pour réinitialiser la démo : `npm run seed:demo` (écrase le fichier local).
    - `supabase/migrations/0005_retention.sql` (purge quotidienne)
    - `supabase/migrations/0006_grants.sql` (privilèges explicites `authenticated` / `service_role`)
     - `supabase/migrations/0007_v2_1.sql` (abonnement annuel V2.1 : `subscriptions`, exceptions, alertes, factures étendues ; **appliquer seulement après dry-run et feu vert explicite**)
-3. Dans **Authentication → Providers → Email**, activez l'authentification par e-mail/mot de passe.
+    - `supabase/migrations/0008_licence.sql` (V2.2 : `price_plans`, `email_log`, inscription libre, essai calculé sur la confirmation, blocage outbox essai/lecture seule ; **additive, appliquer après le dry-run et le feu vert explicite**)
+3. Dans **Authentication → Providers → Email**, activez l'authentification par e-mail/mot de passe, puis configurez le SMTP Brevo en suivant `docs/email.md` (confirmation d'inscription).
 4. Copiez `.env.example` vers `.env.local` et renseignez :
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
@@ -69,7 +70,7 @@ select id, email from auth.users where email = 'admin@ma-plateforme.bj';
 
 Les politiques RLS isolent chaque école par `school_id`. Le secrétariat ne peut ni modifier le barème ni les réglages. Aucune suppression de paiement n'est possible : un paiement est annulé avec motif et tracé dans `audit_log`.
 
-La page d'accueil publique est servie sur `/` : un visiteur non connecté y voit la présentation et les boutons « Se connecter » (`/connexion`) et « Calculer mon prix » (`/simulateur`). Une fois connecté, `/` affiche le tableau de bord.
+La page d'accueil publique est servie sur `/` : un visiteur non connecté y voit la présentation, le bouton « Essai gratuit de 30 jours » (`/inscription`) et « Se connecter » (`/connexion`). Une fois connecté, `/` affiche le tableau de bord.
 
 ## 4. Parcours recommandé
 
@@ -87,7 +88,7 @@ La page d'accueil publique est servie sur `/` : un visiteur non connecté y voit
 - `/messages` : suivi des statuts (planifié, envoyé, échec, annulé), tentatives, erreurs et événements de livraison.
 - `/consentements` : historique des accords/retraits et formulaire imprimable. Un parent peut répondre `STOP`, `ARRET` ou `DESABONNER`.
 - `/admin/couts` : interrupteur général, consommation par école, alertes 80 %/100 %, coût estimé et export CSV (administrateur plateforme).
-- `/abonnement` : période d'essai, factures annuelles, délai de grâce configurable et paiement via la passerelle (mock par défaut).
+- `/abonnement` : licence unique, maintenance, échéances, factures et paiement via la passerelle (mock par défaut).
 - `/admin` : administration des écoles, réglage du délai de grâce et accès à la tarification annuelle.
 
 ### 5.2 Règles garanties
@@ -126,11 +127,23 @@ Le prix est calculé sur la tranche commencée, avec un plancher de 150 élèves
 
 Statuts : `essai`, `actif`, `à renouveler`, `en retard` (accès complet et envois actifs) et `suspendu` (lecture seule, envois coupés, réactivation immédiate après paiement). Le remboursement peut être demandé sous 30 jours ; le virement reste manuel et tracé dans `audit_log`.
 
-- `/simulateur` : page publique « Calculer mon prix », sans connexion ni stockage de l'effectif saisi, protégée par limitation de débit (`POST /api/simulateur`).
+- `/simulateur` : redirige vers `/` (le forfait par élève n'est plus proposé ; l'ancienne adresse reste valide).
 - `/admin/abonnements` : tableau « Abonnements par école » (statut, année, effectifs, montant figé, alerte), paramétrage plateforme et exceptions par école avec motif de 10 caractères minimum.
 - `/abonnement/recus` : reçu simplifié imprimable, explicitement « document non fiscal ».
 
 Les huit variables V2.1 (valeurs par défaut identiques à la grille ci-dessus) sont documentées dans `.env.example` : `TARIF_PAR_ELEVE_ANNUEL_XOF`, `TAILLE_TRANCHE_ELEVES`, `TRANCHE_MINIMALE_ELEVES`, `SEUIL_CHANGEMENT_TRANCHE_POURCENT`, `DUREE_ESSAI_JOURS`, `DELAI_REMBOURSEMENT_JOURS`, `DELAI_GRACE_JOURS` et `JOURS_AVANT_FIN_POUR_RENOUVELLEMENT`. La migration `0007_v2_1.sql` est additive : la colonne `is_annual` distingue les factures annuelles des factures mensuelles V2 historiques et l'index d'unicité ne couvre que les premières. `node scripts/migrate-v2-1.mjs --dry-run` génère `docs/migration-v2-1.md` sans écrire en base ; le rapport signale les écoles ayant plusieurs factures actives et l'état de la colonne `is_annual`. Après le DDL, le backfill est appelable avec la clé `service_role` (`MIGRATION_V2_1_CONFIRM=APPLIQUER` requis pour `--apply`).
+
+### 5.6 V2.2 — licence unique et inscription libre
+
+La V2.2 remplace le forfait par élève par une **licence unique de 100 000 FCFA**, puis une **maintenance de 30 000 FCFA par an à partir de la 2e année**. Le forfait par élève n'est plus proposé aux nouveaux flux ; les factures historiques restent lisibles telles quelles. Toute modification de prix crée une nouvelle version de `price_plans` (les factures enregistrent `plan_id` et `plan_version`).
+
+- **Inscription libre** : `/inscription` crée l'école, le directeur et le compte Auth (RPC `register_school_account`). Une école par e-mail, un WhatsApp par école. L'essai démarre **à la confirmation de l'e-mail** (`trial_ends_at = confirmation + 30 j`) ; aucune connexion avant confirmation.
+- **Confirmation par e-mail** : Supabase Auth envoie le lien de confirmation via le SMTP Brevo configuré dans le dashboard (`docs/email.md`). Les e-mails applicatifs français (bienvenue, J-7, J-1, fin d'essai, J30, J53) passent par `EmailProvider` (mock par défaut) et sont idempotents via `email_log`.
+- **Essai** : tout est accessible sauf les relances WhatsApp. La page `/rappels` est verrouillée avec le message « Les relances WhatsApp sont disponibles après la souscription. » et un lien vers l'abonnement ; l'outbox est refusée côté serveur et côté base.
+- **Après l'essai** : le compte passe en lecture seule (consultation et export seulement). Le paiement de la licence le repasse en `actif`.
+- **Conservation** : fin d'essai J0, e-mail J30, marquage J46, e-mail J53, purge J60. `DONNEES_CONSERVEES_JOURS_APRES_ESSAI=60`, `PURGE_AUTOMATIQUE=false`. Le cron quotidien (`runTrialLifecycle`) ne supprime rien : il marque et prévient. La suppression réelle reste un script séparé (`scripts/purge-schools.mjs`), en `--dry-run` par défaut, qui ne touche jamais une école ayant payé.
+
+Variables V2.2 dans `.env.example` : `BREVO_API_KEY=`, `EMAIL_FROM=`, `APP_URL=`, `DUREE_ESSAI_JOURS=30`, `DONNEES_CONSERVEES_JOURS_APRES_ESSAI=60`, `PURGE_AUTOMATIQUE=false`.
 
 ## 6. Commandes
 
@@ -138,12 +151,13 @@ Les huit variables V2.1 (valeurs par défaut identiques à la grille ci-dessus) 
 | --- | --- |
 | `npm run dev` | Serveur de développement |
 | `npm run build` / `npm run start` | Build et serveur de production |
-| `npm test` | Tests Vitest (V1 + V2 + V2.1 : idempotence, plafonds, consentement, webhooks, grille annuelle, circuit complet) |
+| `npm test` | Tests Vitest (V1 + V2 + V2.1 + V2.2 : idempotence, plafonds, consentement, webhooks, grille annuelle, licence, essai, purge, circuit complet) |
 | `npm run typecheck` | Vérification TypeScript |
 | `npm run lint` | ESLint |
 | `npm run seed:demo` | Réinitialise les données de démo locale |
 | `npm run export:school -- <id>` | Exporte toutes les données d'une école (démo locale) |
 | `npm run delete:school -- <id>` | Supprime toutes les données d'une école (démo locale) |
+| `node scripts/purge-schools.mjs` | Purge des écoles en essai terminé depuis ≥ 60 j (dry-run par défaut ; `--apply` exige `PURGE_AUTOMATIQUE=true`) |
 
 En production Supabase, les fonctions SQL `export_school_data(uuid)` et `delete_school_data(uuid)` (migrations 0003 et 0004) remplissent le même rôle et sont réservées à `platform_admins`.
 
@@ -168,12 +182,15 @@ Depuis le 30 novembre 2024, le plan national compte **10 chiffres** (préfixe `0
 
 ## 10. Confidentialité
 
-Données minimales : identité de l'élève, classe, contact du parent, consentement WhatsApp et montants. Aucune note, donnée de santé ou information hors périmètre. Les mineurs sont concernés : utilisez l'export/suppression sur simple demande et limitez l'accès aux seuls utilisateurs de l'école. Conservation V2 : 90 jours pour les messages entrants et événements, 24 mois pour les consentements ; purge automatique quotidienne.
+Données minimales : identité de l'élève, classe, contact du parent, consentement WhatsApp et montants. Aucune note, donnée de santé ou information hors périmètre. Les mineurs sont concernés : utilisez l'export/suppression sur simple demande et limitez l'accès aux seuls utilisateurs de l'école. Conservation V2 : 90 jours pour les messages entrants et événements, 24 mois pour les consentements ; purge automatique quotidienne. Pour une école qui ne souscrit pas après l'essai, les données sont conservées 60 jours après la fin de l'essai, puis supprimées (marquage au jour 46, e-mail au jour 53, purge au jour 60) ; une école ayant payé n'est jamais purgée.
 
 ## 11. Documents
 
 - `PLAN-V2.md` — plan des 7 jalons et état d'avancement.
 - `PLAN-V2-1.md` — plan et livraison des 7 jalons de l'abonnement annuel.
+- `docs/superpowers/specs/2026-12-01-licence-inscription-design.md` — conception de la licence unique et de l'inscription libre.
+- `docs/superpowers/plans/2026-12-01-licence-inscription.md` — plan par jalons de la V2.2.
+- `docs/email.md` — configuration Brevo/Supabase et e-mails applicatifs.
 - `DECISIONS.md` — décisions architecturales et métier.
 - `RUNBOOK.md` — procédures d'exploitation et d'incident.
 - `docs/whatsapp-templates.md` — modèles transactionnels soumis au prestataire.

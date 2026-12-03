@@ -7,6 +7,7 @@ import type { Database } from "@/lib/repository/database";
 import type { SchoolSnapshot } from "@/lib/types";
 import { readAnnualConfig } from "./annual-config";
 import { academicYearLabel } from "./annual-pricing";
+import { defaultPricePlan } from "./licence";
 import {
   defaultMessagingSettings,
   defaultPlatformSettings,
@@ -14,12 +15,14 @@ import {
   type AnnualInvoice,
   type BillingAlert,
   type ConsentEvent,
+  type EmailLogEntry,
   type GatewayEvent,
   type InboundMessage,
   type MessageEvent,
   type MessageTemplate,
   type MessagingSettings,
   type OutboxMessage,
+  type PricePlan,
   type SchoolBillingOverride,
   type Subscription,
   type SubscriptionInvoice,
@@ -42,6 +45,8 @@ function normalize(db: Database): Database {
   db.subscriptions ??= [];
   db.annualInvoices ??= [];
   db.billingAlerts ??= [];
+  db.pricePlans ??= [];
+  db.emailLog ??= [];
   return db;
 }
 
@@ -96,11 +101,19 @@ export function createLocalV2Repository(): V2Repository {
           db.billingAlerts!.filter((item) => item.schoolId === schoolId),
         ),
         annualSettings: { ...readAnnualConfig(), ...(db.annualBilling ?? {}) },
+        pricePlan: structuredClone(db.pricePlans!.at(-1) ?? defaultPricePlan()),
+        emailLog: structuredClone(db.emailLog!.filter((item) => item.schoolId === schoolId)),
       };
     },
 
     async insertOutbox(message) {
       return mutate((db) => {
+        // Double barrière : même en cas d'appel direct, une école en essai ou
+        // en lecture seule ne peut pas alimenter la file d'envoi.
+        const school = db.schools.find((item) => item.id === message.schoolId);
+        if (!school || school.subscriptionStatus === "trial" || school.subscriptionStatus === "suspended") {
+          return false;
+        }
         const duplicate = db.outbox!.some(
           (item) =>
             item.schoolId === message.schoolId
@@ -489,6 +502,112 @@ export function createLocalV2Repository(): V2Repository {
         (item) => item.schoolId === schoolId && item.status === "active",
       ).length;
     },
+
+    async getPricePlan() {
+      const db = normalize(loadDatabase());
+      return structuredClone(db.pricePlans!.at(-1) ?? defaultPricePlan());
+    },
+
+    async createPricePlanVersion(input) {
+      return mutate((db) => {
+        const version = (db.pricePlans!.at(-1)?.version ?? 0) + 1;
+        const plan: PricePlan = {
+          id: randomUUID(),
+          code: "licence",
+          version,
+          licenceXof: input.licenceXof,
+          maintenanceXof: input.maintenanceXof,
+          maintenancePeriodMonths: input.maintenancePeriodMonths,
+          effectiveFrom: now().slice(0, 10),
+          retiredAt: null,
+        };
+        db.pricePlans!.push(plan);
+        db.auditLog.push({
+          id: randomUUID(),
+          schoolId: null,
+          userId: normalizeAuditUserId(input.userId),
+          action: "price_plan.create",
+          entity: "price_plan",
+          entityId: plan.id,
+          details: {
+            version: plan.version,
+            licenceXof: plan.licenceXof,
+            maintenanceXof: plan.maintenanceXof,
+          },
+          at: now(),
+        });
+        return structuredClone(plan);
+      });
+    },
+
+    async setLicencePaid(input) {
+      mutate((db) => {
+        const school = db.schools.find((item) => item.id === input.schoolId);
+        if (!school) return;
+        school.licencePaidAt = input.paidAt;
+        school.maintenanceDueAt = input.maintenanceDueAt;
+        school.deletionMarkedAt = null;
+        school.subscriptionStatus = "active";
+      });
+    },
+
+    async setSchoolDeletionMarkedAt(schoolId, date) {
+      mutate((db) => {
+        const school = db.schools.find((item) => item.id === schoolId);
+        if (school) school.deletionMarkedAt = date;
+      });
+    },
+
+    async setSchoolTrialEndsAt(schoolId, date) {
+      mutate((db) => {
+        const school = db.schools.find((item) => item.id === schoolId);
+        if (school) school.trialEndsAt = date;
+      });
+    },
+
+    async claimEmail(schoolId, type) {
+      return mutate((db) => {
+        const exists = db.emailLog!.some(
+          (item) => item.schoolId === schoolId && item.type === type,
+        );
+        if (exists) return false;
+        db.emailLog!.push({
+          id: randomUUID(),
+          schoolId,
+          type,
+          status: "pending",
+          providerMessageId: null,
+          sentAt: null,
+          createdAt: now(),
+        });
+        return true;
+      });
+    },
+
+    async markEmailSent(schoolId, type, providerMessageId) {
+      mutate((db) => {
+        const entry = db.emailLog!.find(
+          (item) => item.schoolId === schoolId && item.type === type,
+        );
+        if (!entry) return;
+        entry.status = "sent";
+        entry.sentAt = now();
+        entry.providerMessageId = providerMessageId;
+      });
+    },
+
+    async releaseEmailClaim(schoolId, type) {
+      mutate((db) => {
+        db.emailLog = db.emailLog!.filter(
+          (item) => !(item.schoolId === schoolId && item.type === type),
+        );
+      });
+    },
+
+    async listEmailLog(schoolId) {
+      const db = normalize(loadDatabase());
+      return structuredClone(db.emailLog!.filter((item) => item.schoolId === schoolId));
+    },
   };
 }
 
@@ -660,6 +779,34 @@ function annualInvoiceRow(row: Row): AnnualInvoice {
     prorated: bool(row, "prorated"),
     refundRequestedAt: nullableStr(row, "refund_requested_at"),
     refundedAt: nullableStr(row, "refunded_at"),
+    invoiceKind: (nullableStr(row, "invoice_kind") ?? "annual") as AnnualInvoice["invoiceKind"],
+    planId: nullableStr(row, "plan_id"),
+    planVersion: row.plan_version === undefined ? null : numOr(row, "plan_version", 0),
+  };
+}
+
+function pricePlanRow(row: Row): PricePlan {
+  return {
+    id: str(row, "id"),
+    code: str(row, "code"),
+    version: num(row, "version"),
+    licenceXof: num(row, "licence_xof"),
+    maintenanceXof: num(row, "maintenance_xof"),
+    maintenancePeriodMonths: num(row, "maintenance_period_months"),
+    effectiveFrom: str(row, "effective_from"),
+    retiredAt: nullableStr(row, "retired_at"),
+  };
+}
+
+function emailLogRow(row: Row): EmailLogEntry {
+  return {
+    id: str(row, "id"),
+    schoolId: str(row, "school_id"),
+    type: str(row, "type") as EmailLogEntry["type"],
+    status: str(row, "status") as EmailLogEntry["status"],
+    providerMessageId: nullableStr(row, "provider_message_id"),
+    sentAt: nullableStr(row, "sent_at"),
+    createdAt: str(row, "created_at"),
   };
 }
 
@@ -691,7 +838,7 @@ export function createSupabaseV2Repository(): V2Repository {
     async getV2Snapshot(schoolId) {
       const db = serviceClient();
       const base = await createSupabaseRepository(serviceKey()).getSnapshot(schoolId);
-      const [settings, templates, outbox, events, inbound, consents, invoices, gatewayEvents, platform, subscription, annualInvoices, alerts] =
+      const [settings, templates, outbox, events, inbound, consents, invoices, gatewayEvents, platform, subscription, annualInvoices, alerts, pricePlans, emailLog] =
         await Promise.all([
           db.from("school_messaging_settings").select("*").eq("school_id", schoolId).maybeSingle(),
           db.from("message_templates").select("*").eq("school_id", schoolId),
@@ -705,6 +852,8 @@ export function createSupabaseV2Repository(): V2Repository {
           db.from("subscriptions").select("*").eq("school_id", schoolId).maybeSingle(),
           db.from("subscription_invoices").select("*").eq("school_id", schoolId).eq("is_annual", true),
           db.from("subscription_alerts").select("*").eq("school_id", schoolId),
+          db.from("price_plans").select("*").eq("code", "licence").order("version", { ascending: false }).limit(1),
+          db.from("email_log").select("*").eq("school_id", schoolId),
         ]);
 
       return {
@@ -776,11 +925,24 @@ export function createSupabaseV2Repository(): V2Repository {
         annualSettings: platform.data
           ? annualSettingsRow(platform.data as Row)
           : readAnnualConfig(),
+        pricePlan: pricePlans.data?.[0]
+          ? pricePlanRow(pricePlans.data[0] as Row)
+          : defaultPricePlan(),
+        emailLog: (emailLog.data ?? []).map((row) => emailLogRow(row as Row)),
       };
     },
 
     async insertOutbox(message) {
       const db = serviceClient();
+      // Double barrière avec le trigger SQL : l'essai et la lecture seule
+      // n'alimentent jamais la file d'envoi.
+      const school = await db
+        .from("schools")
+        .select("subscription_status")
+        .eq("id", message.schoolId)
+        .maybeSingle();
+      const status = school.data?.subscription_status;
+      if (status === "trial" || status === "suspended") return false;
       const { data, error } = await db
         .from("outbox_messages")
         .upsert(
@@ -1340,6 +1502,135 @@ export function createSupabaseV2Repository(): V2Repository {
         .eq("status", "active");
       if (error) throw error;
       return count ?? 0;
+    },
+
+    async getPricePlan() {
+      const db = serviceClient();
+      const { data, error } = await db
+        .from("price_plans")
+        .select("*")
+        .eq("code", "licence")
+        .order("version", { ascending: false })
+        .limit(1);
+      if (error || !data || data.length === 0) return defaultPricePlan();
+      return pricePlanRow(data[0] as Row);
+    },
+
+    async createPricePlanVersion(input) {
+      const db = serviceClient();
+      const { data: existing } = await db
+        .from("price_plans")
+        .select("*")
+        .eq("code", "licence")
+        .order("version", { ascending: false })
+        .limit(1);
+      const current = existing?.[0] ? pricePlanRow(existing[0] as Row) : defaultPricePlan();
+      const { data, error } = await db
+        .from("price_plans")
+        .insert({
+          code: "licence",
+          version: current.version + 1,
+          licence_xof: input.licenceXof,
+          maintenance_xof: input.maintenanceXof,
+          maintenance_period_months: input.maintenancePeriodMonths,
+          effective_from: new Date().toISOString().slice(0, 10),
+        })
+        .select("*")
+        .single();
+      if (error || !data) throw error ?? new Error("Plan tarifaire non créé.");
+      await db.from("audit_log").insert({
+        user_id: normalizeAuditUserId(input.userId),
+        school_id: null,
+        action: "price_plan.create",
+        entity: "price_plan",
+        entity_id: String(data.id),
+        details: {
+          version: current.version + 1,
+          licenceXof: input.licenceXof,
+          maintenanceXof: input.maintenanceXof,
+        },
+        at: new Date().toISOString(),
+      });
+      return pricePlanRow(data as Row);
+    },
+
+    async setLicencePaid(input) {
+      const db = serviceClient();
+      await db
+        .from("schools")
+        .update({
+          licence_paid_at: input.paidAt,
+          maintenance_due_at: input.maintenanceDueAt,
+          deletion_marked_at: null,
+          subscription_status: "active",
+        })
+        .eq("id", input.schoolId)
+        .throwOnError();
+    },
+
+    async setSchoolDeletionMarkedAt(schoolId, date) {
+      const db = serviceClient();
+      await db
+        .from("schools")
+        .update({ deletion_marked_at: date })
+        .eq("id", schoolId)
+        .throwOnError();
+    },
+
+    async setSchoolTrialEndsAt(schoolId, date) {
+      const db = serviceClient();
+      await db
+        .from("schools")
+        .update({ trial_ends_at: date })
+        .eq("id", schoolId)
+        .throwOnError();
+    },
+
+    async claimEmail(schoolId, type) {
+      const db = serviceClient();
+      const { error } = await db
+        .from("email_log")
+        .insert({ school_id: schoolId, type, status: "pending" });
+      if (error) {
+        if (error.code === "23505") return false;
+        throw error;
+      }
+      return true;
+    },
+
+    async markEmailSent(schoolId, type, providerMessageId) {
+      const db = serviceClient();
+      await db
+        .from("email_log")
+        .update({
+          status: "sent",
+          provider_message_id: providerMessageId,
+          sent_at: new Date().toISOString(),
+        })
+        .eq("school_id", schoolId)
+        .eq("type", type)
+        .throwOnError();
+    },
+
+    async releaseEmailClaim(schoolId, type) {
+      const db = serviceClient();
+      await db
+        .from("email_log")
+        .delete()
+        .eq("school_id", schoolId)
+        .eq("type", type)
+        .throwOnError();
+    },
+
+    async listEmailLog(schoolId) {
+      const db = serviceClient();
+      const { data, error } = await db
+        .from("email_log")
+        .select("*")
+        .eq("school_id", schoolId)
+        .throwOnError();
+      if (error) throw error;
+      return (data ?? []).map((row) => emailLogRow(row as Row));
     },
   };
 }

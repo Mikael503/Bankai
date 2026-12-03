@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
 import { signInAction } from "@/lib/server/actions";
 
 export default function LoginPage() {
@@ -10,7 +11,6 @@ export default function LoginPage() {
   const [password, setPassword] = useState(demo ? "demo1234" : "");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [showSignupHelp, setShowSignupHelp] = useState(false);
   const [pending, startTransition] = useTransition();
 
   function submit(event: React.FormEvent) {
@@ -80,22 +80,20 @@ export default function LoginPage() {
           <button className="btn-primary w-full" disabled={pending} type="submit">
             {pending ? "Connexion…" : "Se connecter"}
           </button>
-          <button
-            type="button"
-            className="text-sm font-semibold text-brand-600 underline underline-offset-2 hover:text-brand-700"
-            aria-expanded={showSignupHelp}
-            aria-controls="signup-help"
-            onClick={() => setShowSignupHelp((value) => !value)}
-          >
-            {showSignupHelp ? "Masquer" : "Je n'ai pas de compte ?"}
-          </button>
-          <p
-            id="signup-help"
-            hidden={!showSignupHelp}
-            className="rounded-xl bg-brand-50 p-3 text-xs text-ink-muted"
-          >
-            Demandez au directeur de votre école ou à l&apos;administrateur de la plateforme de créer votre accès. Les comptes sont créés par l&apos;équipe de votre école.
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <Link
+              className="font-semibold text-brand-600 underline underline-offset-2 hover:text-brand-700"
+              href="/connexion/mot-de-passe-oublie"
+            >
+              Mot de passe oublié ?
+            </Link>
+            <Link
+              className="font-semibold text-brand-600 underline underline-offset-2 hover:text-brand-700"
+              href="/inscription"
+            >
+              Créer le compte de mon école
+            </Link>
+          </div>
         </form>
         {demo ? (
           <p className="mt-5 rounded-xl bg-brand-50 p-3 text-xs text-ink-muted">

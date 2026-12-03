@@ -22,8 +22,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Suivi des frais de scolarité",
-  description: "Suivi des paiements et des relances pour les écoles privées du Bénin.",
+  title: "SchoolHub",
+  description: "School tuition tracking for private schools in Benin.",
 };
 
 export const viewport: Viewport = {

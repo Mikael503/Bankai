@@ -7,7 +7,7 @@ import { getRepository, isDemoMode } from "@/lib/repository";
 import { readV2Config } from "@/lib/v2/config";
 import { consumeRateLimit, requestIp } from "@/lib/v2/rate-limit";
 import { getV2Repository } from "@/lib/v2/repository";
-import { advanceSubscription } from "@/lib/v2/subscription";
+import { droitsParStatut, effectiveStatus } from "@/lib/v2/status-rights";
 import { buildReceiptMessage } from "@/lib/domain/reminders";
 import { dateInTimeZone } from "@/lib/domain/dates";
 import { canAccessSchool, canPerformAction } from "@/lib/domain/access";
@@ -89,18 +89,27 @@ export async function submitDomainAction(raw: unknown): Promise<ActionResult> {
   }
 
   const v2 = await getV2Repository().getV2Snapshot(session.schoolId);
-  const access = advanceSubscription(
-    {
-      subscriptionStatus: v2.school.subscriptionStatus ?? "trial",
-      trialEndsAt: v2.school.trialEndsAt ?? null,
-    },
-    dateInTimeZone(new Date(), "Africa/Porto-Novo"),
-    v2.platformSettings.graceDays ?? readV2Config().graceDays,
-  );
-  if (access.readOnly) {
+  const status = effectiveStatus({
+    status: v2.school.subscriptionStatus ?? "trial",
+    trialEndsAt: v2.school.trialEndsAt ?? null,
+    periodEnd: v2.subscription?.periodEnd ?? null,
+    today: dateInTimeZone(new Date(), "Africa/Porto-Novo"),
+    graceDays: v2.platformSettings.graceDays ?? readV2Config().graceDays,
+  });
+  const rights = droitsParStatut(status);
+  if (rights.estEnLectureSeule) {
     return {
       ok: false,
-      error: "Compte suspendu : lecture seule. Régularisez l'abonnement pour écrire à nouveau.",
+      error: "Compte en lecture seule. Réglez la licence pour écrire à nouveau.",
+    };
+  }
+  if (
+    (action.type === "createReminder" || action.type === "confirmReminderSent")
+    && !rights.peutEnvoyerRelances
+  ) {
+    return {
+      ok: false,
+      error: "Les relances WhatsApp sont disponibles après la souscription.",
     };
   }
 

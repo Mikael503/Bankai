@@ -40,6 +40,7 @@ describe("file d'envoi V2 locale", () => {
   });
 
   it("n'insère qu'une seule fois une même clé d'idempotence", async () => {
+    await repository.setSchoolSubscription(schoolId, "active", null);
     expect(await repository.insertOutbox(candidate)).toBe(true);
     expect(await repository.insertOutbox(candidate)).toBe(false);
     const snapshot = await repository.getV2Snapshot(schoolId);
@@ -62,5 +63,18 @@ describe("file d'envoi V2 locale", () => {
 
   it("liste les écoles présentes dans le magasin local", async () => {
     expect(await repository.listSchoolIds()).toContain(schoolId);
+  });
+
+  it("refuse la file d'envoi pour une école en essai", async () => {
+    await repository.setSchoolSubscription(schoolId, "trial", "2026-12-31");
+    const refused = await repository.insertOutbox({
+      ...candidate,
+      idempotencyKey: `${candidate.idempotencyKey}|essai`,
+    });
+    expect(refused).toBe(false);
+    const snapshot = await repository.getV2Snapshot(schoolId);
+    expect(
+      snapshot.outbox.some((item) => item.idempotencyKey.endsWith("|essai")),
+    ).toBe(false);
   });
 });

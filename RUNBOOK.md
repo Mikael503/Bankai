@@ -39,7 +39,7 @@ curl -X GET "https://VOTRE-DOMAINE/api/cron/daily" \
 
 1. **Démo locale** : arrêtez le serveur, recopiez le fichier `data/demo-store.json` sauvegardé, puis relancez `npm run dev`. `npm run seed:demo` écrase ce fichier : ne l'utilisez pas pendant une restauration.
 2. **Production Supabase** : utilisez la restauration « point dans le temps » (PITR) du projet ou importez un dump `pg_dump` dans un nouveau projet, puis vérifiez les tables V2 (`outbox_messages`, `message_events`, `consent_events`, `subscription_invoices`).
-3. Appliquez toutes les migrations dans l'ordre après la restauration : `0001_initial.sql`, `0002_rls.sql`, `0003_data_functions.sql`, `0004_v2.sql`, `0005_retention.sql`, `0006_grants.sql`.
+3. Appliquez toutes les migrations dans l'ordre après la restauration : `0001_initial.sql`, `0002_rls.sql`, `0003_data_functions.sql`, `0004_v2.sql`, `0005_retention.sql`, `0006_grants.sql`, `0007_v2_1.sql`, `0008_licence.sql`.
 4. Vérifiez que les secrets (CRON_SECRET, webhooks, service_role) sont ceux attendus, que l'interrupteur général reste désactivé, puis testez un envoi avec un seul numéro de `ALLOWED_TEST_NUMBERS` avant toute reprise.
 5. La purge quotidienne conserve 90 jours de messages/événements et 24 mois de consentements (variables `RETENTION_EVENTS_DAYS`, `RETENTION_CONSENT_MONTHS`). Une restauration plus ancienne peut donc faire réapparaître des événements déjà purgés.
 
@@ -59,7 +59,7 @@ select public.export_school_data('UUID_DE_L_ECOLE');
 select public.delete_school_data('UUID_DE_L_ECOLE');
 ```
 
-3. L'export inclut les données V1 et V2 : modèles, file d'envoi, événements, messages reçus, consentements, factures et événements passerelle. La suppression retire toutes ces lignes ainsi que les paiements et l'audit de l'école. Aucune suppression de paiement isolée n'est possible dans l'application.
+3. L'export inclut les données V1 et V2 : modèles, file d'envoi, événements, messages reçus, consentements, factures, événements passerelle et `email_log`. La suppression retire toutes ces lignes ainsi que les paiements et l'audit de l'école. Aucune suppression de paiement isolée n'est possible dans l'application.
 4. Avant une suppression définitive, conservez l'export JSON et confirmez que l'école n'a plus d'envoi planifié ni de facture due.
 
 ## Abonnement annuel V2.1
@@ -73,3 +73,24 @@ select public.delete_school_data('UUID_DE_L_ECOLE');
 4. **Ne pas facturer de supplément en cours d'année** : l'alerte « Votre effectif dépasse de plus de 20 % la tranche facturée » n'est qu'informative. Le prix et l'effectif facturés restent figés sur la facture de l'année scolaire, même si l'effectif réel augmente. Le nouveau tarif ne s'applique qu'à la facture de renouvellement.
 
 5. **Migration** : avant toute application sur des données réelles, exécutez `node scripts/migrate-v2-1.mjs --dry-run` et relisez `docs/migration-v2-1.md`. Le rapport indique désormais le nombre d'écoles ayant plusieurs factures non annulées et la présence de la colonne `is_annual` : l'index d'unicité V2.1 ne couvre que les factures annuelles (`is_annual = true`), donc l'historique mensuel V2 reste intact. Après application du DDL `0007_v2_1.sql` dans l'éditeur SQL, le backfill est appelable avec la clé `service_role` (plus aucun contrôle `auth.uid()` interne). L'option `--apply` est **interdite sans feu vert explicite** et nécessite `MIGRATION_V2_1_CONFIRM=APPLIQUER` ; elle n'est jamais utilisée pendant le développement. Aucun paiement réel ni envoi WhatsApp réel n'est déclenché par cette procédure.
+
+## Licence unique, essai et purge V2.2
+
+1. **Appliquer la migration** : `supabase/migrations/0008_licence.sql` est additive (tables `price_plans` et `email_log`, colonnes de licence/conservation sur `schools`, index d'unicité e-mail/WhatsApp, trigger de confirmation, trigger outbox). Elle se colle dans l'éditeur SQL Supabase **après** `0007_v2_1.sql` et après le dry-run habituel. Elle ne supprime ni ne réécrit aucune facture existante.
+
+2. **Configurer Brevo (une seule fois)** : suivez `docs/email.md`. Renseignez dans le dashboard Supabase (Authentication → SMTP) l'hôte `smtp-relay.brevo.com`, le port, l'identifiant et la clé SMTP Brevo, puis les variables serveur `BREVO_API_KEY`, `EMAIL_FROM` et `APP_URL` dans Vercel. Tant que `BREVO_API_KEY` est vide, les e-mails applicatifs restent en `mock` (journalisés, jamais envoyés).
+
+3. **Vérifier l'essai d'une école** : à l'inscription, le compte n'est pas connectable tant que l'e-mail n'est pas confirmé. À la confirmation, le trigger fixe `trial_ends_at = confirmation + 30 jours`. Sur `/rappels`, une école en essai voit « Les relances WhatsApp sont disponibles après la souscription. » ; l'outbox est refusée côté serveur et côté base.
+
+4. **Cycle d'essai** : le cron `GET /api/cron/daily` exécute `runTrialLifecycle` avant la planification. À la fin de l'essai, l'école passe en lecture seule (`suspended`) ; les e-mails J30 et J53 partent une seule fois (idempotence `email_log`), et l'école est marquée `deletion_marked_at` au jour 46. **Le cron ne supprime jamais rien.**
+
+5. **Purger une école inactive** (geste humain explicite) :
+
+```bash
+node scripts/purge-schools.mjs            # dry-run : liste les écoles concernées, n'écrit rien
+PURGE_AUTOMATIQUE=true node scripts/purge-schools.mjs --apply   # suppression réelle
+```
+
+La purge cible uniquement les écoles dont l'essai est terminé depuis ≥ `DONNEES_CONSERVEES_JOURS_APRES_ESSAI` (60 par défaut) et qui n'ont **jamais** réglé leur licence. Une école ayant payé n'est jamais supprimée. Chaque suppression appelle `delete_school_data`, supprime les comptes Auth associés et écrit `school.purge` dans `audit_log`.
+
+6. **Suivre les e-mails** : la table `email_log` (unique par école et par type) liste les six e-mails applicatifs et leur statut. Un e-mail déjà envoyé n'est jamais renvoyé.

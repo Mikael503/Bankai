@@ -1,8 +1,6 @@
 import Link from "next/link";
 import { DashboardPreview } from "@/components/landing/DashboardPreview";
 import { LandingPhoto } from "@/components/landing/LandingPhoto";
-import { PriceCalculator } from "@/components/landing/PriceCalculator";
-import { readAnnualConfig } from "@/lib/v2/annual-config";
 
 function LogoMark() {
   return (
@@ -115,20 +113,18 @@ const steps = [
 ];
 
 const pricingPoints = [
-  "Prix calculé par tranches de 50 élèves",
-  "Prix figé pour toute l'année scolaire",
-  "Messages WhatsApp aux parents inclus",
+  "Licence unique de 100 000 FCFA",
+  "Maintenance de 30 000 FCFA par an dès la 2e année",
+  "Relances WhatsApp incluses après la souscription",
 ];
 
 export function LandingPage() {
-  const settings = readAnnualConfig();
-
   return (
     <div data-landing="true" className="min-h-screen bg-surface text-ink">
       <header className="mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-4 px-6 py-5">
         <Link href="/" className="flex items-center gap-2.5 text-ink">
           <LogoMark />
-          <span className="font-display text-xl font-semibold tracking-[-0.01em]">Suivi des frais de scolarité</span>
+          <span className="font-display text-xl font-semibold tracking-[-0.01em]">SchoolHub</span>
         </Link>
         <nav className="flex flex-wrap items-center gap-1.5">
           <a href="#fonctions" className="min-h-11 px-3.5 py-3 text-[15px] font-medium text-ink hover:text-brand-600">Fonctionnalités</a>
@@ -147,11 +143,14 @@ export function LandingPage() {
             Élèves, paiements, retards et rappels WhatsApp au même endroit. Simple à prendre en main, en FCFA, et fait pour fonctionner sur un téléphone.
           </p>
           <div className="flex flex-wrap gap-3">
-            <Link href="/connexion" className="btn min-h-[52px] rounded-[14px] bg-brand-600 px-7 py-[15px] text-base font-semibold text-on-brand hover:bg-brand-700">Se connecter</Link>
-            <Link href="/simulateur" className="btn min-h-[52px] rounded-[14px] border border-line bg-card px-7 py-3.5 text-base font-semibold text-ink hover:bg-brand-50">Calculer mon prix</Link>
+            <Link href="/inscription" className="btn min-h-[52px] rounded-[14px] bg-brand-600 px-7 py-[15px] text-base font-semibold text-on-brand hover:bg-brand-700">Essai gratuit de 30 jours</Link>
+            <Link href="/connexion" className="btn min-h-[52px] rounded-[14px] border border-line bg-card px-7 py-3.5 text-base font-semibold text-ink hover:bg-brand-50">Se connecter</Link>
           </div>
+          <p className="m-0 text-sm leading-[1.6] text-ink-muted">
+            Pas encore de compte ? Créez celui de votre école en quelques minutes.
+          </p>
           <ul className="mt-2 flex list-none flex-wrap gap-x-7 gap-y-2.5 p-0 text-sm font-medium text-ink-muted">
-            {["30 jours d'essai", "Un forfait par année scolaire", "Rien à installer"].map((item) => (
+            {["30 jours d'essai", "Une licence unique, sans forfait par élève", "Rien à installer"].map((item) => (
               <li key={item} className="flex items-center gap-2">
                 <CheckIcon />
                 {item}
@@ -255,10 +254,10 @@ export function LandingPage() {
           <div className="flex min-w-0 flex-1 basis-[400px] flex-col gap-5">
             <span className="text-[13px] font-semibold uppercase tracking-[0.12em] text-brand-600">Tarifs</span>
             <h2 className="m-0 font-display text-[clamp(2rem,4vw,3rem)] font-semibold leading-[1.1] tracking-[-0.015em]">
-              Un forfait par année scolaire, selon votre effectif.
+              Une licence unique. Une maintenance annuelle simple.
             </h2>
             <p className="m-0 max-w-[480px] text-lg leading-[1.6] text-ink-muted">
-              Pas d&apos;abonnement mensuel à surveiller : vous payez une fois pour toute l&apos;année scolaire, après 30 jours d&apos;essai.
+              Pas de forfait par élève, pas de calcul à refaire chaque année. Vous réglez la licence une seule fois, puis la maintenance à partir de la deuxième année.
             </p>
             <ul className="m-0 mt-2 flex list-none flex-col gap-3 p-0 text-base font-medium text-ink">
               {pricingPoints.map((item) => (
@@ -269,12 +268,24 @@ export function LandingPage() {
               ))}
             </ul>
           </div>
-          <div className="min-w-0 flex-1 basis-[420px]">
-            <PriceCalculator
-              pricePerStudentAnnualXof={settings.pricePerStudentAnnualXof}
-              studentBracketSize={settings.studentBracketSize}
-              minimumBracketStudents={settings.minimumBracketStudents}
-            />
+          <div className="flex min-w-0 flex-1 basis-[420px] flex-col gap-4">
+            <article className="rounded-3xl border border-line bg-card p-7">
+              <p className="m-0 text-[13px] font-semibold uppercase tracking-[0.12em] text-brand-600">Licence</p>
+              <p className="m-0 mt-2 font-display text-4xl font-semibold">100 000 FCFA</p>
+              <p className="m-0 mt-2 text-sm leading-[1.6] text-ink-muted">
+                Paiement unique. Active le compte immédiatement et ouvre les relances WhatsApp.
+              </p>
+            </article>
+            <article className="rounded-3xl border border-line bg-card p-7">
+              <p className="m-0 text-[13px] font-semibold uppercase tracking-[0.12em] text-brand-600">Maintenance</p>
+              <p className="m-0 mt-2 font-display text-4xl font-semibold">30 000 FCFA / an</p>
+              <p className="m-0 mt-2 text-sm leading-[1.6] text-ink-muted">
+                À partir de la 2e année, pour continuer à recevoir les mises à jour et conserver l&apos;accès complet.
+              </p>
+            </article>
+            <p className="m-0 text-sm leading-[1.6] text-ink-muted">
+              Essai gratuit de 30 jours. Pendant l&apos;essai, tout est accessible sauf les relances WhatsApp, disponibles après la souscription.
+            </p>
           </div>
         </div>
       </section>
@@ -289,19 +300,19 @@ export function LandingPage() {
               Connectez-vous pour suivre vos élèves, vos paiements et vos retards.
             </p>
             <p className="m-0 max-w-[520px] text-sm leading-[1.6] text-on-brand/95">
-              Pas encore de compte ? Demandez au directeur de votre école ou à l&apos;administrateur de la plateforme de créer votre accès.
+              Pas encore de compte ? Créez celui de votre école en quelques minutes.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Link href="/connexion" className="btn min-h-[52px] rounded-[14px] bg-surface px-7 py-[15px] text-base font-semibold text-ink hover:bg-card">Se connecter</Link>
-            <Link href="/simulateur" className="btn min-h-[52px] rounded-[14px] border border-on-brand/50 px-7 py-3.5 text-base font-semibold text-on-brand hover:bg-card/10">Calculer mon prix</Link>
+            <Link href="/inscription" className="btn min-h-[52px] rounded-[14px] bg-surface px-7 py-[15px] text-base font-semibold text-ink hover:bg-card">Essai gratuit de 30 jours</Link>
+            <Link href="/connexion" className="btn min-h-[52px] rounded-[14px] border border-on-brand/50 px-7 py-3.5 text-base font-semibold text-on-brand hover:bg-card/10">Se connecter</Link>
           </div>
         </div>
       </section>
 
       <footer className="mx-auto flex max-w-[1180px] flex-wrap items-start justify-between gap-6 px-6 pb-12 pt-10">
         <div className="flex max-w-[420px] flex-col gap-2">
-          <span className="font-display text-lg font-semibold">Suivi des frais de scolarité</span>
+          <span className="font-display text-lg font-semibold">SchoolHub</span>
           <p className="m-0 text-sm leading-[1.6] text-ink-muted">
             Pour les écoles privées du Bénin. Les écrans présentés sur cette page utilisent des données fictives.
           </p>

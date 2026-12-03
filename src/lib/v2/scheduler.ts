@@ -77,11 +77,24 @@ export async function runDailyScheduler(
   now: Date,
 ): Promise<SchedulerResult> {
   const schoolIds = await repository.listSchoolIds();
+  const today = dateInTimeZone(now, BUSINESS_TIME_ZONE);
   let inserted = 0;
   let skipped = 0;
 
   for (const schoolId of schoolIds) {
     const snapshot = await repository.getV2Snapshot(schoolId);
+    // Les écoles en essai ou en lecture seule sont ignorées sans erreur :
+    // aucune relance WhatsApp n'est préparée tant que la licence n'est pas réglée.
+    const school = snapshot.school;
+    const trialEnded = Boolean(school.trialEndsAt) && today > school.trialEndsAt!.slice(0, 10);
+    if (
+      school.subscriptionStatus === "trial"
+      || school.subscriptionStatus === "suspended"
+      || trialEnded
+    ) {
+      skipped += 1;
+      continue;
+    }
     for (const candidate of buildOutboxCandidates(snapshot, now, config)) {
       const created = await repository.insertOutbox(candidate);
       if (created) inserted += 1;

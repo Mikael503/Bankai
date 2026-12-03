@@ -92,43 +92,37 @@ describe("actions annuelles V2.1", () => {
     );
   });
 
-  it("ne relance pas de checkout pour une année déjà payée", async () => {
+  it("ne relance pas de checkout quand la licence et la maintenance sont à jour", async () => {
     shared.session.current = directorSession;
-    await repository.upsertSubscription({
+    await repository.setLicencePaid({
       schoolId,
-      academicYearId: null,
-      academicYearLabel: "2026-2027",
-      status: "active",
-      trialEndsAt: null,
-      periodStart: "2026-09-01",
-      periodEnd: "2027-08-31",
-      billedStudents: 200,
-      billedAmountXof: 100_000,
-    });
-    const created = await repository.createAnnualInvoice({
-      schoolId,
-      academicYearLabel: "2026-2027",
-      periodStart: "2026-09-01",
-      periodEnd: "2027-08-31",
-      amountXof: 100_000,
-      billedStudents: 200,
-      unitPriceXof: 500,
-      bracketSize: 50,
-      prorated: false,
-    });
-    await repository.setInvoiceGatewayReference(created!.id, "ref-payee");
-    await repository.markAnnualInvoicePaid({
-      providerEventId: "evt-paye",
-      gatewayReference: "ref-payee",
+      paidAt: "2026-11-01",
+      maintenanceDueAt: "2027-11-01",
     });
 
     const result = await submitV2Action({ type: "startCheckout" });
     expect(result.ok).toBe(true);
     expect(result.url).toBeUndefined();
-    expect(result.notice).toContain("déjà payée");
+    expect(result.notice).toContain("à jour");
 
     const after = await repository.getV2Snapshot(schoolId);
-    expect(after.annualInvoices?.find((item) => item.id === created!.id)?.gatewayReference)
-      .toBe("ref-payee");
+    expect(after.school.licencePaidAt).toBe("2026-11-01");
+  });
+
+  it("facture la licence de 100 000 FCFA quand elle n'est pas réglée", async () => {
+    shared.session.current = directorSession;
+    await repository.setLicencePaid({
+      schoolId,
+      paidAt: null as unknown as string,
+      maintenanceDueAt: null as unknown as string,
+    });
+
+    const result = await submitV2Action({ type: "startCheckout" });
+    expect(result.ok).toBe(true);
+    const snapshot = await repository.getV2Snapshot(schoolId);
+    const licence = snapshot.annualInvoices?.find(
+      (invoice) => invoice.invoiceKind === "licence",
+    );
+    expect(licence?.amountXof).toBe(100_000);
   });
 });

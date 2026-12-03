@@ -19,6 +19,7 @@ import type {
   AnnualInvoice,
   BillingAlert,
   ConsentEvent,
+  EmailLogEntry,
   GatewayEvent,
   InboundMessage,
   MessageEvent,
@@ -26,6 +27,7 @@ import type {
   MessagingSettings,
   OutboxMessage,
   PlatformSettings,
+  PricePlan,
   RateLimitHit,
   SchoolBillingOverride,
   Subscription,
@@ -65,4 +67,6 @@ export interface Database {
   subscriptions?: Subscription[];
   annualInvoices?: AnnualInvoice[];
   billingAlerts?: BillingAlert[];
+  pricePlans?: PricePlan[];
+  emailLog?: EmailLogEntry[];
 }

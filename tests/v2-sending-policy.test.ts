@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { makeSnapshot, TODAY } from "./helpers";
 import { readV2Config } from "@/lib/v2/config";
-import { evaluateSending, hourInTimeZone, isQuietHour } from "@/lib/v2/sending-policy";
+import {
+  evaluateReceiptSending,
+  evaluateSending,
+  hourInTimeZone,
+  isQuietHour,
+} from "@/lib/v2/sending-policy";
 import type { ReminderCandidate } from "@/lib/domain/reminders";
 import type { V2Snapshot } from "@/lib/v2/types";
 
@@ -188,5 +193,86 @@ describe("politique d'envoi V2", () => {
       ok: false,
       code: "reminders_not_in_trial",
     });
+  });
+});
+
+describe("politique d'envoi des reçus", () => {
+  const receiptMessage = { phoneE164: "+2290196123456", studentId: "student-1" };
+
+  it("autorise un reçu transactionnel même pendant l'essai", () => {
+    const trial = snapshot({
+      school: {
+        ...makeSnapshot().school,
+        subscriptionStatus: "trial",
+        trialEndsAt: "2026-12-31",
+      },
+    });
+    expect(evaluateReceiptSending(trial, receiptMessage, TODAY, config)).toEqual({ ok: true });
+  });
+
+  it("ne dépend pas des heures calmes ni du modèle approuvé", () => {
+    const night = new Date("2026-11-25T23:30:00.000Z");
+    expect(evaluateReceiptSending(snapshot({ templates: [] }), receiptMessage, night, config))
+      .toEqual({ ok: true });
+  });
+
+  it("exige un numéro valide et un consentement en cours", () => {
+    expect(evaluateReceiptSending(snapshot(), { ...receiptMessage, phoneE164: "" }, TODAY, config))
+      .toMatchObject({ ok: false, code: "invalid_number" });
+
+    const withdrawn = snapshot({
+      consentEvents: [{
+        id: "c2",
+        schoolId: "school-1",
+        guardianId: "guardian-1",
+        action: "withdrawn",
+        source: "inbound",
+        recordedBy: "system",
+        createdAt: "2026-02-01T00:00:00.000Z",
+      }],
+    });
+    expect(evaluateReceiptSending(withdrawn, receiptMessage, TODAY, config))
+      .toMatchObject({ ok: false, code: "consent_missing" });
+  });
+
+  it("respecte les plafonds d'envoi", () => {
+    const atCap = snapshot({
+      messagingSettings: { ...snapshot().messagingSettings, dailyCap: 1 },
+      outbox: [{
+        id: "m1",
+        schoolId: "school-1",
+        studentId: "student-1",
+        guardianId: "guardian-1",
+        installmentId: null,
+        ruleKey: "receipt",
+        idempotencyKey: "receipt:ancien",
+        scheduledFor: "2026-11-25T07:00:00.000Z",
+        status: "sent",
+        providerMessageId: null,
+        attempts: 0,
+        lastErrorCode: null,
+        costEstimateXof: 0,
+        messageText: "Reçu",
+        phoneE164: "+2290196123456",
+        createdAt: "2026-11-25T07:00:00.000Z",
+      }],
+    });
+    expect(evaluateReceiptSending(atCap, receiptMessage, TODAY, config))
+      .toMatchObject({ ok: false, code: "cap_reached" });
+  });
+
+  it("coupe les reçus d'une école suspendue ou d'une plateforme désactivée", () => {
+    const suspended = snapshot({
+      school: { ...makeSnapshot().school, subscriptionStatus: "suspended" },
+    });
+    expect(evaluateReceiptSending(suspended, receiptMessage, TODAY, config))
+      .toMatchObject({ ok: false, code: "subscription_inactive" });
+
+    const httpConfig = readV2Config({ PRODUCTION_SENDING: "true", WHATSAPP_ADAPTER: "http" });
+    const globalOff = snapshot({
+      platformSettings: { globalSendingEnabled: false, messageRateXof: 0 },
+    });
+    expect(evaluateReceiptSending(globalOff, receiptMessage, TODAY, httpConfig))
+      .toMatchObject({ ok: false, code: "global_disabled" });
   });
 });

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { PageHeader } from "@/components/PageHeader";
 import { formatFrenchDateTime, formatXof } from "@/lib/ui";
-import { isDemoMode } from "@/lib/repository";
 import { WhatsAppLinkProvider } from "@/lib/messaging/WhatsAppLinkProvider";
 import { getV2Repository } from "@/lib/v2/repository";
 import { getSchoolData } from "@/lib/server/queries";
@@ -44,7 +43,7 @@ export default async function MessagesPage({
   const params = await searchParams;
   const currentFilter = filters.includes(params.statut ?? "") ? params.statut! : "tous";
   const v2 = await getV2Repository().getV2Snapshot(snapshot.school.id);
-  const provider = new WhatsAppLinkProvider(!isDemoMode());
+  const provider = new WhatsAppLinkProvider(true);
   const messages = v2.outbox
     .filter((item) => currentFilter === "tous" || item.status === currentFilter)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));

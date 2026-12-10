@@ -2,8 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import "./globals.css";
 import { BottomNav } from "@/components/BottomNav";
-import { DemoBanner } from "@/components/DemoBanner";
-import { getRepository, isDemoMode } from "@/lib/repository";
+import { getRepository } from "@/lib/repository";
 
 export const dynamic = "force-dynamic";
 
@@ -38,7 +37,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang="fr">
       <body className={`${fraunces.variable} ${inter.variable} font-sans`}>
-        <DemoBanner demo={isDemoMode()} />
         <main className="mx-auto max-w-2xl px-3 pb-24 pt-4">{children}</main>
         {session ? <BottomNav /> : null}
       </body>

@@ -27,9 +27,42 @@ process.env.DEMO_STORE_PATH = store;
 process.env.PAYMENT_WEBHOOK_SECRET = secret;
 process.env.RATE_LIMIT_MAX_REQUESTS = "100";
 
-const fixture = readFileSync("src/demo/demo-seed.json", "utf8").replace(/^\uFEFF/, "");
 const schoolId = "ec938a2e-1ca7-44f0-9333-01855222db57";
+
+// Configuration par défaut (pas de données de démo) - sérialisable en JSON
+const fixture: Record<string, unknown> = {
+  schools: [{ id: schoolId, subscriptionStatus: "active" }],
+  profiles: [],
+  academicYears: [],
+  classes: [],
+  students: [],
+  guardians: [],
+  feeItems: [],
+  installments: [],
+  adjustments: [],
+  payments: [],
+  reminders: [],
+  auditLog: [],
+  messagingSettings: [],
+  templates: [],
+  outbox: [],
+  messageEvents: [],
+  inboundMessages: [],
+  consentEvents: [],
+  invoices: [],
+  gatewayEvents: [],
+  platformSettings: { globalSendingEnabled: false, messageRateXof: 0 },
+  pricePlans: [],
+  pricePlan: { id: "p1", code: "licence", version: 1, licenceXof: 0, maintenanceXof: 0, maintenancePeriodMonths: 12, effectiveFrom: "2026-11-29", retiredAt: null },
+  billingOverrides: [],
+  subscriptions: [],
+  annualInvoices: [],
+  billingAlerts: [],
+  emailLog: [],
+};
+
 const repository = createLocalV2Repository();
+writeFileSync(store, JSON.stringify(fixture), "utf8");
 
 function signedRequest(body: string): Request {
   const timestamp = Math.floor(Date.now() / 1000);
@@ -48,7 +81,7 @@ function signedRequest(body: string): Request {
 }
 
 beforeAll(async () => {
-  writeFileSync(store, fixture, "utf8");
+  writeFileSync(store, JSON.stringify(fixture), "utf8");
   shared.repository.current = repository;
   await repository.upsertSubscription({
     schoolId,

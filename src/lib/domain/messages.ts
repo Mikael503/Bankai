@@ -9,7 +9,7 @@ export const DEFAULT_TEMPLATES: Record<TemplateKey, string> = {
     "Bonjour {parent}, la tranche de {montant} FCFA pour {eleve} ({classe}) est due aujourd'hui à l'école {ecole}. Merci.",
   late: "Bonjour {parent}, sauf erreur de notre part, il reste {montant} FCFA à régler pour {eleve} ({classe}) à l'école {ecole}. Merci de passer régulariser ou de nous contacter.",
   receipt:
-    "École {ecole} : paiement de {montant} FCFA reçu le {date} pour {eleve}. Solde restant : {solde} FCFA. Merci.",
+    "École {ecole} : paiement de {montant} FCFA reçu le {date} pour {eleve}. Solde restant : {solde} FCFA. Votre reçu : {lien}. Merci.",
 };
 
 export const DEFAULT_REMINDER_RULES = {
@@ -33,6 +33,8 @@ export interface MessageVariables {
   ecole: string;
   date: string;
   solde: number;
+  /** Lien public du reçu, vide pour les autres modèles. */
+  lien?: string;
 }
 
 export function renderMessage(template: string, variables: MessageVariables): string {
@@ -45,16 +47,17 @@ export function renderMessage(template: string, variables: MessageVariables): st
     ecole: variables.ecole,
     date: formatFrenchDate(variables.date),
     solde: formatAmountValue(Math.max(0, variables.solde)),
+    lien: variables.lien ?? "",
   };
 
-  return template.replace(/\{(parent|eleve|classe|montant|echeance|ecole|date|solde)\}/g, (_, key: string) => {
+  return template.replace(/\{(parent|eleve|classe|montant|echeance|ecole|date|solde|lien)\}/g, (_, key: string) => {
     return values[key] ?? "";
   });
 }
 
 export function validateTemplate(template: string): string | null {
   if (!template.trim()) return "Le modèle de message ne peut pas être vide.";
-  if (/\{\s*\w+\s*\}/.test(template.replace(/\{(parent|eleve|classe|montant|echeance|ecole|date|solde)\}/g, ""))) {
+  if (/\{\s*\w+\s*\}/.test(template.replace(/\{(parent|eleve|classe|montant|echeance|ecole|date|solde|lien)\}/g, ""))) {
     return "Le modèle contient une variable inconnue.";
   }
   if (/(menace|tribunal|huissier|avocat|sanction|promotion|publicité)/i.test(template)) {

@@ -213,6 +213,44 @@ export interface RateLimitHit {
   count: number;
 }
 
+/** Reçu d'un paiement de frais scolaires, accessible par lien public. */
+export interface PaymentReceipt {
+  id: string;
+  schoolId: string;
+  paymentId: string;
+  token: string;
+  number: string;
+  createdAt: string;
+}
+
+/** Données minimales exposées sur la page publique d'un reçu. */
+export interface PublicReceipt {
+  receipt: PaymentReceipt;
+  school: {
+    name: string;
+    city: string;
+    phone: string;
+    directorName: string | null;
+  };
+  student: {
+    firstName: string;
+    lastName: string;
+  };
+  className: string;
+  payment: {
+    amountXof: number;
+    paidAt: string;
+    method: string;
+    reference: string | null;
+    status: string;
+  };
+  balanceInput: {
+    installments: Array<{ amountXof: number; dueDate: string }>;
+    adjustments: Array<{ amountXof: number }>;
+    payments: Array<{ amountXof: number; status: string }>;
+  };
+}
+
 export interface V2Snapshot extends SchoolSnapshot {
   messagingSettings: MessagingSettings;
   templates: MessageTemplate[];
@@ -376,6 +414,15 @@ export interface V2Repository {
   ): Promise<void>;
   releaseEmailClaim(schoolId: string, type: TrialEmailType): Promise<void>;
   listEmailLog(schoolId: string): Promise<EmailLogEntry[]>;
+  /** Crée (ou retrouve) le reçu d'un paiement ; la numérotation est propre à l'école. */
+  ensurePaymentReceipt(input: {
+    schoolId: string;
+    paymentId: string;
+    year: number;
+  }): Promise<PaymentReceipt | null>;
+  /** Reçu public par jeton, sans session : renvoie null si le jeton est inconnu. */
+  getPublicReceipt(token: string): Promise<PublicReceipt | null>;
+  listPaymentReceipts(schoolId: string): Promise<PaymentReceipt[]>;
 }
 
 export interface Subscription {

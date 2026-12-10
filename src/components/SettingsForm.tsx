@@ -80,7 +80,7 @@ export function SettingsForm({ settings, profiles, canEdit }: { settings: School
 
       <section className="card space-y-3">
         <h2 className="font-bold">Modèles de messages</h2>
-        <p className="text-xs text-ink-muted">Variables : {'{parent}'}, {'{eleve}'}, {'{classe}'}, {'{montant}'}, {'{echeance}'}, {'{ecole}'}, {'{date}'}, {'{solde}'}.</p>
+        <p className="text-xs text-ink-muted">Variables : {'{parent}'}, {'{eleve}'}, {'{classe}'}, {'{montant}'}, {'{echeance}'}, {'{ecole}'}, {'{date}'}, {'{solde}'}, {'{lien}'} (reçu).</p>
         {(Object.keys(TEMPLATE_LABELS) as TemplateKey[]).map((key) => (
           <div key={key}>
             <label className="label" htmlFor={`template-${key}`}>{TEMPLATE_LABELS[key]}</label>

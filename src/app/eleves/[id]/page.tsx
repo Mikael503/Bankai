@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/PageHeader";
 import { StudentActions } from "@/components/StudentActions";
+import { ReceiptLinkButton } from "@/components/v2/ReceiptLinkButton";
 import { computeBalance } from "@/lib/domain/balance";
 import { allocatePaymentsToInstallments } from "@/lib/domain/installments";
 import { formatFrenchDate, formatFrenchDateTime, formatXof, paymentMethodLabel, reminderLabel, statusClass } from "@/lib/ui";
@@ -96,6 +97,11 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
                   <p className="text-xs text-late-fg">Annulé : {payment.reversalReason}</p>
                 ) : null}
                 {payment.reference ? <p className="text-xs text-ink-muted">Réf. {payment.reference}</p> : null}
+                {payment.status === "valid" ? (
+                  <div className="mt-1 flex justify-end">
+                    <ReceiptLinkButton paymentId={payment.id} />
+                  </div>
+                ) : null}
               </li>
             ))}
           </ul>

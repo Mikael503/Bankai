@@ -207,7 +207,6 @@ async function resolveSession(db: SupabaseClient, userId: ID, email: string): Pr
     fullName: mapped?.fullName ?? email,
     role: admin ? "platform_admin" : mapped?.role ?? "secretary",
     schoolId: mapped?.schoolId ?? null,
-    isDemo: false,
   };
 }
 
@@ -237,7 +236,6 @@ async function insertGuardians(
 export function createSupabaseRepository(forcedToken?: string): AppRepository {
   const scoped = () => scopedClient(forcedToken);
   return {
-    isDemo: () => false,
     async getSession() {
       const accessToken = await token();
       if (!accessToken) return null;
@@ -330,7 +328,13 @@ export function createSupabaseRepository(forcedToken?: string): AppRepository {
           if (action.input.isCurrent) {
             await db.from("academic_years").update({ is_current: false }).eq("school_id", schoolId).throwOnError();
           }
-          const { data } = await db.from("academic_years").insert({ school_id: schoolId, ...action.input }).select("id").single().throwOnError();
+          const { data } = await db.from("academic_years").insert({
+            school_id: schoolId,
+            label: action.input.label,
+            start_date: action.input.startDate,
+            end_date: action.input.endDate,
+            is_current: action.input.isCurrent,
+          }).select("id").single().throwOnError();
           await audit(db, userId, schoolId, "academic_year.create", "academic_year", String(data.id), { label: action.input.label });
           break;
         }
@@ -341,14 +345,24 @@ export function createSupabaseRepository(forcedToken?: string): AppRepository {
           break;
         }
         case "createClass": {
-          const { data } = await db.from("classes").insert({ school_id: schoolId, ...action.input }).select("id").single().throwOnError();
+          const { data } = await db.from("classes").insert({
+            school_id: schoolId,
+            academic_year_id: action.input.academicYearId,
+            name: action.input.name,
+          }).select("id").single().throwOnError();
           await audit(db, userId, schoolId, "class.create", "class", String(data.id), { name: action.input.name });
           break;
         }
         case "setFeeItem": {
           const { data: existing } = await db.from("fee_items").select("id").eq("school_id", schoolId).eq("class_id", action.input.classId).eq("label", action.input.label).maybeSingle();
           const id = existing ? String(existing.id) : randomUUID();
-          await db.from("fee_items").upsert({ id, school_id: schoolId, ...action.input }).throwOnError();
+          await db.from("fee_items").upsert({
+            id,
+            school_id: schoolId,
+            class_id: action.input.classId,
+            label: action.input.label,
+            amount_xof: action.input.amountXof,
+          }).throwOnError();
           await audit(db, userId, schoolId, "fee_item.set", "fee_item", id, { classId: action.input.classId, label: action.input.label });
           break;
         }
@@ -443,7 +457,7 @@ export function createSupabaseRepository(forcedToken?: string): AppRepository {
             status: "valid",
           }).select("id").single().throwOnError();
           await audit(db, userId, schoolId, "payment.record", "payment", String(data.id), { studentId: action.input.studentId, amountXof: action.input.amountXof, method: action.input.method });
-          break;
+          return String(data.id);
         }
         case "reversePayment": {
           await db.from("payments").update({ status: "reversed", reversal_reason: action.reason })
@@ -485,6 +499,7 @@ export function createSupabaseRepository(forcedToken?: string): AppRepository {
           break;
         }
       }
+      return null;
     },
     async applyGlobal(userId, action: GlobalAction) {
       const db = await adminClient();

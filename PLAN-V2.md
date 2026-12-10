@@ -22,6 +22,8 @@ Corrections appliquées pendant l’implémentation (approuvées) : le cron trai
 
 Jalon 7 : la limitation de débit protège la connexion et les trois webhooks (clé IP hachée, réponse `429`) ; la purge quotidienne est appelée par le cron ; les journaux passent par `logStructured` sans numéro ni texte ; les tests de limitation de débit et du circuit complet portent le total à 103 tests. Vérification : `npm run lint`, `npm run typecheck`, `npm test` (23 fichiers) et `npm run build` verts.
 
+V2.3 — reçus de paiement (hors jalons V2 initiaux, demandé après la V2.2) : migration `0009_recus.sql`, domaine pur `src/lib/v2/receipt.ts`, génération paresseuse et lecture publique par jeton dans les deux dépôts, page imprimable `/recu/[token]`, envoi automatique transactionnel via l'outbox (`rule_key = receipt`) et liens de secours dans le formulaire de paiement et la fiche élève. Les reçus sont autorisés pendant l'essai mais restent soumis au consentement, à la validité du numéro et aux plafonds.
+
 ---
 
 ## Global Constraints

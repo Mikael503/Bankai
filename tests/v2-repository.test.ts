@@ -9,9 +9,42 @@ const directory = mkdtempSync(join(tmpdir(), "suivi-frais-v2-"));
 const store = join(directory, "store.json");
 process.env.DEMO_STORE_PATH = store;
 
-const fixture = readFileSync("src/demo/demo-seed.json", "utf8").replace(/^\uFEFF/, "");
 const schoolId = "ec938a2e-1ca7-44f0-9333-01855222db57";
+
+// Configuration par défaut (pas de données de démo)
+const fixture = {
+  schools: [{ id: schoolId, subscriptionStatus: "active" }],
+  profiles: [],
+  academicYears: [],
+  classes: [],
+  students: [],
+  guardians: [],
+  feeItems: [],
+  installments: [],
+  adjustments: [],
+  payments: [],
+  reminders: [],
+  auditLog: [],
+  messagingSettings: [],
+  templates: [],
+  outbox: [],
+  messageEvents: [],
+  inboundMessages: [],
+  consentEvents: [],
+  invoices: [],
+  gatewayEvents: [],
+  platformSettings: { globalSendingEnabled: false, messageRateXof: 0 },
+  pricePlans: [],
+  pricePlan: { id: "p1", code: "licence", version: 1, licenceXof: 0, maintenanceXof: 0, maintenancePeriodMonths: 12, effectiveFrom: new Date().toISOString().slice(0, 10), retiredAt: null },
+  billingOverrides: [],
+  subscriptions: [],
+  annualInvoices: [],
+  billingAlerts: [],
+  emailLog: [],
+};
+
 const repository = createLocalV2Repository();
+writeFileSync(store, JSON.stringify(fixture), "utf8");
 
 const candidate: OutboxCandidate = {
   schoolId,
@@ -27,7 +60,7 @@ const candidate: OutboxCandidate = {
 };
 
 beforeAll(() => {
-  writeFileSync(store, fixture, "utf8");
+  writeFileSync(store, JSON.stringify(fixture), "utf8");
 });
 
 describe("file d'envoi V2 locale", () => {

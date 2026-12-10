@@ -162,3 +162,72 @@ export function evaluateSending(
 
   return { ok: true };
 }
+
+/**
+ * Un reçu est un message transactionnel : il part même pendant l'essai et
+ * hors des heures calmes, mais le consentement, la validité du numéro et les
+ * plafonds restent vérifiés. En mode mock, l'envoi est simulé.
+ */
+export function evaluateReceiptSending(
+  snapshot: V2Snapshot,
+  message: { phoneE164: string | null; studentId: string },
+  now: Date,
+  config: V2Config,
+): SendDecision {
+  const phone = message.phoneE164 ?? "";
+  const allowed =
+    config.productionSending
+    || config.whatsappAdapter === "mock"
+    || config.allowedTestNumbers.includes(phone);
+  if (!allowed) {
+    return { ok: false, code: "sending_disabled", reason: "Envoi réel désactivé." };
+  }
+
+  if (snapshot.school.subscriptionStatus === "suspended") {
+    return {
+      ok: false,
+      code: "subscription_inactive",
+      reason: "Abonnement suspendu : envois automatiques coupés.",
+    };
+  }
+
+  // L'interrupteur global coupe les envois réels ; le mode mock reste utilisable
+  // pour vérifier le circuit complet sans envoi.
+  if (config.whatsappAdapter === "http" && !snapshot.platformSettings.globalSendingEnabled) {
+    return {
+      ok: false,
+      code: "global_disabled",
+      reason: "Envoi automatique désactivé sur la plateforme.",
+    };
+  }
+
+  if (!phone) {
+    return { ok: false, code: "invalid_number", reason: "Numéro de téléphone invalide." };
+  }
+
+  const guardian =
+    snapshot.guardians.find(
+      (item) => item.studentId === message.studentId && item.phoneE164 === phone,
+    ) ?? snapshot.guardians.find((item) => item.studentId === message.studentId && item.isPrimary);
+  if (!hasCurrentConsent(snapshot, guardian)) {
+    return { ok: false, code: "consent_missing", reason: "Consentement WhatsApp absent ou retiré." };
+  }
+
+  const today = dateInTimeZone(now, BUSINESS_TIME_ZONE);
+  const month = today.slice(0, 7);
+  const active = snapshot.outbox.filter((item) => item.status !== "cancelled");
+  const sentToday = active.filter(
+    (item) => dateInTimeZone(new Date(item.createdAt), BUSINESS_TIME_ZONE) === today,
+  ).length;
+  const sentThisMonth = active.filter(
+    (item) => dateInTimeZone(new Date(item.createdAt), BUSINESS_TIME_ZONE).slice(0, 7) === month,
+  ).length;
+  if (
+    sentToday >= snapshot.messagingSettings.dailyCap
+    || sentThisMonth >= snapshot.messagingSettings.monthlyCap
+  ) {
+    return { ok: false, code: "cap_reached", reason: "Plafond d'envoi atteint." };
+  }
+
+  return { ok: true };
+}

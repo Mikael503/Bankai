@@ -9,10 +9,7 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest",
-    "seed:demo": "node scripts/seed-demo.mjs",
-    "export:school": "node scripts/school-data.mjs export",
-    "delete:school": "node scripts/school-data.mjs delete"
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.4",

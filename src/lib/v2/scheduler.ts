@@ -4,7 +4,7 @@ import { nextAttempt } from "./delivery";
 import type { WhatsAppGateway } from "./gateways/whatsapp";
 import { makeIdempotencyKey } from "./idempotency";
 import { purgeExpiredData, type PurgeResult } from "./retention";
-import { BUSINESS_TIME_ZONE, evaluateSending, findGuardianForCandidate, type SendDecision } from "./sending-policy";
+import { BUSINESS_TIME_ZONE, evaluateReceiptSending, evaluateSending, findGuardianForCandidate, type SendDecision } from "./sending-policy";
 import type { OutboxCandidate, V2Config, V2Repository, V2Snapshot } from "./types";
 
 export interface PreviewItem {
@@ -121,12 +121,16 @@ export async function dispatchDueMessages(
   gateway: WhatsAppGateway,
   config: V2Config,
   now: Date,
+  options: { schoolId?: string } = {},
 ): Promise<DispatchResult> {
   let sent = 0;
   let failed = 0;
   let skipped = 0;
 
-  for (const schoolId of await repository.listSchoolIds()) {
+  const schoolIds = await repository.listSchoolIds();
+  for (const schoolId of options.schoolId
+    ? schoolIds.filter((item) => item === options.schoolId)
+    : schoolIds) {
     const snapshot = await repository.getV2Snapshot(schoolId);
     const due = snapshot.outbox.filter(
       (message) =>
@@ -148,12 +152,19 @@ export async function dispatchDueMessages(
         messageText: message.messageText,
         blockedReason: null,
       };
-      const decision = evaluateSending(
-        { ...snapshot, outbox: snapshot.outbox.filter((item) => item.id !== message.id) },
-        candidate,
-        now,
-        config,
-      );
+      const decision = message.ruleKey === "receipt"
+        ? evaluateReceiptSending(
+          snapshot,
+          { phoneE164: message.phoneE164, studentId: message.studentId },
+          now,
+          config,
+        )
+        : evaluateSending(
+          { ...snapshot, outbox: snapshot.outbox.filter((item) => item.id !== message.id) },
+          candidate,
+          now,
+          config,
+        );
 
       if (!decision.ok) {
         await repository.updateOutbox(message.id, {

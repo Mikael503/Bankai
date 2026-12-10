@@ -3,7 +3,6 @@ import { PageHeader } from "@/components/PageHeader";
 import { CheckoutButton } from "@/components/v2/CheckoutButton";
 import { RefundButton } from "@/components/v2/RefundButton";
 import { dateInTimeZone } from "@/lib/domain/dates";
-import { isDemoMode } from "@/lib/repository";
 import { getSchoolData } from "@/lib/server/queries";
 import { readAnnualConfig } from "@/lib/v2/annual-pricing";
 import { isRefundEligible } from "@/lib/v2/annual-status";
@@ -92,7 +91,7 @@ export default async function AbonnementPage({
     : false;
 
   const params = await searchParams;
-  const mockMode = config.paymentGateway === "mock" || isDemoMode();
+  const mockMode = config.paymentGateway === "mock";
 
   return (
     <>
@@ -191,9 +190,7 @@ export default async function AbonnementPage({
         )}
         {mockMode && amountDue > 0 && (
           <p className="mt-2 text-xs text-partial-fg">
-            {isDemoMode()
-              ? "Mode démonstration : le paiement est simulé, aucun débit n'est effectué."
-              : "Passerelle mock : aucun paiement réel n'est effectué."}
+            Passerelle mock : aucun paiement réel n&apos;est effectué.
           </p>
         )}
         {refundEligible && refundUntil && paidLicenceInvoice && (

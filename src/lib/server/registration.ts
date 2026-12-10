@@ -4,16 +4,15 @@ import { createHash } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { headers } from "next/headers";
 import { logStructured } from "@/lib/logger";
-import { isDemoMode } from "@/lib/repository";
 import { getV2Repository } from "@/lib/v2/repository";
 import { currentWindow, rateLimitKey, requestIp } from "@/lib/v2/rate-limit";
 import {
   isHoneypotFilled,
-  SIGNUP_DEMO_DISABLED,
   SIGNUP_GENERIC_ERROR,
   SIGNUP_RESEND_NOTICE,
   SIGNUP_WHATSAPP_DUPLICATE,
   signupSchema,
+  SignupInput,
 } from "@/lib/v2/signup";
 
 export interface RegistrationResult {
@@ -63,20 +62,15 @@ function isDuplicateUserError(message: string): boolean {
 }
 
 /**
- * Inscription libre d'une école. En mode démo, l'action est refusée : elle
- * nécessite Supabase Auth et la clé service. Aucun message ne révèle si une
- * adresse e-mail existe déjà.
+ * Inscription libre d'une école. Nécessite Supabase Auth et la clé service.
+ * Aucun message ne révèle si une adresse e-mail existe déjà.
  */
 export async function registerSchoolAction(raw: unknown): Promise<RegistrationResult> {
-  if (isDemoMode()) {
-    return { ok: false, error: SIGNUP_DEMO_DISABLED };
-  }
-
   const parsed = signupSchema.safeParse(raw);
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? SIGNUP_GENERIC_ERROR };
+    return { ok: false, error: SIGNUP_GENERIC_ERROR };
   }
-  const input = parsed.data;
+  const input = parsed.data as SignupInput;
 
   if (isHoneypotFilled(input.website)) {
     return { ok: false, error: SIGNUP_GENERIC_ERROR };
@@ -120,7 +114,7 @@ export async function registerSchoolAction(raw: unknown): Promise<RegistrationRe
     return { ok: false, error: SIGNUP_GENERIC_ERROR };
   }
 
-  const userId = created.data.user.id;
+  const userId = created.data.user!.id;
   const registered = await db.rpc("register_school_account", {
     p_user_id: userId,
     p_school_name: input.schoolName,
@@ -133,7 +127,7 @@ export async function registerSchoolAction(raw: unknown): Promise<RegistrationRe
     // Aucun compte orphelin : l'utilisateur Auth est supprimé si l'école n'a
     // pas pu être créée (doublon WhatsApp, e-mail déjà utilisé, etc.).
     await db.auth.admin.deleteUser(userId);
-    const message = registered.error.message ?? "";
+    const message = registered.error!.message ?? "";
     if (message.includes("WHATSAPP_DEJA_UTILISE")) {
       return { ok: false, error: SIGNUP_WHATSAPP_DUPLICATE };
     }
@@ -165,11 +159,8 @@ export async function registerSchoolAction(raw: unknown): Promise<RegistrationRe
   };
 }
 
-/** Renvoi de l'e-mail de confirmation : 1 par minute et 5 par heure. */export async function resendConfirmationAction(rawEmail: string): Promise<RegistrationResult> {
-  if (isDemoMode()) {
-    return { ok: false, error: SIGNUP_DEMO_DISABLED };
-  }
-
+/** Renvoi de l'e-mail de confirmation : 1 par minute et 5 par heure. */
+export async function resendConfirmationAction(rawEmail: string): Promise<RegistrationResult> {
   const email = String(rawEmail ?? "").trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return { ok: false, error: "Adresse e-mail invalide." };
@@ -206,9 +197,7 @@ export async function registerSchoolAction(raw: unknown): Promise<RegistrationRe
 
 /** Réinitialisation du mot de passe : lien envoyé par Supabase Auth. */
 export async function requestPasswordResetAction(rawEmail: string): Promise<RegistrationResult> {
-  if (isDemoMode()) {
-    return { ok: false, error: SIGNUP_DEMO_DISABLED };
-  }
+  return { ok: false, error: "L'inscription libre nécessite Supabase." };
 
   const email = String(rawEmail ?? "").trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {

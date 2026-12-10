@@ -6,8 +6,6 @@ export const SIGNUP_GENERIC_ERROR =
   "Impossible de créer le compte. Vérifiez les informations saisies, ou connectez-vous si vous avez déjà un compte.";
 export const SIGNUP_WHATSAPP_DUPLICATE =
   "Ce numéro WhatsApp est déjà utilisé par une autre école.";
-export const SIGNUP_DEMO_DISABLED =
-  "L'inscription libre nécessite Supabase. Utilisez le compte de démonstration pour visiter l'application.";
 export const SIGNUP_RESEND_NOTICE =
   "Si cette adresse correspond à un compte en attente, un nouvel e-mail de confirmation vient d'être envoyé.";
 

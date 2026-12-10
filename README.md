@@ -2,35 +2,28 @@
 
 Application web légère pour les écoles privées du Bénin : élèves, paiements, soldes, retards, rappels WhatsApp et suivi de leur livraison. Interface 100 % française, montants entiers en FCFA (`10 000 FCFA`), fuseau `Africa/Porto-Novo`.
 
-La V1 fonctionne **immédiatement en mode démo local**, sans compte ni clé Supabase. La V2 ajoute l'envoi automatique, le consentement, les coûts, les plafonds et les abonnements ; elle reste **désactivée par défaut** et utilise des adaptateurs `mock` tant que les prestataires ne sont pas configurés. La version connectée utilise Supabase (PostgreSQL + Auth + RLS).
+La V1 et la V2 fonctionnent avec Supabase (PostgreSQL + Auth + RLS) ; aucun mode démo local n'est fourni. La V2 ajoute l'envoi automatique, le consentement, les coûts, les plafonds et les abonnements ; elle reste **désactivée par défaut** et utilise des adaptateurs `mock` tant que les prestataires ne sont pas configurés.
 
 ## 1. Prérequis
 
 - Node.js 20+ et npm (testé avec Node 24).
 - Pour la production uniquement : un projet Supabase (offre gratuite suffit) et, pour l'envoi automatique, un projet Vercel (cron Hobby gratuit).
 
-## 2. Installation et démarrage en démo
+## 2. Installation et démarrage
 
 ```bash
 cd suivi-frais-scolarite
 npm install
-npm run seed:demo
+cp .env.example .env.local
+# Renseignez les variables Supabase, puis appliquez les migrations (section 3).
 npm run dev
 ```
 
-Ouvrez `http://localhost:3000`. Le script `seed:demo` :
+Ouvrez `http://localhost:3000` et connectez-vous avec un compte Supabase Auth dont le profil est rattaché à une école. Les migrations créent le schéma ; la section 3 explique comment créer le premier directeur.
 
-- crée `data/demo-store.json` (école fictive, 3 classes, 40 élèves, paiements variés) ;
-- écrit `NEXT_PUBLIC_DEMO_MODE=1` dans `.env.local` ;
-- active le bandeau « DÉMO : données fictives » et désactive l'ouverture de WhatsApp.
+> L'application ne démarre pas en mode local : `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` et `SUPABASE_SERVICE_ROLE_KEY` sont nécessaires.
 
-Identifiants pré-remplis sur l'écran de connexion : `directeur@demo.local` / `demo1234`. Un compte `secretaire@demo.local` / `demo1234` existe aussi pour tester les restrictions de rôle.
-
-Pour réinitialiser la démo : `npm run seed:demo` (écrase le fichier local).
-
-> Le stockage de démo est un fichier JSON local. Il n'est pas adapté à un hébergement serverless (Vercel) : utilisez Supabase en production.
-
-## 3. Configuration Supabase (production)
+## 3. Configuration Supabase
 
 1. Créez un projet Supabase.
 2. Dans **SQL Editor**, exécutez les migrations dans cet ordre :
@@ -42,13 +35,13 @@ Pour réinitialiser la démo : `npm run seed:demo` (écrase le fichier local).
    - `supabase/migrations/0006_grants.sql` (privilèges explicites `authenticated` / `service_role`)
     - `supabase/migrations/0007_v2_1.sql` (abonnement annuel V2.1 : `subscriptions`, exceptions, alertes, factures étendues ; **appliquer seulement après dry-run et feu vert explicite**)
     - `supabase/migrations/0008_licence.sql` (V2.2 : `price_plans`, `email_log`, inscription libre, essai calculé sur la confirmation, blocage outbox essai/lecture seule ; **additive, appliquer après le dry-run et le feu vert explicite**)
-3. Dans **Authentication → Providers → Email**, activez l'authentification par e-mail/mot de passe, puis configurez le SMTP Brevo en suivant `docs/email.md` (confirmation d'inscription).
-4. Copiez `.env.example` vers `.env.local` et renseignez :
+    - `supabase/migrations/0009_recus.sql` (V2.3 : reçus de paiement, page publique, trigger outbox ; **additive**)
+4. Dans **Authentication → Providers → Email**, activez l'authentification par e-mail/mot de passe, puis configurez le SMTP Brevo en suivant `docs/email.md` (confirmation d'inscription).
+5. Copiez `.env.example` vers `.env.local` et renseignez :
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
    - `SUPABASE_SERVICE_ROLE_KEY` (côté serveur uniquement, pour le cron, les webhooks et l'administration de la plateforme)
-   - `NEXT_PUBLIC_DEMO_MODE=0`
-5. Créez votre utilisateur directeur dans Supabase Auth, puis ajoutez son profil :
+6. Créez votre utilisateur directeur dans Supabase Auth, puis ajoutez son profil :
 
 ```sql
 insert into profiles (id, school_id, full_name, email, role)
@@ -59,14 +52,14 @@ where u.email = 'directeur@mon-ecole.bj'
   and s.name = 'Mon école';
 ```
 
-6. Ajoutez le propriétaire de la plateforme :
+7. Ajoutez le propriétaire de la plateforme :
 
 ```sql
 insert into platform_admins (user_id, email)
 select id, email from auth.users where email = 'admin@ma-plateforme.bj';
 ```
 
-7. Lancez `npm run dev` puis connectez-vous. Le directeur configure l'année, les classes, le barème et les réglages ; le secrétariat saisit élèves, paiements et rappels.
+8. Lancez `npm run dev` puis connectez-vous. Le directeur configure l'année, les classes, le barème et les réglages ; le secrétariat saisit élèves, paiements et rappels.
 
 Les politiques RLS isolent chaque école par `school_id`. Le secrétariat ne peut ni modifier le barème ni les réglages. Aucune suppression de paiement n'est possible : un paiement est annulé avec motif et tracé dans `audit_log`.
 
@@ -145,6 +138,18 @@ La V2.2 remplace le forfait par élève par une **licence unique de 100 000 FCFA
 
 Variables V2.2 dans `.env.example` : `BREVO_API_KEY=`, `EMAIL_FROM=`, `APP_URL=`, `DUREE_ESSAI_JOURS=30`, `DONNEES_CONSERVEES_JOURS_APRES_ESSAI=60`, `PURGE_AUTOMATIQUE=false`.
 
+### 5.7 V2.3 — reçus de paiement
+
+Chaque paiement enregistré génère **un reçu** (`REC-AAAA-NNNNN`), accessible par un lien public imprévisible `/recu/[token]` et envoyé automatiquement au parent sur WhatsApp avec le solde restant. Le parent n'a pas de compte : le jeton suffit, la page est en `noindex` et le document porte la mention « document non fiscal ».
+
+- **Un reçu par paiement** : la table `payment_receipts` garantit l'unicité (`payment_id`, `token`, `school_id + number`) ; un paiement déjà enregistré obtient son reçu à la première ouverture ou au premier envoi.
+- **Envoi transactionnel** : le reçu part même pendant l'essai, mais le consentement, un numéro valide et les plafonds restent vérifiés. En local, la passerelle reste `mock` et l'envoi est simulé puis tracé dans l'outbox (`rule_key = receipt`).
+- **Secours manuel** : le formulaire de paiement et la fiche élève proposent « Ouvrir le reçu » et « Envoyer sur WhatsApp » si l'envoi automatique est indisponible.
+- **Impression** : bouton « Imprimer ou enregistrer en PDF » (impression navigateur, aucune bibliothèque PDF ajoutée).
+- **Migration** : `supabase/migrations/0009_recus.sql` (table, RLS fermée, trigger outbox adapté, export/suppression). Elle doit être appliquée dans Supabase avant d'utiliser les reçus en production.
+
+Variables concernées : `APP_URL` doit pointer vers l'adresse publique de l'application pour que les liens de reçu fonctionnent hors de la machine locale.
+
 ## 6. Commandes
 
 | Commande | Rôle |
@@ -154,12 +159,11 @@ Variables V2.2 dans `.env.example` : `BREVO_API_KEY=`, `EMAIL_FROM=`, `APP_URL=`
 | `npm test` | Tests Vitest (V1 + V2 + V2.1 + V2.2 : idempotence, plafonds, consentement, webhooks, grille annuelle, licence, essai, purge, circuit complet) |
 | `npm run typecheck` | Vérification TypeScript |
 | `npm run lint` | ESLint |
-| `npm run seed:demo` | Réinitialise les données de démo locale |
-| `npm run export:school -- <id>` | Exporte toutes les données d'une école (démo locale) |
-| `npm run delete:school -- <id>` | Supprime toutes les données d'une école (démo locale) |
 | `node scripts/purge-schools.mjs` | Purge des écoles en essai terminé depuis ≥ 60 j (dry-run par défaut ; `--apply` exige `PURGE_AUTOMATIQUE=true`) |
+| `select public.export_school_data('<id>')` | Exporte toutes les données d'une école (SQL, `platform_admin`) |
+| `select public.delete_school_data('<id>')` | Supprime toutes les données d'une école (SQL, `platform_admin`) |
 
-En production Supabase, les fonctions SQL `export_school_data(uuid)` et `delete_school_data(uuid)` (migrations 0003 et 0004) remplissent le même rôle et sont réservées à `platform_admins`.
+Les fonctions SQL `export_school_data(uuid)` et `delete_school_data(uuid)` (migrations 0003, 0004 et 0009) remplissent le rôle d'export/suppression et sont réservées à `platform_admins`.
 
 ## 7. Numéros de téléphone béninois
 
@@ -167,7 +171,7 @@ Depuis le 30 novembre 2024, le plan national compte **10 chiffres** (préfixe `0
 
 ## 8. Déploiement et vérifications
 
-- Vercel : importer le dépôt, framework Next.js, ajouter les variables Supabase et V2, déployer. Ne pas activer le mode démo en production.
+- Vercel : importer le dépôt, framework Next.js, ajouter les variables Supabase et V2, déployer.
 - Les migrations sont versionnées et peuvent aussi être collées dans l'éditeur SQL Supabase.
 - Avant livraison : `npm run lint && npm run typecheck && npm test && npm run build`.
 - Aucun service payant n'est nécessaire pour démarrer ; seuls les prestataires WhatsApp/paiement choisis et leur tarif peuvent être payants.
@@ -176,7 +180,6 @@ Depuis le 30 novembre 2024, le plan national compte **10 chiffres** (préfixe `0
 
 - V1 : paiement en ligne des frais par les parents, espace parent, application native, inscriptions en ligne, notes, comptabilité avancée, mode hors ligne, invitation par e-mail et renouvellement automatique du token Supabase (reconnexion nécessaire après expiration).
 - V2 : le cron quotidien gratuit ne permet pas un envoi à l'heure exacte choisie par l'école ; les relances à +5/+30/+180 minutes ne sont traitées qu'à un passage du cron ou à un déclenchement manuel.
-- Le stockage de démo local n'est pas persistant sur une plateforme serverless.
 - Les échéances générées remplacent celles de la classe ; les paiements déjà enregistrés restent conservés et imputés aux plus anciennes échéances.
 - Aucun message promotionnel ni discussion temps réel : la V2 est strictement transactionnelle.
 

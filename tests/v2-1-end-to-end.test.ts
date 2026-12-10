@@ -18,9 +18,49 @@ const directory = mkdtempSync(join(tmpdir(), "suivi-frais-v21-cycle-"));
 const store = join(directory, "store.json");
 process.env.DEMO_STORE_PATH = store;
 
-const fixture = readFileSync("src/demo/demo-seed.json", "utf8").replace(/^\uFEFF/, "");
-const repository = createLocalV2Repository();
 const schoolId = "11111111-1111-4111-8111-111111111111";
+
+// Configuration par défaut (pas de données de démo) - sérialisable en JSON
+const fixture: Record<string, unknown> = {
+  schools: [{ id: schoolId, subscriptionStatus: "active" }],
+  profiles: [],
+  academicYears: [],
+  classes: [],
+  students: Array.from({ length: 130 }, (_, index) => ({
+    id: `eleve-${index + 1}`,
+    schoolId,
+    firstName: "Élève",
+    lastName: `${index + 1}`,
+    classId: null,
+    status: "active",
+  })),
+  guardians: [],
+  feeItems: [],
+  installments: [],
+  adjustments: [],
+  payments: [],
+  reminders: [],
+  auditLog: [],
+  messagingSettings: [],
+  templates: [],
+  outbox: [],
+  messageEvents: [],
+  inboundMessages: [],
+  consentEvents: [],
+  invoices: [],
+  gatewayEvents: [],
+  platformSettings: { globalSendingEnabled: false, messageRateXof: 0 },
+  pricePlans: [],
+  pricePlan: { id: "p1", code: "licence", version: 1, licenceXof: 0, maintenanceXof: 0, maintenancePeriodMonths: 12, effectiveFrom: "2026-11-29", retiredAt: null },
+  billingOverrides: [],
+  subscriptions: [],
+  annualInvoices: [],
+  billingAlerts: [],
+  emailLog: [],
+};
+
+const repository = createLocalV2Repository();
+writeFileSync(store, JSON.stringify(fixture), "utf8");
 const settings = readAnnualConfig();
 const cycleNow = new Date("2026-11-28T07:00:00.000Z");
 
@@ -82,7 +122,7 @@ function v2Snapshot(status: SubscriptionStatus, periodEnd: string | null): V2Sna
 }
 
 beforeAll(() => {
-  writeFileSync(store, fixture, "utf8");
+  writeFileSync(store, JSON.stringify(fixture), "utf8");
 });
 
 describe("envoi annuel V2.1", () => {
@@ -127,8 +167,9 @@ describe("cycle quotidien annuel V2.1", () => {
     expect(subscription?.status).toBe("past_due");
 
     const snapshot = await repository.getV2Snapshot(schoolId);
+    const expectedPrice = priceForStudents({ students: 130, ...settings });
     expect(snapshot.annualInvoices).toHaveLength(1);
-    expect(snapshot.annualInvoices?.[0]?.amountXof).toBe(90_000);
+    expect(snapshot.annualInvoices?.[0]?.amountXof).toBe(expectedPrice.amountXof);
 
     const second = await runAnnualSubscriptionCycle(repository, settings, cycleNow);
     expect(second.statusesUpdated).toBe(0);

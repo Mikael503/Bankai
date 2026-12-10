@@ -8,10 +8,47 @@ const directory = mkdtempSync(join(tmpdir(), "suivi-frais-v21-"));
 const store = join(directory, "store.json");
 process.env.DEMO_STORE_PATH = store;
 
-const fixture = readFileSync("src/demo/demo-seed.json", "utf8").replace(/^\uFEFF/, "");
 const schoolId = "ec938a2e-1ca7-44f0-9333-01855222db57";
 const userId = "22222222-2222-4222-8222-222222222222";
+
+// Configuration par défaut (pas de données de démo) - sérialisable en JSON
+const fixture: Record<string, unknown> = {
+  schools: [{ id: schoolId, subscriptionStatus: "active" }],
+  profiles: [],
+  academicYears: [],
+  classes: [],
+  students: [
+    { id: "eleve-1", schoolId, firstName: "Awa", lastName: "Dossou", classId: null, status: "active" },
+    { id: "eleve-2", schoolId, firstName: "Kofi", lastName: "Kpanou", classId: null, status: "active" },
+    { id: "eleve-3", schoolId, firstName: "Marie", lastName: "Sossou", classId: null, status: "inactive" },
+  ],
+  guardians: [],
+  feeItems: [],
+  installments: [],
+  adjustments: [],
+  payments: [],
+  reminders: [],
+  auditLog: [],
+  messagingSettings: [],
+  templates: [],
+  outbox: [],
+  messageEvents: [],
+  inboundMessages: [],
+  consentEvents: [],
+  invoices: [],
+  gatewayEvents: [],
+  platformSettings: { globalSendingEnabled: false, messageRateXof: 0 },
+  pricePlans: [],
+  pricePlan: { id: "p1", code: "licence", version: 1, licenceXof: 0, maintenanceXof: 0, maintenancePeriodMonths: 12, effectiveFrom: "2026-11-29", retiredAt: null },
+  billingOverrides: [],
+  subscriptions: [],
+  annualInvoices: [],
+  billingAlerts: [],
+  emailLog: [],
+};
+
 const repository = createLocalV2Repository();
+writeFileSync(store, JSON.stringify(fixture), "utf8");
 
 const invoiceInput = {
   schoolId,
@@ -26,7 +63,7 @@ const invoiceInput = {
 };
 
 beforeAll(() => {
-  writeFileSync(store, fixture, "utf8");
+  writeFileSync(store, JSON.stringify(fixture), "utf8");
 });
 
 describe("appendAudit", () => {
@@ -92,14 +129,26 @@ describe("repository annuel V2.1", () => {
     expect(await repository.recordBillingAlert(input)).toBe(false);
   });
 
-  it("expose l'effectif fictif de l'école de démonstration V2.1", async () => {
-    expect(await repository.countActiveStudents("11111111-1111-4111-8111-111111111111")).toBe(152);
+  it("compte uniquement les élèves actifs de l'école", async () => {
+    expect(await repository.countActiveStudents(schoolId)).toBe(2);
   });
 
-  it("expose la facture annuelle figée de la démo", async () => {
-    const snapshot = await repository.getV2Snapshot("11111111-1111-4111-8111-111111111111");
-    expect(snapshot.subscription?.billedStudents).toBe(200);
-    expect(snapshot.subscription?.billedAmountXof).toBe(90_000);
-    expect(snapshot.annualInvoices?.[0]?.amountXof).toBe(90_000);
+  it("expose l'abonnement et la facture enregistrés", async () => {
+    await repository.upsertSubscription({
+      schoolId,
+      academicYearId: null,
+      academicYearLabel: "2026-2027",
+      status: "active",
+      trialEndsAt: null,
+      periodStart: "2026-09-01",
+      periodEnd: "2027-08-31",
+      billedStudents: 150,
+      billedAmountXof: 75_000,
+    });
+    await repository.createAnnualInvoice(invoiceInput);
+    const snapshot = await repository.getV2Snapshot(schoolId);
+    expect(snapshot.subscription?.billedStudents).toBe(150);
+    expect(snapshot.subscription?.billedAmountXof).toBe(75_000);
+    expect(snapshot.annualInvoices?.[0]?.amountXof).toBe(75_000);
   });
 });

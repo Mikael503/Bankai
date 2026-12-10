@@ -28,9 +28,6 @@ export interface School {
   trialEndsAt: string | null;
   settings: SchoolSettings;
   createdAt: string;
-  isDemo?: boolean;
-  /** Effectif fictif d'une école de démonstration, sans créer des centaines d'élèves. */
-  demoStudentCount?: number;
   /** Champs de l'inscription libre et de la licence (optionnels pour les anciennes données). */
   whatsappPhoneE164?: string | null;
   directorName?: string | null;
@@ -183,7 +180,6 @@ export interface Session {
   fullName: string;
   role: Role | "platform_admin";
   schoolId: ID | null;
-  isDemo: boolean;
 }
 
 export interface ImportRow {
@@ -263,12 +259,11 @@ export type GlobalAction =
   | { type: "setPlatformAdmin"; userId: ID; email: string };
 
 export interface AppRepository {
-  isDemo(): boolean;
   getSession(): Promise<Session | null>;
   signIn(email: string, password: string): Promise<Session>;
   signOut(): Promise<void>;
   getAdminSnapshot(): Promise<AdminSnapshot>;
   getSnapshot(schoolId: ID): Promise<SchoolSnapshot>;
-  apply(schoolId: ID, userId: ID, action: DomainAction): Promise<void>;
+  apply(schoolId: ID, userId: ID, action: DomainAction): Promise<ID | null>;
   applyGlobal(userId: ID, action: GlobalAction): Promise<void>;
 }

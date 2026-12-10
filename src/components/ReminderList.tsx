@@ -17,16 +17,14 @@ interface PendingReminder {
 export function ReminderList({
   candidates,
   pendingReminders,
-  demo,
 }: {
   candidates: ReminderCandidate[];
   pendingReminders: PendingReminder[];
-  demo: boolean;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const provider = new WhatsAppLinkProvider(!demo);
+  const provider = new WhatsAppLinkProvider(true);
 
   function open(candidate: ReminderCandidate) {
     if (!candidate.messageText) return;

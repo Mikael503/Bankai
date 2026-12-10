@@ -1,7 +1,6 @@
 import { PageHeader } from "@/components/PageHeader";
 import { ConsentForm, type ConsentRow } from "@/components/v2/ConsentForm";
 import { formatFrenchDateTime } from "@/lib/ui";
-import { isDemoMode } from "@/lib/repository";
 import { getV2Repository } from "@/lib/v2/repository";
 import { getSchoolData } from "@/lib/server/queries";
 
@@ -34,7 +33,6 @@ export default async function ConsentementsPage() {
 
   const history = [...v2.consentEvents].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const profiles = new Map(snapshot.profiles.map((item) => [item.id, item.fullName]));
-  const demoMode = isDemoMode();
 
   return (
     <>
@@ -79,11 +77,6 @@ export default async function ConsentementsPage() {
               );
             })}
           </ul>
-        )}
-        {demoMode && (
-          <p className="mt-3 text-xs text-ink-muted">
-            Mode démonstration : les modifications restent locales et aucun message n&apos;est envoyé.
-          </p>
         )}
       </section>
     </>

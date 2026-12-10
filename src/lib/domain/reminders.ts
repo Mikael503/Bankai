@@ -138,6 +138,7 @@ export function buildReceiptMessage(
   amountXof: number,
   today: Date = new Date(),
   timeZone = "Africa/Porto-Novo",
+  receiptUrl = "",
 ): string {
   const installments = snapshot.installments.filter((item) => item.studentId === student.id);
   const payments = [
@@ -154,7 +155,7 @@ export function buildReceiptMessage(
     timeZone,
   );
 
-  return renderMessage(snapshot.school.settings.templates.receipt, {
+  const message = renderMessage(snapshot.school.settings.templates.receipt, {
     parent: primaryGuardian(snapshot.guardians, student.id)?.fullName ?? "Parent",
     eleve: `${student.firstName} ${student.lastName}`,
     classe: snapshot.classes.find((item) => item.id === student.classId)?.name ?? "",
@@ -163,7 +164,14 @@ export function buildReceiptMessage(
     ecole: snapshot.school.name,
     date: paidAt,
     solde: balance.balanceXof,
+    lien: receiptUrl,
   });
+
+  // Un modèle personnalisé sans {lien} ne doit pas priver le parent du reçu.
+  if (receiptUrl && !message.includes(receiptUrl)) {
+    return `${message}\nReçu : ${receiptUrl}`;
+  }
+  return message;
 }
 
 export function whatsappUrl(phoneE164: string, message: string): string {

@@ -3,7 +3,6 @@ import { PageHeader } from "@/components/PageHeader";
 import { ReminderList } from "@/components/ReminderList";
 import { dateInTimeZone } from "@/lib/domain/dates";
 import { getReminderCandidates } from "@/lib/domain/reminders";
-import { isDemoMode } from "@/lib/repository";
 import { getSchoolData } from "@/lib/server/queries";
 import { readV2Config } from "@/lib/v2/config";
 import { droitsParStatut, effectiveStatus } from "@/lib/v2/status-rights";
@@ -65,7 +64,7 @@ export default async function RemindersPage() {
   return (
     <>
       <PageHeader title="Rappels du jour" subtitle={`Messages prêts à envoyer · ${today}`} />
-      <ReminderList candidates={candidates} pendingReminders={pendingReminders} demo={isDemoMode()} />
+      <ReminderList candidates={candidates} pendingReminders={pendingReminders} />
       <p className="mt-4 text-xs text-ink-muted">
         Le lien WhatsApp manuel reste disponible même lorsque l&apos;envoi automatique est coupé. La confirmation reste manuelle ici.
       </p>

@@ -33,26 +33,18 @@ curl -X GET "https://VOTRE-DOMAINE/api/cron/daily" \
 ```
 
 3. L'appel est idempotent : il reconstruit les candidats manquants, purge les données expirées puis décharge la file. La réponse JSON indique `planned`, `dispatched` et `purged`. Une exécution en doublon n'envoie pas deux fois le même message.
-4. En mode démo local, le même appel fonctionne avec le serveur de développement et l'adaptateur `mock` : aucun réseau n'est utilisé. Le planificateur n'envoie rien hors `PRODUCTION_SENDING=true` ou numéro listé dans `ALLOWED_TEST_NUMBERS`.
+4. En développement, le même appel utilise l'adaptateur `mock` : aucun réseau n'est utilisé. Le planificateur n'envoie rien hors `PRODUCTION_SENDING=true` ou numéro listé dans `ALLOWED_TEST_NUMBERS`.
 
 ## Restaurer une sauvegarde
 
-1. **Démo locale** : arrêtez le serveur, recopiez le fichier `data/demo-store.json` sauvegardé, puis relancez `npm run dev`. `npm run seed:demo` écrase ce fichier : ne l'utilisez pas pendant une restauration.
-2. **Production Supabase** : utilisez la restauration « point dans le temps » (PITR) du projet ou importez un dump `pg_dump` dans un nouveau projet, puis vérifiez les tables V2 (`outbox_messages`, `message_events`, `consent_events`, `subscription_invoices`).
-3. Appliquez toutes les migrations dans l'ordre après la restauration : `0001_initial.sql`, `0002_rls.sql`, `0003_data_functions.sql`, `0004_v2.sql`, `0005_retention.sql`, `0006_grants.sql`, `0007_v2_1.sql`, `0008_licence.sql`.
-4. Vérifiez que les secrets (CRON_SECRET, webhooks, service_role) sont ceux attendus, que l'interrupteur général reste désactivé, puis testez un envoi avec un seul numéro de `ALLOWED_TEST_NUMBERS` avant toute reprise.
-5. La purge quotidienne conserve 90 jours de messages/événements et 24 mois de consentements (variables `RETENTION_EVENTS_DAYS`, `RETENTION_CONSENT_MONTHS`). Une restauration plus ancienne peut donc faire réapparaître des événements déjà purgés.
+1. **Production Supabase** : utilisez la restauration « point dans le temps » (PITR) du projet ou importez un dump `pg_dump` dans un nouveau projet, puis vérifiez les tables V2 (`outbox_messages`, `message_events`, `consent_events`, `subscription_invoices`).
+2. Appliquez toutes les migrations dans l'ordre après la restauration : `0001_initial.sql`, `0002_rls.sql`, `0003_data_functions.sql`, `0004_v2.sql`, `0005_retention.sql`, `0006_grants.sql`, `0007_v2_1.sql`, `0008_licence.sql`, `0009_recus.sql`.
+3. Vérifiez que les secrets (CRON_SECRET, webhooks, service_role) sont ceux attendus, que l'interrupteur général reste désactivé, puis testez un envoi avec un seul numéro de `ALLOWED_TEST_NUMBERS` avant toute reprise.
+4. La purge quotidienne conserve 90 jours de messages/événements et 24 mois de consentements (variables `RETENTION_EVENTS_DAYS`, `RETENTION_CONSENT_MONTHS`). Une restauration plus ancienne peut donc faire réapparaître des événements déjà purgés.
 
 ## Exporter ou supprimer une école
 
-1. Démo locale :
-
-```bash
-npm run export:school -- ID_DE_L_ECOLE
-npm run delete:school -- ID_DE_L_ECOLE
-```
-
-2. Production Supabase (réservé aux administrateurs de la plateforme) :
+1. Production Supabase (réservé aux administrateurs de la plateforme) :
 
 ```sql
 select public.export_school_data('UUID_DE_L_ECOLE');

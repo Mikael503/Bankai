@@ -2,7 +2,6 @@ import { PageHeader } from "@/components/PageHeader";
 import { PaymentForm } from "@/components/PaymentForm";
 import { buildStudentRows } from "@/lib/domain/report";
 import { dateInTimeZone } from "@/lib/domain/dates";
-import { isDemoMode } from "@/lib/repository";
 import { getSchoolData } from "@/lib/server/queries";
 
 export default async function NewPaymentPage({
@@ -26,7 +25,6 @@ export default async function NewPaymentPage({
           status: row.balance.status,
         }))}
         today={dateInTimeZone(new Date(), "Africa/Porto-Novo")}
-        demo={isDemoMode()}
         initialStudentId={studentId}
       />
     </>

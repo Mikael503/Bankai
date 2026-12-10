@@ -1,9 +1,9 @@
 # PLAN — V1 « Suivi des frais de scolarité »
 
-> Décision validée : démo 100 % locale (aucune clé Supabase requise pour l'essayer).
+> Décision initiale (remplacée) : démo 100 % locale. Depuis la V2.3, l'application fonctionne **uniquement avec Supabase** ; le mode démo local a été retiré (voir `DECISIONS.md`).
 
 ## Principle directeur
-Un seul contrat de données (`AppRepository`) avec deux implémentations : `LocalRepository` (démo, fichier JSON local) et `SupabaseRepository` (production, RLS). Les calculs financiers et les règles de rappel sont des fonctions pures testées avec Vitest. Toute écriture passe par une Server Action zod + audit_log.
+Un seul contrat de données (`AppRepository`) avec deux implémentations : `LocalRepository` (double de test, fichier JSON temporaire) et `SupabaseRepository` (production, RLS). Seule l'implémentation Supabase est branchée sur l'interface. Les calculs financiers et les règles de rappel sont des fonctions pures testées avec Vitest. Toute écriture passe par une Server Action zod + audit_log.
 
 ## Jalons
 
@@ -49,7 +49,7 @@ Un seul contrat de données (`AppRepository`) avec deux implémentations : `Loca
 - [x] 4 modèles avec variables, édition réservée directeur.
 - [x] `MessageProvider` + `WhatsAppLinkProvider` ; `wa.me` encodé ; confirmation « Envoyé ».
 - [x] Consentement manquant -> aucun rappel proposé ; montant nul -> aucun rappel.
-- [x] Mode démo : lien désactivé + message explicite.
+- [x] Lien WhatsApp : ouverture directe, aucun envoi serveur en V1.
 - [x] Tests : règles de rappel, rendu des modèles, filtrage consentement.
 - [x] Vérification + commit.
 
@@ -59,13 +59,12 @@ Un seul contrat de données (`AppRepository`) avec deux implémentations : `Loca
 - [x] Tests : agrégats.
 - [x] Vérification + commit.
 
-### Jalon 8 — Mode démo, finitions, README, déploiement
-- [x] `npm run seed:demo` : école fictive, 3 classes, ~40 élèves, numéros fictifs, bandeau DÉMO.
-- [x] `export:school` / `delete:school`.
+### Jalon 8 — Finitions, README, déploiement
+- [x] Jeu de démonstration local (retiré en V2.3 au profit du mode Supabase uniquement).
 - [x] README, AGENTS.md, DECISIONS.md, .env.example.
 - [x] Vérification finale + commit + résumé.
 
 ## Commandes
-`npm run dev`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run seed:demo`.
+`npm run dev`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 
-Vérification finale V1 : lint, typecheck, 49 tests Vitest et build de production passent.
+Vérification finale : lint, typecheck, tests Vitest et build de production passent.

@@ -11,7 +11,7 @@ Suivi des frais de scolarité V1 pour écoles privées du Bénin, étendu en V2 
 - Écritures V2 : point d'entrée unique `submitV2Action` (`src/lib/server/v2-actions.ts`), zod, session, rôle, repository, audit. Aucune écriture V2 directe depuis un composant.
 - Aucun paiement supprimé : annulation avec motif et trace dans `audit_log`.
 - Aucun secret côté client. Les numéros de téléphone, les corps de message et les secrets ne sont jamais journalisés en clair : utiliser `src/lib/logger.ts` (`redact`, `logStructured`).
-- Deux implémentations de `AppRepository` : locale (démo) et Supabase (production avec RLS). `V2Repository` suit le même choix via `getV2Repository()`.
+- Deux implémentations de `AppRepository` : locale (double de test) et Supabase (production avec RLS). `V2Repository` suit le même choix via `getV2Repository()`, qui pointe toujours sur Supabase hors tests.
 - Adaptateurs `mock` par défaut (`PRODUCTION_SENDING=false`) ; aucun envoi réel hors `ALLOWED_TEST_NUMBERS`, aucun paiement réel hors passerelle explicitement configurée.
 - Un nouvel objet base de données V2 impose une migration numérotée dans `supabase/migrations/` et la mise à jour de `export_school_data`/`delete_school_data`.
 
@@ -20,7 +20,6 @@ Suivi des frais de scolarité V1 pour écoles privées du Bénin, étendu en V2 
 - `npm test` — tests Vitest
 - `npm run typecheck` — TypeScript
 - `npm run lint` — ESLint
-- `npm run seed:demo` — données de démo locales
 - `npm run build` — build de production
 
 ## Avant de livrer

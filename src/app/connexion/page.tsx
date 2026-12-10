@@ -5,10 +5,8 @@ import Link from "next/link";
 import { signInAction } from "@/lib/server/actions";
 
 export default function LoginPage() {
-  const demo =
-    process.env.NEXT_PUBLIC_DEMO_MODE === "1" || !process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const [email, setEmail] = useState(demo ? "directeur@demo.local" : "");
-  const [password, setPassword] = useState(demo ? "demo1234" : "");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -95,15 +93,10 @@ export default function LoginPage() {
             </Link>
           </div>
         </form>
-        {demo ? (
-          <p className="mt-5 rounded-xl bg-brand-50 p-3 text-xs text-ink-muted">
-            Mode démo : identifiants pré-remplis. Aucun compte Supabase n&apos;est nécessaire.
-          </p>
-        ) : (
-          <p className="mt-5 rounded-xl bg-brand-50 p-3 text-xs text-ink-muted">
-            Connectez-vous avec le compte créé dans Supabase Auth. Les identifiants de démo ne fonctionnent pas dans cet environnement.
-          </p>
-        )}
+        <p className="mt-5 rounded-xl bg-brand-50 p-3 text-xs text-ink-muted">
+          Connectez-vous avec le compte de votre école. Si vous n&apos;avez pas encore
+          d&apos;accès, demandez au directeur de vous créer un compte.
+        </p>
       </section>
     </div>
   );

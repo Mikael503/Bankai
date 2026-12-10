@@ -2,12 +2,13 @@ import { randomUUID } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { loadDatabase, saveDatabase } from "@/lib/repository/local";
 import { createSupabaseRepository } from "@/lib/repository/supabase";
-import { isDemoMode } from "@/lib/repository";
+
 import type { Database } from "@/lib/repository/database";
 import type { SchoolSnapshot } from "@/lib/types";
 import { readAnnualConfig } from "./annual-config";
 import { academicYearLabel } from "./annual-pricing";
 import { defaultPricePlan } from "./licence";
+import { RECEIPT_NUMBER_PREFIX, receiptNumber, receiptToken } from "./receipt";
 import {
   defaultMessagingSettings,
   defaultPlatformSettings,
@@ -22,7 +23,9 @@ import {
   type MessageTemplate,
   type MessagingSettings,
   type OutboxMessage,
+  type PaymentReceipt,
   type PricePlan,
+  type PublicReceipt,
   type SchoolBillingOverride,
   type Subscription,
   type SubscriptionInvoice,
@@ -47,6 +50,7 @@ function normalize(db: Database): Database {
   db.billingAlerts ??= [];
   db.pricePlans ??= [];
   db.emailLog ??= [];
+  db.paymentReceipts ??= [];
   return db;
 }
 
@@ -59,7 +63,7 @@ export function normalizeAuditUserId(userId: string): string | null {
   return userId === "system" ? null : userId;
 }
 
-/** Magasin local de démonstration : aucune clé requise, aucun réseau. */
+/** Magasin local (tests) : aucune clé requise, aucun réseau. */
 export function createLocalV2Repository(): V2Repository {
   function mutate<T>(change: (db: Database) => T): T {
     const db = normalize(loadDatabase());
@@ -109,11 +113,14 @@ export function createLocalV2Repository(): V2Repository {
     async insertOutbox(message) {
       return mutate((db) => {
         // Double barrière : même en cas d'appel direct, une école en essai ou
-        // en lecture seule ne peut pas alimenter la file d'envoi.
+        // en lecture seule ne peut pas alimenter la file d'envoi. Seuls les
+        // reçus transactionnels échappent à la restriction d'essai.
         const school = db.schools.find((item) => item.id === message.schoolId);
-        if (!school || school.subscriptionStatus === "trial" || school.subscriptionStatus === "suspended") {
-          return false;
-        }
+        if (!school) return false;
+        const blocked =
+          school.subscriptionStatus === "suspended"
+          || (school.subscriptionStatus === "trial" && message.ruleKey !== "receipt");
+        if (blocked) return false;
         const duplicate = db.outbox!.some(
           (item) =>
             item.schoolId === message.schoolId
@@ -496,8 +503,6 @@ export function createLocalV2Repository(): V2Repository {
 
     async countActiveStudents(schoolId) {
       const db = normalize(loadDatabase());
-      const school = db.schools.find((item) => item.id === schoolId);
-      if (school?.demoStudentCount !== undefined) return school.demoStudentCount;
       return db.students.filter(
         (item) => item.schoolId === schoolId && item.status === "active",
       ).length;
@@ -608,6 +613,43 @@ export function createLocalV2Repository(): V2Repository {
       const db = normalize(loadDatabase());
       return structuredClone(db.emailLog!.filter((item) => item.schoolId === schoolId));
     },
+
+    async ensurePaymentReceipt({ schoolId, paymentId, year }) {
+      return mutate((db) => {
+        const existing = db.paymentReceipts!.find((item) => item.paymentId === paymentId);
+        if (existing) return existing.schoolId === schoolId ? structuredClone(existing) : null;
+        const payment = db.payments.find(
+          (item) => item.id === paymentId && item.schoolId === schoolId,
+        );
+        if (!payment) return null;
+        const prefix = `${RECEIPT_NUMBER_PREFIX}-${year}-`;
+        const sequence = db.paymentReceipts!.filter(
+          (item) => item.schoolId === schoolId && item.number.startsWith(prefix),
+        ).length + 1;
+        const entry: PaymentReceipt = {
+          id: randomUUID(),
+          schoolId,
+          paymentId,
+          token: receiptToken(),
+          number: receiptNumber(year, sequence),
+          createdAt: now(),
+        };
+        db.paymentReceipts!.push(entry);
+        return structuredClone(entry);
+      });
+    },
+
+    async getPublicReceipt(token) {
+      const db = normalize(loadDatabase());
+      return buildLocalPublicReceipt(db, token);
+    },
+
+    async listPaymentReceipts(schoolId) {
+      const db = normalize(loadDatabase());
+      return structuredClone(
+        db.paymentReceipts!.filter((item) => item.schoolId === schoolId),
+      );
+    },
   };
 }
 
@@ -615,6 +657,49 @@ export function createLocalV2Repository(): V2Repository {
 async function createLocalRepositorySnapshot(schoolId: string): Promise<SchoolSnapshot> {
   const { createLocalRepository } = await import("@/lib/repository/local");
   return createLocalRepository().getSnapshot(schoolId);
+}
+
+/** Assemble le reçu public depuis le magasin local, sans exposer le reste de l'école. */
+function buildLocalPublicReceipt(db: Database, token: string): PublicReceipt | null {
+  const receipt = db.paymentReceipts!.find((item) => item.token === token);
+  if (!receipt) return null;
+  const payment = db.payments.find((item) => item.id === receipt.paymentId);
+  if (!payment) return null;
+  const student = db.students.find((item) => item.id === payment.studentId);
+  if (!student) return null;
+  const school = db.schools.find((item) => item.id === receipt.schoolId);
+  if (!school) return null;
+  const schoolClass = db.classes.find((item) => item.id === student.classId);
+
+  return {
+    receipt: structuredClone(receipt),
+    school: {
+      name: school.name,
+      city: school.city,
+      phone: school.phone,
+      directorName: school.directorName ?? null,
+    },
+    student: { firstName: student.firstName, lastName: student.lastName },
+    className: schoolClass?.name ?? "",
+    payment: {
+      amountXof: payment.amountXof,
+      paidAt: payment.paidAt,
+      method: payment.method,
+      reference: payment.reference,
+      status: payment.status,
+    },
+    balanceInput: {
+      installments: db.installments
+        .filter((item) => item.studentId === student.id)
+        .map((item) => ({ amountXof: item.amountXof, dueDate: item.dueDate })),
+      adjustments: db.adjustments
+        .filter((item) => item.studentId === student.id)
+        .map((item) => ({ amountXof: item.amountXof })),
+      payments: db.payments
+        .filter((item) => item.studentId === student.id)
+        .map((item) => ({ amountXof: item.amountXof, status: item.status })),
+    },
+  };
 }
 
 function serviceClient(): SupabaseClient {
@@ -810,6 +895,17 @@ function emailLogRow(row: Row): EmailLogEntry {
   };
 }
 
+function receiptRow(row: Row): PaymentReceipt {
+  return {
+    id: str(row, "id"),
+    schoolId: str(row, "school_id"),
+    paymentId: str(row, "payment_id"),
+    token: str(row, "token"),
+    number: str(row, "number"),
+    createdAt: str(row, "created_at"),
+  };
+}
+
 function alertRow(row: Row): BillingAlert {
   return {
     id: str(row, "id"),
@@ -935,14 +1031,14 @@ export function createSupabaseV2Repository(): V2Repository {
     async insertOutbox(message) {
       const db = serviceClient();
       // Double barrière avec le trigger SQL : l'essai et la lecture seule
-      // n'alimentent jamais la file d'envoi.
+      // n'alimentent jamais la file d'envoi, sauf les reçus transactionnels.
       const school = await db
         .from("schools")
         .select("subscription_status")
         .eq("id", message.schoolId)
         .maybeSingle();
       const status = school.data?.subscription_status;
-      if (status === "trial" || status === "suspended") return false;
+      if (status === "suspended" || (status === "trial" && message.ruleKey !== "receipt")) return false;
       const { data, error } = await db
         .from("outbox_messages")
         .upsert(
@@ -1632,13 +1728,164 @@ export function createSupabaseV2Repository(): V2Repository {
       if (error) throw error;
       return (data ?? []).map((row) => emailLogRow(row as Row));
     },
+
+    async ensurePaymentReceipt({ schoolId, paymentId, year }) {
+      const db = serviceClient();
+      const existing = await db
+        .from("payment_receipts")
+        .select("*")
+        .eq("payment_id", paymentId)
+        .maybeSingle();
+      if (existing.error) throw existing.error;
+      if (existing.data) {
+        const receipt = receiptRow(existing.data as Row);
+        return receipt.schoolId === schoolId ? receipt : null;
+      }
+
+      const prefix = `${RECEIPT_NUMBER_PREFIX}-${year}-`;
+      const payment = await db
+        .from("payments")
+        .select("id")
+        .eq("id", paymentId)
+        .eq("school_id", schoolId)
+        .maybeSingle();
+      if (payment.error) throw payment.error;
+      if (!payment.data) return null;
+
+      const count = await db
+        .from("payment_receipts")
+        .select("id", { count: "exact", head: true })
+        .eq("school_id", schoolId)
+        .like("number", `${prefix}%`);
+      if (count.error) throw count.error;
+
+      // Deux enregistrements simultanés peuvent viser le même numéro :
+      // la contrainte unique tranche, on réessaie avec le numéro suivant.
+      for (let attempt = 0; attempt < 5; attempt += 1) {
+        const sequence = (count.count ?? 0) + 1 + attempt;
+        const inserted = await db
+          .from("payment_receipts")
+          .insert({
+            school_id: schoolId,
+            payment_id: paymentId,
+            token: receiptToken(),
+            number: receiptNumber(year, sequence),
+          })
+          .select("*")
+          .maybeSingle();
+        if (!inserted.error && inserted.data) return receiptRow(inserted.data as Row);
+        if (inserted.error && inserted.error.code !== "23505") throw inserted.error;
+        if (inserted.error) {
+          // Course entre deux créations : le reçu du paiement existe peut-être déjà.
+          const retry = await db
+            .from("payment_receipts")
+            .select("*")
+            .eq("payment_id", paymentId)
+            .maybeSingle();
+          if (retry.data) return receiptRow(retry.data as Row);
+        }
+      }
+      return null;
+    },
+
+    async getPublicReceipt(token) {
+      const db = serviceClient();
+      const receiptResult = await db
+        .from("payment_receipts")
+        .select("*")
+        .eq("token", token)
+        .maybeSingle();
+      if (receiptResult.error) throw receiptResult.error;
+      if (!receiptResult.data) return null;
+      const receipt = receiptRow(receiptResult.data as Row);
+
+      const paymentResult = await db
+        .from("payments")
+        .select("*")
+        .eq("id", receipt.paymentId)
+        .maybeSingle();
+      if (paymentResult.error) throw paymentResult.error;
+      if (!paymentResult.data) return null;
+      const payment = paymentResult.data as Row;
+
+      const studentResult = await db
+        .from("students")
+        .select("*")
+        .eq("id", str(payment, "student_id"))
+        .maybeSingle();
+      if (studentResult.error) throw studentResult.error;
+      if (!studentResult.data) return null;
+      const student = studentResult.data as Row;
+
+      const schoolResult = await db
+        .from("schools")
+        .select("*")
+        .eq("id", receipt.schoolId)
+        .maybeSingle();
+      if (schoolResult.error) throw schoolResult.error;
+      if (!schoolResult.data) return null;
+      const school = schoolResult.data as Row;
+
+      const [classResult, installments, adjustments, payments] = await Promise.all([
+        db.from("classes").select("name").eq("id", str(student, "class_id")).maybeSingle(),
+        db.from("installments").select("amount_xof, due_date").eq("student_id", str(student, "id")),
+        db.from("adjustments").select("amount_xof").eq("student_id", str(student, "id")),
+        db.from("payments").select("amount_xof, status").eq("student_id", str(student, "id")),
+      ]);
+
+      return {
+        receipt,
+        school: {
+          name: str(school, "name"),
+          city: str(school, "city"),
+          phone: str(school, "phone"),
+          directorName: school.director_name ? String(school.director_name) : null,
+        },
+        student: {
+          firstName: str(student, "first_name"),
+          lastName: str(student, "last_name"),
+        },
+        className: classResult.data ? String((classResult.data as Row).name ?? "") : "",
+        payment: {
+          amountXof: Number(payment.amount_xof ?? 0),
+          paidAt: str(payment, "paid_at").slice(0, 10),
+          method: str(payment, "method"),
+          reference: payment.reference ? String(payment.reference) : null,
+          status: str(payment, "status"),
+        },
+        balanceInput: {
+          installments: (installments.data ?? []).map((row) => ({
+            amountXof: Number((row as Row).amount_xof ?? 0),
+            dueDate: str(row as Row, "due_date").slice(0, 10),
+          })),
+          adjustments: (adjustments.data ?? []).map((row) => ({
+            amountXof: Number((row as Row).amount_xof ?? 0),
+          })),
+          payments: (payments.data ?? []).map((row) => ({
+            amountXof: Number((row as Row).amount_xof ?? 0),
+            status: str(row as Row, "status"),
+          })),
+        },
+      };
+    },
+
+    async listPaymentReceipts(schoolId) {
+      const db = serviceClient();
+      const { data, error } = await db
+        .from("payment_receipts")
+        .select("*")
+        .eq("school_id", schoolId)
+        .throwOnError();
+      if (error) throw error;
+      return (data ?? []).map((row) => receiptRow(row as Row));
+    },
   };
 }
 
 let cached: V2Repository | null = null;
 
-/** Sélectionne l'implémentation V2 selon le mode démo. */
+/** Implémentation V2 Supabase (seule active en production). */
 export function getV2Repository(): V2Repository {
-  if (!cached) cached = isDemoMode() ? createLocalV2Repository() : createSupabaseV2Repository();
+  if (!cached) cached = createSupabaseV2Repository();
   return cached;
 }

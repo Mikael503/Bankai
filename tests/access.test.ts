@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { canAccessSchool, canPerformAction } from "@/lib/domain/access";
 import type { Session } from "@/lib/types";
 
-const director: Session = { userId: "u1", email: "d@demo.local", fullName: "Directeur", role: "director", schoolId: "s1", isDemo: false };
+const director: Session = { userId: "u1", email: "d@demo.local", fullName: "Directeur", role: "director", schoolId: "s1" };
 const secretary: Session = { ...director, userId: "u2", role: "secretary" };
 const admin: Session = { ...director, userId: "u3", role: "platform_admin", schoolId: null };
 const other: Session = { ...director, userId: "u4", schoolId: "s2" };

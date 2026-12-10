@@ -12,7 +12,7 @@ export class WhatsAppLinkProvider implements MessageProvider {
 
   open({ phoneE164, message }: { phoneE164: string | null; message: string }): OpenResult {
     if (!this.enabled) {
-      return { ok: false, reason: "Ouverture de WhatsApp désactivée en mode démo (données fictives)." };
+      return { ok: false, reason: "Ouverture de WhatsApp désactivée." };
     }
     if (!phoneE164) {
       return { ok: false, reason: "Numéro invalide ou consentement manquant." };

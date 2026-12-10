@@ -30,11 +30,7 @@ import type {
 import type { Database } from "./database";
 
 function storePath(): string {
-  return resolve(process.env.DEMO_STORE_PATH || "./data/demo-store.json");
-}
-
-function fixturePath(): string {
-  return resolve("./src/demo/demo-seed.json");
+  return resolve(process.env.DEMO_STORE_PATH || "./data/store.json");
 }
 
 function parseJson(content: string): Database {
@@ -49,7 +45,7 @@ export function loadDatabase(): Database {
   try {
     return readDatabase();
   } catch {
-    return parseJson(readFileSync(fixturePath(), "utf8"));
+    return { schools: [], profiles: [], platformAdmins: [], academicYears: [], classes: [], students: [], guardians: [], feeItems: [], installments: [], adjustments: [], payments: [], reminders: [], auditLog: [], session: null };
   }
 }
 
@@ -108,7 +104,7 @@ function buildGuardians(
   });
 }
 
-function applyDomainAction(database: Database, schoolId: ID, userId: ID, action: DomainAction): void {
+function applyDomainAction(database: Database, schoolId: ID, userId: ID, action: DomainAction): ID | null {
   const now = new Date().toISOString();
   const today = dateInTimeZone(new Date(), process.env.APP_TIMEZONE || "Africa/Porto-Novo");
 
@@ -272,7 +268,7 @@ function applyDomainAction(database: Database, schoolId: ID, userId: ID, action:
         amountXof: item.amountXof,
         method: item.method,
       });
-      break;
+      return item.id;
     }
     case "reversePayment": {
       const item = database.payments.find((payment) => payment.id === action.paymentId && payment.schoolId === schoolId);
@@ -330,6 +326,7 @@ function applyDomainAction(database: Database, schoolId: ID, userId: ID, action:
       break;
     }
   }
+  return null;
 }
 
 function applyGlobalAction(database: Database, userId: ID, action: GlobalAction): void {
@@ -379,12 +376,11 @@ function applyGlobalAction(database: Database, userId: ID, action: GlobalAction)
 
 export function createLocalRepository(): AppRepository {
   return {
-    isDemo: () => true,
     async getSession() {
       return loadDatabase().session ?? null;
     },
     async signIn(email, password) {
-      if (password.trim().length < 4) throw new Error("Mot de passe trop court (4 caractères minimum en démo).");
+      if (password.trim().length < 4) throw new Error("Mot de passe trop court (4 caractères minimum).");
       const database = loadDatabase();
       const profile = database.profiles.find((item) => item.email.toLowerCase() === email.trim().toLowerCase());
       if (!profile) throw new Error("Adresse e-mail inconnue.");
@@ -394,7 +390,6 @@ export function createLocalRepository(): AppRepository {
         fullName: profile.fullName,
         role: profile.role,
         schoolId: profile.schoolId,
-        isDemo: true,
       };
       database.session = session;
       persist(database);
@@ -435,8 +430,9 @@ export function createLocalRepository(): AppRepository {
     },
     async apply(schoolId, userId, action: Action) {
       const database = loadDatabase();
-      applyDomainAction(database, schoolId, userId, action);
+      const createdId = applyDomainAction(database, schoolId, userId, action);
       persist(database);
+      return createdId;
     },
     async applyGlobal(userId, action: GlobalAction) {
       const database = loadDatabase();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getReminderCandidates, whatsappUrl } from "@/lib/domain/reminders";
+import { buildReceiptMessage, getReminderCandidates, whatsappUrl } from "@/lib/domain/reminders";
 import { makeSnapshot, TODAY } from "./helpers";
 
 describe("règles de rappel", () => {
@@ -54,5 +54,29 @@ describe("règles de rappel", () => {
 
   it("n'ouvre pas de lien WhatsApp sans numéro", () => {
     expect(whatsappUrl("+2290196123456", "Bonjour").startsWith("https://wa.me/2290196123456?text=")).toBe(true);
+  });
+
+  it("ajoute le lien du reçu au message, même avec un modèle sans {lien}", () => {
+    const base = makeSnapshot();
+    const url = "http://localhost:3001/recu/jeton-test";
+    const message = buildReceiptMessage(
+      base,
+      base.students[0],
+      "2026-11-25",
+      20000,
+      TODAY,
+      "Africa/Porto-Novo",
+      url,
+    );
+    expect(message).toContain("20 000 FCFA");
+    expect(message).toContain("Solde restant : 20 000 FCFA");
+    expect(message).toContain(url);
+
+    const settings = structuredClone(base.school.settings);
+    settings.templates.receipt = "École {ecole} : paiement de {montant} FCFA reçu.";
+    const custom = { ...base, school: { ...base.school, settings } };
+    expect(
+      buildReceiptMessage(custom, custom.students[0], "2026-11-25", 20000, TODAY, "Africa/Porto-Novo", url),
+    ).toContain(`Reçu : ${url}`);
   });
 });

@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { getReceiptMessage, submitDomainAction } from "@/lib/server/actions";
+import { submitDomainAction } from "@/lib/server/actions";
 import { WhatsAppLinkProvider } from "@/lib/messaging/WhatsAppLinkProvider";
 import { formatXof } from "@/lib/ui";
 
@@ -17,11 +17,10 @@ interface StudentOption {
 interface Props {
   students: StudentOption[];
   today: string;
-  demo: boolean;
   initialStudentId?: string;
 }
 
-export function PaymentForm({ students, today, demo, initialStudentId }: Props) {
+export function PaymentForm({ students, today, initialStudentId }: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [query, setQuery] = useState("");
@@ -31,13 +30,20 @@ export function PaymentForm({ students, today, demo, initialStudentId }: Props) 
   const [method, setMethod] = useState<"cash" | "mobile_money" | "other">("cash");
   const [reference, setReference] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [receipt, setReceipt] = useState<{ message: string; phoneE164: string | null } | null>(null);
+  const [receipt, setReceipt] = useState<{
+    url: string;
+    number: string;
+    message: string;
+    phoneE164: string | null;
+    sent: boolean;
+    reason?: string;
+  } | null>(null);
 
   const filtered = useMemo(
     () => students.filter((item) => `${item.name} ${item.className}`.toLowerCase().includes(query.toLowerCase())),
     [students, query],
   );
-  const provider = useMemo(() => new WhatsAppLinkProvider(!demo), [demo]);
+  const provider = useMemo(() => new WhatsAppLinkProvider(true), []);
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -59,9 +65,15 @@ export function PaymentForm({ students, today, demo, initialStudentId }: Props) 
         setError(result.error ?? "Erreur lors de l'enregistrement.");
         return;
       }
-      const receiptResult = await getReceiptMessage({ studentId, amountXof: Number(amount), paidAt });
-      if (receiptResult.ok && receiptResult.message) {
-        setReceipt({ message: receiptResult.message, phoneE164: receiptResult.phoneE164 ?? null });
+      if (result.receiptUrl) {
+        setReceipt({
+          url: result.receiptUrl,
+          number: result.receiptNumber ?? "",
+          message: result.receiptMessage ?? "",
+          phoneE164: result.receiptPhone ?? null,
+          sent: Boolean(result.receiptSent),
+          reason: result.receiptReason,
+        });
       }
       setAmount("");
       setReference("");
@@ -136,11 +148,31 @@ export function PaymentForm({ students, today, demo, initialStudentId }: Props) 
     </form>
       {receipt ? (
         <section className="card mt-4" aria-live="polite">
-          <h2 className="font-bold">Reçu prêt à envoyer</h2>
-          <p className="mt-2 rounded-lg bg-brand-50 p-3 text-sm">{receipt.message}</p>
-          <button className="btn-primary mt-3 w-full" onClick={openWhatsapp} type="button">
-            Ouvrir WhatsApp
-          </button>
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2 className="font-bold">Reçu {receipt.number}</h2>
+              <p className="mt-1 text-xs text-ink-muted">
+                {receipt.sent
+                  ? "Envoyé automatiquement au parent sur WhatsApp."
+                  : receipt.reason ?? "Envoi automatique indisponible."}
+              </p>
+            </div>
+            <span
+              className={`badge ${receipt.sent ? "bg-paid-bg text-paid-fg" : "bg-partial-bg text-partial-fg"}`}
+            >
+              {receipt.sent ? "Envoyé" : "À envoyer"}
+            </span>
+          </div>
+          <p className="mt-2 whitespace-pre-line rounded-lg bg-brand-50 p-3 text-sm">{receipt.message}</p>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            <a className="btn-primary text-center" href={receipt.url} target="_blank" rel="noopener noreferrer">
+              Ouvrir le reçu
+            </a>
+            <button className="btn-secondary" onClick={openWhatsapp} type="button">
+              {receipt.sent ? "Renvoyer sur WhatsApp" : "Envoyer sur WhatsApp"}
+            </button>
+          </div>
+          <p className="mt-2 break-all text-xs text-ink-muted">{receipt.url}</p>
         </section>
       ) : null}
     </>

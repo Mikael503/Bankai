@@ -26,6 +26,7 @@ import type {
   MessageTemplate,
   MessagingSettings,
   OutboxMessage,
+  PaymentReceipt,
   PlatformSettings,
   PricePlan,
   RateLimitHit,
@@ -34,7 +35,7 @@ import type {
   SubscriptionInvoice,
 } from "@/lib/v2/types";
 
-/** Shape of the JSON store used by the local demo repository. */
+/** Shape of the JSON store used by the local repository (tests). */
 export interface Database {
   schools: School[];
   profiles: Profile[];
@@ -69,4 +70,6 @@ export interface Database {
   billingAlerts?: BillingAlert[];
   pricePlans?: PricePlan[];
   emailLog?: EmailLogEntry[];
+  /** Reçus de paiement (V2.3) : optionnel pour rester lisible avec les anciennes sauvegardes. */
+  paymentReceipts?: PaymentReceipt[];
 }

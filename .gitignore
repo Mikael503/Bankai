@@ -3,7 +3,7 @@ node_modules
 out
 .env*.local
 !.env.example
-data/demo-store.json
+data/store.json
 *.tsbuildinfo
 .DS_Store
 coverage

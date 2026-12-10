@@ -32,9 +32,9 @@ Variables dans l’ordre : `parent`, `montant`, `eleve`, `classe`, `ecole`
 
 Nom du modèle : `receipt_fr_v1`  
 Catégorie : confirmation de transaction  
-Variables dans l’ordre : `ecole`, `montant`, `date`, `eleve`, `solde`
+Variables dans l’ordre : `ecole`, `montant`, `date`, `eleve`, `solde`, `lien`
 
-> École {ecole} : paiement de {montant} FCFA reçu le {date} pour {eleve}. Solde restant : {solde} FCFA. Merci.
+> École {ecole} : paiement de {montant} FCFA reçu le {date} pour {eleve}. Solde restant : {solde} FCFA. Votre reçu : {lien}. Merci.
 
 ## Règles communes
 

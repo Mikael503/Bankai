@@ -68,7 +68,10 @@ function isDuplicateUserError(message: string): boolean {
 export async function registerSchoolAction(raw: unknown): Promise<RegistrationResult> {
   const parsed = signupSchema.safeParse(raw);
   if (!parsed.success) {
-    return { ok: false, error: SIGNUP_GENERIC_ERROR };
+    // Les messages de validation portent sur la saisie de l'utilisateur
+    // (format du numéro, mot de passe trop court…) et ne révèlent pas
+    // l'existence d'un compte.
+    return { ok: false, error: parsed.error.issues[0]?.message ?? SIGNUP_GENERIC_ERROR };
   }
   const input = parsed.data as SignupInput;
 
@@ -197,8 +200,6 @@ export async function resendConfirmationAction(rawEmail: string): Promise<Regist
 
 /** Réinitialisation du mot de passe : lien envoyé par Supabase Auth. */
 export async function requestPasswordResetAction(rawEmail: string): Promise<RegistrationResult> {
-  return { ok: false, error: "L'inscription libre nécessite Supabase." };
-
   const email = String(rawEmail ?? "").trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return { ok: false, error: "Adresse e-mail invalide." };

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { DashboardPreview } from "@/components/landing/DashboardPreview";
 import { LandingPhoto } from "@/components/landing/LandingPhoto";
+import { legalLinks } from "@/lib/legal";
 
 function LogoMark() {
   return (
@@ -317,10 +318,15 @@ export function LandingPage() {
             Pour les écoles privées du Bénin. Les écrans présentés sur cette page utilisent des données fictives.
           </p>
         </div>
-        <nav className="flex flex-wrap gap-x-2 gap-y-1">
+        <nav className="flex flex-wrap gap-x-2 gap-y-1" aria-label="Liens de pied de page">
           <a href="#fonctions" className="px-3 py-2.5 text-sm font-medium text-ink hover:text-brand-600">Fonctionnalités</a>
           <a href="#tarifs" className="px-3 py-2.5 text-sm font-medium text-ink hover:text-brand-600">Tarifs</a>
           <Link href="/connexion" className="px-3 py-2.5 text-sm font-medium text-ink hover:text-brand-600">Se connecter</Link>
+          {legalLinks.map((link) => (
+            <Link key={link.href} href={link.href} className="px-3 py-2.5 text-sm font-medium text-ink hover:text-brand-600">
+              {link.label}
+            </Link>
+          ))}
         </nav>
       </footer>
     </div>

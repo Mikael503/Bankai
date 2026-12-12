@@ -2,7 +2,10 @@ import Link from "next/link";
 import { SignupForm } from "@/components/SignupForm";
 
 export const metadata = {
-  title: "Créer le compte de mon école — SchoolHub",
+  title: "Créer le compte de mon école",
+  description:
+    "Créez le compte de votre école privée, confirmez votre adresse e-mail et démarrez l'essai gratuit de 30 jours de SchoolHub.",
+  alternates: { canonical: "/inscription" },
 };
 
 export default function SignupPage() {

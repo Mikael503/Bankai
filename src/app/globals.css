@@ -22,6 +22,23 @@ main:has([data-landing]) {
   padding: 0;
 }
 
+/* La page d'accueil publique porte son propre pied de page. */
+body:has([data-landing]) footer[data-legal-footer] {
+  display: none;
+}
+
+/* Le reçu est un document destiné au parent : ni menu de l'école, ni pied de page. */
+body:has([data-receipt]) footer[data-legal-footer],
+body:has([data-receipt]) aside[data-app-sidebar] {
+  display: none;
+}
+
+body:has([data-receipt]) main {
+  max-width: 40rem;
+  margin-inline: auto;
+  padding-bottom: 2.5rem;
+}
+
 @layer components {
   .card {
     @apply rounded-3xl border border-line bg-card p-4 shadow-sm;

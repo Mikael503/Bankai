@@ -3,36 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { NavIcon } from "@/components/nav-icons";
+import { isActiveLink, mainLinks, moreLinks } from "@/components/navigation";
 
-type NavLink = {
-  href: string;
-  label: string;
-  icon: string;
-};
-
-const mainLinks: NavLink[] = [
-  { href: "/", label: "Accueil", icon: "⌂" },
-  { href: "/eleves", label: "Élèves", icon: "☰" },
-  { href: "/paiements/nouveau", label: "Paiement", icon: "+" },
-  { href: "/retards", label: "Retards", icon: "!" },
-  { href: "/rappels", label: "Rappels", icon: "✉" },
-];
-
-const moreLinks: NavLink[] = [
-  { href: "/envois/apercu", label: "Aperçu des envois", icon: "➤" },
-  { href: "/messages", label: "Messages", icon: "◉" },
-  { href: "/consentements", label: "Consentements", icon: "✓" },
-  { href: "/annees-classes", label: "Années et classes", icon: "▤" },
-  { href: "/import", label: "Importer un CSV", icon: "⇧" },
-  { href: "/abonnement", label: "Abonnement", icon: "★" },
-  { href: "/reglages", label: "Réglages", icon: "⚙" },
-];
-
-function isActiveLink(pathname: string, href: string): boolean {
-  if (href === "/") return pathname === "/";
-  return pathname === href || pathname.startsWith(`${href}/`);
-}
-
+/**
+ * Barre de navigation mobile, affichée uniquement sous 768 px : au-delà,
+ * `AppSidebar` prend le relais avec les mêmes entrées.
+ */
 export function BottomNav() {
   const pathname = usePathname();
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -57,7 +34,7 @@ export function BottomNav() {
   return (
     <>
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-card pb-[env(safe-area-inset-bottom)]"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
         aria-label="Navigation principale"
       >
         <ul className="mx-auto flex max-w-2xl">
@@ -68,14 +45,12 @@ export function BottomNav() {
                 <Link
                   href={link.href}
                   aria-current={active ? "page" : undefined}
-                  className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-[10px] font-semibold ${
+                  className={`flex min-h-14 flex-col items-center justify-center gap-1 px-1 text-[10px] font-semibold ${
                     active ? "bg-brand-50 text-brand-600" : "text-ink-muted hover:text-ink"
                   }`}
                 >
-                  <span className="text-lg leading-none" aria-hidden="true">
-                    {link.icon}
-                  </span>
-                  {link.label}
+                  <NavIcon name={link.icon} className="h-5 w-5" />
+                  <span className="leading-none">{link.shortLabel ?? link.label}</span>
                 </Link>
               </li>
             );
@@ -87,12 +62,10 @@ export function BottomNav() {
               onClick={() => setSheetOpen(true)}
               aria-expanded={sheetOpen}
               aria-haspopup="dialog"
-              className="flex min-h-14 w-full flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-ink-muted hover:text-ink"
+              className="flex min-h-14 w-full flex-col items-center justify-center gap-1 text-[10px] font-semibold text-ink-muted hover:text-ink"
             >
-              <span className="text-lg leading-none" aria-hidden="true">
-                ⋯
-              </span>
-              Plus
+              <NavIcon name="more" className="h-5 w-5" />
+              <span className="leading-none">Plus</span>
             </button>
           </li>
         </ul>
@@ -100,7 +73,7 @@ export function BottomNav() {
 
       {sheetOpen ? (
         <div
-          className="fixed inset-0 z-50 bg-black/40"
+          className="fixed inset-0 z-50 bg-black/40 md:hidden"
           onClick={() => setSheetOpen(false)}
           role="presentation"
         >
@@ -139,7 +112,7 @@ export function BottomNav() {
                         active ? "bg-brand-50 text-brand-600" : "bg-card text-ink hover:bg-surface"
                       }`}
                     >
-                      <span aria-hidden="true">{link.icon}</span>
+                      <NavIcon name={link.icon} className="h-[18px] w-[18px] shrink-0" />
                       {link.label}
                     </Link>
                   </li>

@@ -140,6 +140,10 @@ export function SignupForm() {
         />
         <span>
           J&apos;accepte les{" "}
+          <Link className="font-semibold text-brand-600 underline" href="/conditions-generales-de-vente" target="_blank">
+            conditions de vente
+          </Link>
+          , les{" "}
           <Link className="font-semibold text-brand-600 underline" href="/conditions-utilisation" target="_blank">
             conditions d&apos;utilisation
           </Link>{" "}

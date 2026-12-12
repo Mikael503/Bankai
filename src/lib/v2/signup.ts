@@ -47,7 +47,7 @@ export const signupSchema = z.object({
     .min(8, "Le mot de passe doit contenir au moins 8 caractères.")
     .max(200, "Le mot de passe est trop long."),
   acceptedTerms: z.literal(true, {
-    errorMap: () => ({ message: "Vous devez accepter les conditions d'utilisation et la politique de confidentialité." }),
+    errorMap: () => ({ message: "Vous devez accepter les conditions de vente, les conditions d'utilisation et la politique de confidentialité." }),
   }),
   /** Champ piège : vide pour un humain, rempli par les robots. */
   website: z.string().optional().default(""),

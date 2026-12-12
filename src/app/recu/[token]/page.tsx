@@ -8,7 +8,7 @@ import type { PaymentMethod } from "@/lib/types";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Reçu de paiement — SchoolHub",
+  title: "Reçu de paiement",
   robots: { index: false, follow: false },
 };
 
@@ -34,7 +34,7 @@ export default async function PublicReceiptPage({
   const cancelled = receipt.payment.status === "reversed";
 
   return (
-    <article className="mx-auto max-w-xl">
+    <article data-receipt="true" className="mx-auto max-w-xl">
       <header className="rounded-3xl bg-brand-600 px-6 py-6 text-on-brand print:bg-white print:text-ink">
         <p className="text-xs font-semibold uppercase tracking-wide text-on-brand/80 print:text-ink-muted">
           Reçu de paiement

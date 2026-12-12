@@ -86,3 +86,15 @@ PURGE_AUTOMATIQUE=true node scripts/purge-schools.mjs --apply   # suppression r�
 La purge cible uniquement les écoles dont l'essai est terminé depuis ≥ `DONNEES_CONSERVEES_JOURS_APRES_ESSAI` (60 par défaut) et qui n'ont **jamais** réglé leur licence. Une école ayant payé n'est jamais supprimée. Chaque suppression appelle `delete_school_data`, supprime les comptes Auth associés et écrit `school.purge` dans `audit_log`.
 
 6. **Suivre les e-mails** : la table `email_log` (unique par école et par type) liste les six e-mails applicatifs et leur statut. Un e-mail déjà envoyé n'est jamais renvoyé.
+
+## Mentions légales, prix et pages publiques
+
+1. **Compléter l'identité de l'éditeur** : `src/lib/legal.ts` contient les seules valeurs à renseigner (nom, adresse, IFU, RCCM, téléphone, e-mail, ville de juridiction, adresse de Supabase, prestataire de paiement). Tant qu'un `[À COMPLÉTER …]` subsiste, la page publique l'affiche : c'est volontaire, ne pas le remplacer par une valeur inventée.
+
+2. **Changer un prix** : modifier `LICENCE_DEFAULTS` (`src/lib/v2/licence.ts`) ou `ANNUAL_DEFAULTS`, puis `prices` dans `src/lib/legal.ts`. `tests/legal.test.ts` échoue tant que les deux ne concordent pas : c'est la garde contre une CGV qui annonce un ancien tarif.
+
+3. **Vérifier les pages publiques** : `/mentions-legales`, `/conditions-generales-de-vente`, `/conditions-utilisation`, `/politique-confidentialite`, `/contact` doivent répondre 200 sans session, et le pied de page doit apparaître sur chaque écran connecté.
+
+4. **Contrôler l'indexation** : `GET /robots.txt`, `GET /sitemap.xml` et `GET /llms.txt` doivent citer le domaine de `APP_URL` (et non `localhost`) en production. Les espaces de gestion restent en `Disallow`.
+
+5. **Après une évolution des sous-traitants** (hébergeur, e-mail, WhatsApp, paiement) : mettre à jour `processors` et `hosting` dans `src/lib/legal.ts`, la section « Transferts hors du Bénin » de la politique de confidentialité, puis la date `LEGAL_UPDATED_AT`.

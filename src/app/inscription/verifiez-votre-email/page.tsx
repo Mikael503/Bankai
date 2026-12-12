@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ResendConfirmation } from "@/components/ResendConfirmation";
 
 export const metadata = {
-  title: "Vérifiez votre boîte e-mail — SchoolHub",
+  title: "Vérifiez votre boîte e-mail",
 };
 
 export default async function VerifyEmailPage({

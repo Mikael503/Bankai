@@ -134,7 +134,9 @@ export async function DashboardContent() {
             <Link className="btn-primary text-xs" href="/paiements/nouveau">
               Enregistrer un paiement
             </Link>
-            <LogoutButton />
+            <span className="md:hidden">
+              <LogoutButton />
+            </span>
           </div>
         }
       />

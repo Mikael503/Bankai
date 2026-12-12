@@ -187,6 +187,20 @@ Depuis le 30 novembre 2024, le plan national compte **10 chiffres** (préfixe `0
 
 Données minimales : identité de l'élève, classe, contact du parent, consentement WhatsApp et montants. Aucune note, donnée de santé ou information hors périmètre. Les mineurs sont concernés : utilisez l'export/suppression sur simple demande et limitez l'accès aux seuls utilisateurs de l'école. Conservation V2 : 90 jours pour les messages entrants et événements, 24 mois pour les consentements ; purge automatique quotidienne. Pour une école qui ne souscrit pas après l'essai, les données sont conservées 60 jours après la fin de l'essai, puis supprimées (marquage au jour 46, e-mail au jour 53, purge au jour 60) ; une école ayant payé n'est jamais purgée.
 
+### 10.1 Documents légaux
+
+Cinq pages publiques sont reliées par `LegalFooter` (`src/components/legal/LegalFooter.tsx`) sur tous les écrans, y compris pour un utilisateur connecté :
+
+- `/mentions-legales` — éditeur, responsable de la publication, hébergeurs, propriété intellectuelle, droit applicable.
+- `/conditions-generales-de-vente` — objet, essai, prix, paiement, remboursement sous 30 jours, défaut de paiement, responsabilité, résiliation.
+- `/conditions-utilisation` — comptes, rôles, usage interdit, données des élèves, relances WhatsApp, reçus publics, suspension.
+- `/politique-confidentialite` — responsable de traitement, données, finalités et bases légales, sous-traitants, transferts, durées, cookies, droits.
+- `/contact` — coordonnées, sujets, renvois vers les documents.
+
+Les informations d'identification, les sous-traitants et les durées de conservation sont centralisés dans `src/lib/legal.ts`. Les valeurs entre crochets (`[À COMPLÉTER …]`) doivent être remplacées avant toute mise en ligne : IFU, RCCM, adresse, téléphone, e-mail de contact, adresse de Supabase et prestataire de paiement. `tests/legal.test.ts` vérifie que les prix et délais publiés correspondent à `LICENCE_DEFAULTS` et `ANNUAL_DEFAULTS`, et que chaque lien du pied de page existe.
+
+Le service n'utilise aucun traceur non essentiel : seuls deux cookies de session `httpOnly` sont déposés, donc aucun bandeau de consentement n'est affiché. `robots.txt`, `sitemap.xml` et `/llms.txt` exposent les pages publiques et excluent les espaces de gestion ; la page d'accueil publie un JSON-LD `Organization` + `SoftwareApplication`.
+
 ## 11. Documents
 
 - `PLAN-V2.md` — plan des 7 jalons et état d'avancement.

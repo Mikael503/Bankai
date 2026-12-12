@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "Confirmation de l'adresse e-mail — SchoolHub",
+  title: "Confirmation de l'adresse e-mail",
 };
 
 function messageFor(params: Record<string, string | undefined>): {

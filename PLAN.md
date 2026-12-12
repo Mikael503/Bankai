@@ -68,3 +68,28 @@ Un seul contrat de données (`AppRepository`) avec deux implémentations : `Loca
 `npm run dev`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 
 Vérification finale : lint, typecheck, tests Vitest et build de production passent.
+
+## Jalon 9 — Conformité légale (après V2.3)
+
+- [x] `src/lib/legal.ts` : identité de l'éditeur, hébergeurs, sous-traitants, prix et durées de conservation en une seule source.
+- [x] `/mentions-legales`, `/conditions-generales-de-vente`, `/conditions-utilisation`, `/politique-confidentialite`, `/contact`.
+- [x] `LegalFooter` monté dans `layout.tsx` et liens ajoutés au pied de page de l'accueil public.
+- [x] Case d'inscription étendue aux conditions de vente ; message zod aligné.
+- [x] Métadonnées françaises, `metadataBase`, Open Graph ; `robots.ts`, `sitemap.ts`, `/llms.txt`, JSON-LD sur l'accueil.
+- [x] Aucun bandeau cookies : deux cookies de session strictement nécessaires, documentés.
+- [x] `tests/legal.test.ts` : cohérence prix/délais et existence des pages liées.
+- [ ] Compléter les valeurs `[À COMPLÉTER …]` de `src/lib/legal.ts` (IFU, RCCM, adresse, téléphone, e-mail, adresse Supabase, prestataire de paiement) — geste humain.
+- [ ] Vérifier la région du projet Supabase et l'adresse exacte de l'hébergeur avant publication.
+
+Point non applicable assumé : le RGPD au sens strict ne s'applique pas (éditeur et clientèle au Bénin). Les textes renvoient au Code du numérique béninois et à l'APDP, avec un niveau d'exigence aligné sur le RGPD.
+
+## Jalon 10 — Coquille de navigation et reçu public
+
+- [x] Menu latéral fixe à gauche dès 768 px (`AppSidebar`), regroupé en Pilotage, Communication, Structure, Compte.
+- [x] Barre du bas conservée sous 768 px (`BottomNav`), avec un libellé court « Paiement » pour la cinquième entrée.
+- [x] Définitions et icônes partagées (`navigation.ts`, `nav-icons.tsx`) : aucune duplication entre les deux menus.
+- [x] Contenu centré dans l'espace restant ; pied de page légal toujours atteignable en bas de page.
+- [x] Reçu public `/recu/[token]` : ni menu latéral, ni pied de page, titre sans suffixe dupliqué.
+- [x] Correctif `SetupForm` : les listes déroulantes retombent sur le premier élément disponible après création de l'année ou de la classe.
+- [x] `APP_URL` local aligné sur le port 3000 : les liens de reçu envoyés sur WhatsApp pointent vers le bon hôte.
+- [x] Parcours réel vérifié : inscription, confirmation, connexion, année/classe/barème, élève, paiement, reçu, message WhatsApp (adaptateur mock), consentement, navigation complète sur les 12 entrées.

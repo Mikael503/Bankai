@@ -34,6 +34,14 @@ export function SetupForm({ years, classes, fees, canEdit }: Props) {
   const [genInterval, setGenInterval] = useState("30");
   const [genLabel, setGenLabel] = useState("Tranche");
 
+  // Les listes arrivent après le premier rendu (année créée puis classe créée) :
+  // on retombe sur le premier élément disponible au lieu de conserver un choix
+  // vide qui laisse les boutons désactivés.
+  const effectiveClassYearId =
+    classYearId || years.find((year) => year.isCurrent)?.id || years[0]?.id || "";
+  const effectiveFeeClassId = feeClassId || classes[0]?.id || "";
+  const effectiveGenClassId = genClassId || classes[0]?.id || "";
+
   function run(action: unknown, message: string) {
     setError(null);
     setNotice(null);
@@ -92,14 +100,14 @@ export function SetupForm({ years, classes, fees, canEdit }: Props) {
         <h2 className="font-bold">2. Classes</h2>
         <input className="input" placeholder="Ex. 6e" value={className} onChange={(event) => setClassName(event.target.value)} />
         {years.length > 0 ? (
-          <select className="input" aria-label="Année de la classe" value={classYearId} onChange={(event) => setClassYearId(event.target.value)}>
+          <select className="input" aria-label="Année de la classe" value={effectiveClassYearId} onChange={(event) => setClassYearId(event.target.value)}>
             {years.map((year) => <option key={year.id} value={year.id}>{year.label}</option>)}
           </select>
         ) : null}
         <button
           className="btn-secondary w-full"
-          disabled={pending || !className.trim() || !classYearId}
-          onClick={() => run({ type: "createClass", input: { academicYearId: classYearId, name: className } }, "Classe créée.")}
+          disabled={pending || !className.trim() || !effectiveClassYearId}
+          onClick={() => run({ type: "createClass", input: { academicYearId: effectiveClassYearId, name: className } }, "Classe créée.")}
           type="button"
         >
           Créer la classe
@@ -109,16 +117,16 @@ export function SetupForm({ years, classes, fees, canEdit }: Props) {
 
       <section className="card space-y-3">
         <h2 className="font-bold">3. Barème par classe</h2>
-        <select className="input" aria-label="Classe du barème" value={feeClassId} onChange={(event) => setFeeClassId(event.target.value)}>
+        <select className="input" aria-label="Classe du barème" value={effectiveFeeClassId} onChange={(event) => setFeeClassId(event.target.value)}>
           {classes.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select>
         <input className="input" placeholder="Ex. Scolarité" value={feeLabel} onChange={(event) => setFeeLabel(event.target.value)} />
         <input className="input" type="number" inputMode="numeric" placeholder="Montant FCFA" value={feeAmount} onChange={(event) => setFeeAmount(event.target.value)} />
         <button
           className="btn-secondary w-full"
-          disabled={pending || !feeClassId || !feeAmount || !feeLabel.trim()}
+          disabled={pending || !effectiveFeeClassId || !feeAmount || !feeLabel.trim()}
           onClick={() => run(
-            { type: "setFeeItem", input: { classId: feeClassId, label: feeLabel, amountXof: Number(feeAmount) } },
+            { type: "setFeeItem", input: { classId: effectiveFeeClassId, label: feeLabel, amountXof: Number(feeAmount) } },
             "Barème enregistré.",
           )}
           type="button"
@@ -139,7 +147,7 @@ export function SetupForm({ years, classes, fees, canEdit }: Props) {
 
       <section className="card space-y-3">
         <h2 className="font-bold">4. Générer les échéances</h2>
-        <select className="input" aria-label="Classe pour les échéances" value={genClassId} onChange={(event) => setGenClassId(event.target.value)}>
+        <select className="input" aria-label="Classe pour les échéances" value={effectiveGenClassId} onChange={(event) => setGenClassId(event.target.value)}>
           {classes.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select>
         <div className="grid grid-cols-3 gap-2">
@@ -150,12 +158,12 @@ export function SetupForm({ years, classes, fees, canEdit }: Props) {
         <input className="input" placeholder="Libellé des tranches" value={genLabel} onChange={(event) => setGenLabel(event.target.value)} />
         <button
           className="btn-primary w-full"
-          disabled={pending || !genClassId}
+          disabled={pending || !effectiveGenClassId}
           onClick={() => run(
             {
               type: "generateInstallments",
               input: {
-                classId: genClassId,
+                classId: effectiveGenClassId,
                 count: Number(genCount),
                 firstDueDate: genFirstDate,
                 intervalDays: Number(genInterval),

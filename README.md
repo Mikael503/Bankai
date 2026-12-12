@@ -73,6 +73,17 @@ La page d'accueil publique est servie sur `/` : un visiteur non connecté y voit
 4. **Retards** : liste triée par montant en retard + export CSV.
 5. **Rappels du jour** : messages prêts, ouverture du lien `wa.me`, puis confirmation manuelle « Envoyé ». Ce repli V1 fonctionne même lorsque l'envoi automatique est coupé.
 
+### 4.1 Navigation et coquille applicative
+
+Une fois connecté, l'application utilise deux menus qui partagent les mêmes définitions (`src/components/navigation.ts`) et les mêmes icônes SVG locales (`src/components/nav-icons.tsx`) :
+
+- **Ordinateur (≥ 768 px)** : menu latéral fixe à gauche (`src/components/AppSidebar.tsx`), en quatre groupes — Pilotage (Accueil, Élèves, Enregistrer un paiement, Retards, Rappels), Communication (Aperçu des envois, Messages, Consentements), Structure (Années et classes, Importer un CSV), Compte (Abonnement, Réglages). L'écran actif est signalé par `aria-current`. Le compte connecté (e-mail, rôle) et la déconnexion occupent le bas du menu.
+- **Mobile (< 768 px)** : barre fixe en bas (`src/components/BottomNav.tsx`) avec les cinq écrans du quotidien et une feuille « Plus » pour les sept autres. La déconnexion reste dans l'en-tête du tableau de bord.
+
+Le contenu se centre dans l'espace restant et le pied de page légal demeure atteignable en bas de chaque page. Consultées sans compte, les pages publiques (accueil, connexion, inscription) n'affichent aucun des deux menus ; une fois connecté, les documents légaux conservent le menu pour rester accessibles depuis n'importe quel écran.
+
+Le reçu public `/recu/[token]` est un document destiné au parent : il masque le menu de l'école et le pied de page légal, même si le directeur ouvre le lien depuis son navigateur connecté.
+
 ## 5. V2 — envoi automatique et suivi
 
 ### 5.1 Ce qui est disponible
@@ -145,6 +156,7 @@ Chaque paiement enregistré génère **un reçu** (`REC-AAAA-NNNNN`), accessible
 - **Un reçu par paiement** : la table `payment_receipts` garantit l'unicité (`payment_id`, `token`, `school_id + number`) ; un paiement déjà enregistré obtient son reçu à la première ouverture ou au premier envoi.
 - **Envoi transactionnel** : le reçu part même pendant l'essai, mais le consentement, un numéro valide et les plafonds restent vérifiés. En local, la passerelle reste `mock` et l'envoi est simulé puis tracé dans l'outbox (`rule_key = receipt`).
 - **Secours manuel** : le formulaire de paiement et la fiche élève proposent « Ouvrir le reçu » et « Envoyer sur WhatsApp » si l'envoi automatique est indisponible.
+- **Affichage parent** : la page publique masque le menu de l'école et le pied de page légal, et centre le document sur une colonne lisible ; elle reste accessible sans compte.
 - **Impression** : bouton « Imprimer ou enregistrer en PDF » (impression navigateur, aucune bibliothèque PDF ajoutée).
 - **Migration** : `supabase/migrations/0009_recus.sql` (table, RLS fermée, trigger outbox adapté, export/suppression). Elle doit être appliquée dans Supabase avant d'utiliser les reçus en production.
 
@@ -189,7 +201,7 @@ Données minimales : identité de l'élève, classe, contact du parent, consente
 
 ### 10.1 Documents légaux
 
-Cinq pages publiques sont reliées par `LegalFooter` (`src/components/legal/LegalFooter.tsx`) sur tous les écrans, y compris pour un utilisateur connecté :
+Cinq pages publiques sont reliées par `LegalFooter` (`src/components/legal/LegalFooter.tsx`) sur tous les écrans, y compris pour un utilisateur connecté, à l'exception du reçu public destiné au parent :
 
 - `/mentions-legales` — éditeur, responsable de la publication, hébergeurs, propriété intellectuelle, droit applicable.
 - `/conditions-generales-de-vente` — objet, essai, prix, paiement, remboursement sous 30 jours, défaut de paiement, responsabilité, résiliation.

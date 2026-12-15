@@ -215,7 +215,9 @@ Le service n'utilise aucun traceur non essentiel : seuls deux cookies de session
 
 ## 11. Documents
 
-- `PLAN-V2.md` — plan des 7 jalons et état d'avancement.
+- `AUDIT.md` — audit complet : ce qui fonctionne, ce qui casse, vérifications et actions à mener.
+- `PLAN.md` — plan des jalons V1, conformité légale (jalon 9) et navigation (jalon 10).
+- `PLAN-V2.md` — plan des 7 jalons V2 et état d'avancement.
 - `PLAN-V2-1.md` — plan et livraison des 7 jalons de l'abonnement annuel.
 - `docs/superpowers/specs/2026-12-01-licence-inscription-design.md` — conception de la licence unique et de l'inscription libre.
 - `docs/superpowers/plans/2026-12-01-licence-inscription.md` — plan par jalons de la V2.2.

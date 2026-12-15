@@ -65,7 +65,7 @@ export default function ContactPage() {
           </div>
           <div>
             <dt className="text-xs font-semibold uppercase tracking-[0.1em] text-ink-muted">
-              Adresse
+              Domicile professionnel
             </dt>
             <dd className="mt-0.5">
               {publisher.address}, {publisher.city}, {publisher.country}

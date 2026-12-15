@@ -27,6 +27,16 @@ export function LegalFooter() {
         établi au {publisher.country}. Les montants sont exprimés en francs CFA (FCFA).
       </p>
       <p className="mt-2">
+        Courriel :{" "}
+        <a className="underline hover:text-brand-600" href={`mailto:${publisher.email}`}>
+          {publisher.email}
+        </a>{" "}
+        — Téléphone :{" "}
+        <a className="underline hover:text-brand-600" href={`tel:${publisher.phone.replace(/\s+/g, "")}`}>
+          {publisher.phone}
+        </a>
+      </p>
+      <p className="mt-2">
         Application hébergée par Vercel Inc. et base de données par Supabase Inc. Service destiné aux
         professionnels de l&apos;éducation.
       </p>

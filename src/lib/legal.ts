@@ -11,19 +11,19 @@ export const LEGAL_UPDATED_AT = "12 décembre 2026";
 export const productName = "SchoolHub";
 
 export const publisher = {
-  /** Nom et prénom(s) de l'entrepreneur individuel. */
-  legalName: "[À COMPLÉTER : nom et prénom(s) de l'exploitant]",
+  /** Nom et prénom(s) de l'exploitant en nom propre. */
+  legalName: "BOHIME Mikael",
   tradeName: productName,
-  legalForm: "Entrepreneur individuel (micro-entreprise)",
-  address: "[À COMPLÉTER : adresse de l'établissement]",
-  city: "[À COMPLÉTER : ville]",
+  legalForm: "Entreprise individuelle",
+  address: "[À COMPLÉTER : quartier et rue]",
+  city: "Cotonou",
   country: "Bénin",
-  ifu: "[À COMPLÉTER : numéro d'identification fiscale (IFU)]",
-  rccm: "[À COMPLÉTER : numéro RCCM, si immatriculé]",
-  phone: "[À COMPLÉTER : numéro de téléphone]",
-  email: "[À COMPLÉTER : adresse e-mail de contact]",
+  ifu: "[À COMPLÉTER]",
+  rccm: "[À COMPLÉTER]",
+  phone: "+229 01 92 73 52 05",
+  email: "schoolhub.bj@gmail.com",
   /** Ville dont les tribunaux sont compétents en cas de litige. */
-  jurisdictionCity: "[À COMPLÉTER : ville du siège]",
+  jurisdictionCity: "Cotonou",
 } as const;
 
 export const hosting = [
@@ -35,8 +35,8 @@ export const hosting = [
   },
   {
     role: "Base de données et authentification",
-    name: "Supabase Inc.",
-    address: "[À COMPLÉTER : adresse de Supabase Inc.]",
+    name: "Supabase, Inc.",
+    address: "3500 S. DuPont Highway, Dover, Kent County, DE 19901",
     country: "États-Unis",
   },
 ] as const;
@@ -48,9 +48,10 @@ export const processors = [
     location: "États-Unis",
   },
   {
-    name: "Supabase Inc.",
+    name: "Supabase, Inc.",
     purpose: "Base de données PostgreSQL, authentification et stockage des sessions",
-    location: "États-Unis (région du projet à préciser)",
+    location:
+      "États-Unis (région du projet : [À COMPLÉTER : région affichée dans Supabase > Project Settings])",
   },
   {
     name: "Brevo (Sendinblue SAS)",
@@ -63,9 +64,9 @@ export const processors = [
     location: "Irlande et États-Unis",
   },
   {
-    name: "[À COMPLÉTER : prestataire de paiement]",
+    name: "FedaPay",
     purpose: "Encaissement de la licence et de la maintenance",
-    location: "[À COMPLÉTER : pays]",
+    location: "Bénin",
   },
 ] as const;
 

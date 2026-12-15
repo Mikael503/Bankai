@@ -21,7 +21,7 @@ export default function LegalNoticePage() {
             `Nom commercial : ${publisher.tradeName}`,
             `Exploitant : ${publisher.legalName}`,
             `Forme juridique : ${publisher.legalForm}`,
-            `Adresse : ${publisher.address}, ${publisher.city}, ${publisher.country}`,
+            `Domicile professionnel : ${publisher.address}, ${publisher.city}, ${publisher.country}`,
             `Identifiant fiscal unique (IFU) : ${publisher.ifu}`,
             `Registre du commerce (RCCM) : ${publisher.rccm}`,
             `Téléphone : ${publisher.phone}`,

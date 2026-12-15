@@ -2,7 +2,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { legalLinks, prices, retention } from "@/lib/legal";
-import { ANNUAL_DEFAULTS } from "@/lib/v2/annual-config";
 import { LICENCE_DEFAULTS } from "@/lib/v2/licence";
 
 /**
@@ -15,7 +14,7 @@ describe("documents légaux", () => {
     expect(prices.maintenanceXof).toBe(LICENCE_DEFAULTS.maintenanceXof);
     expect(prices.trialDays).toBe(LICENCE_DEFAULTS.trialDays);
     expect(prices.dataRetentionDays).toBe(LICENCE_DEFAULTS.dataRetentionDays);
-    expect(prices.refundDays).toBe(ANNUAL_DEFAULTS.refundDays);
+    expect(prices.refundDays).toBe(LICENCE_DEFAULTS.refundDays);
   });
 
   it("annonce des durées de conservation non vides", () => {

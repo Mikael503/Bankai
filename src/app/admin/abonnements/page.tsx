@@ -1,7 +1,5 @@
 import { PageHeader } from "@/components/PageHeader";
-import { AnnualBillingForm } from "@/components/admin/AnnualBillingForm";
 import { PricePlanForm } from "@/components/admin/PricePlanForm";
-import { SchoolOverrideForm } from "@/components/admin/SchoolOverrideForm";
 import { dateInTimeZone } from "@/lib/domain/dates";
 import { getAdminData } from "@/lib/server/queries";
 import { annualPeriod, inspectAnnualCheckout } from "@/lib/v2/annual-checkout";
@@ -21,10 +19,9 @@ export default async function AnnualBillingAdminPage() {
   const today = dateInTimeZone(new Date(), "Africa/Porto-Novo");
   const rows = await Promise.all(
     snapshot.schools.map(async (school) => {
-      const [v2, activeStudents, override] = await Promise.all([
+      const [v2, activeStudents] = await Promise.all([
         repository.getV2Snapshot(school.id),
         repository.countActiveStudents(school.id),
-        repository.getSchoolBillingOverride(school.id),
       ]);
       const subscription = v2.subscription;
       const status = (subscription?.status
@@ -47,7 +44,6 @@ export default async function AnnualBillingAdminPage() {
 
       return {
         school,
-        override,
         status: access.status,
         academicYearLabel: subscription?.academicYearLabel
           ?? invoice?.academicYearLabel
@@ -66,7 +62,7 @@ export default async function AnnualBillingAdminPage() {
     <>
       <PageHeader
         title="Tarification et licence"
-        subtitle="Licence unique, maintenance annuelle et exceptions par école"
+        subtitle="Licence unique, maintenance annuelle et historique par école"
         backHref="/admin"
       />
       <PricePlanForm plan={plan} />
@@ -103,17 +99,13 @@ export default async function AnnualBillingAdminPage() {
           </table>
         </div>
       </section>
-      <div className="mt-4">
-        <AnnualBillingForm settings={settings} />
-      </div>
-      <section className="card mt-4 space-y-3">
-        <h2 className="font-bold">Exceptions par école</h2>
+      <section className="card mt-4 space-y-2">
+        <h2 className="font-bold">Tarification annuelle par effectif — historique</h2>
         <p className="text-sm text-ink-muted">
-          Les champs vides conservent le paramétrage plateforme. Toute exception est tracée dans le journal d’audit avec son motif.
+          Les réglages par prix unitaire, tranche et plancher, ainsi que leurs exceptions par école, sont
+          conservés en lecture seule pour l’historique. Ils sont sans effet sur les nouvelles factures,
+          qui suivent la licence unique et la maintenance annuelle.
         </p>
-        {rows.map(({ school, override }) => (
-          <SchoolOverrideForm key={school.id} school={school} override={override} />
-        ))}
       </section>
     </>
   );

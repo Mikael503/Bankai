@@ -143,7 +143,12 @@ function findInvoiceForRequest(
   return invoices.find(
     (invoice) =>
       (invoice.invoiceKind ?? "annual") === request.kind
-      && invoice.status !== "cancelled",
+      && invoice.status !== "cancelled"
+      && (
+        (invoice.periodStart.slice(0, 10) === request.periodStart
+          && invoice.periodEnd.slice(0, 10) === request.periodEnd)
+        || invoice.academicYearLabel === request.label
+      ),
   );
 }
 
@@ -220,30 +225,22 @@ export async function submitV2Action(
     if (session.role !== "platform_admin") {
       return { ok: false, error: "Réservé à l'administration de la plateforme." };
     }
-    await repository.setAnnualBillingSettings({
-      patch: action.input,
-      userId: session.userId,
-    });
-    revalidatePath("/admin/abonnements");
-    revalidatePath("/abonnement");
-    return { ok: true, notice: "Tarification annuelle enregistrée." };
+    return {
+      ok: false,
+      error:
+        "La tarification annuelle par effectif est conservée à titre historique et n'est plus modifiable.",
+    };
   }
 
   if (action.type === "setSchoolBillingOverride") {
     if (session.role !== "platform_admin") {
       return { ok: false, error: "Réservé à l'administration de la plateforme." };
     }
-    await repository.setSchoolBillingOverride({
-      schoolId: action.schoolId,
-      pricePerStudentAnnualXof: action.pricePerStudentAnnualXof,
-      studentBracketSize: action.studentBracketSize,
-      minimumBracketStudents: action.minimumBracketStudents,
-      reason: action.reason,
-      userId: session.userId,
-    });
-    revalidatePath("/admin/abonnements");
-    revalidatePath("/abonnement");
-    return { ok: true, notice: "Exception enregistrée avec son motif." };
+    return {
+      ok: false,
+      error:
+        "Les exceptions par effectif sont conservées à titre historique et ne sont plus modifiables.",
+    };
   }
 
   if (action.type === "generateInvoice") {

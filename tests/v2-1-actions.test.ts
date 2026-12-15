@@ -93,21 +93,7 @@ beforeAll(() => {
 });
 
 describe("actions annuelles V2.1", () => {
-  it("refuse un motif d'exception trop court", async () => {
-    shared.session.current = adminSession;
-    const result = await submitV2Action({
-      type: "setSchoolBillingOverride",
-      schoolId,
-      pricePerStudentAnnualXof: 400,
-      studentBracketSize: null,
-      minimumBracketStudents: null,
-      reason: "ok",
-    });
-    expect(result.ok).toBe(false);
-    expect(result.error).toContain("10 caractères");
-  });
-
-  it("enregistre une exception avec un motif conforme et l'audit correspondant", async () => {
+  it("refuse les exceptions par effectif historiques", async () => {
     shared.session.current = adminSession;
     const result = await submitV2Action({
       type: "setSchoolBillingOverride",
@@ -117,10 +103,30 @@ describe("actions annuelles V2.1", () => {
       minimumBracketStudents: null,
       reason: "accord commercial signé",
     });
-    expect(result.ok).toBe(true);
-    expect((await repository.getSchoolBillingOverride(schoolId))?.reason).toBe(
-      "accord commercial signé",
-    );
+    expect(result.ok).toBe(false);
+    expect(result.error).toContain("historique");
+    expect(await repository.getSchoolBillingOverride(schoolId)).toBeNull();
+  });
+
+  it("refuse les paramètres annuels par effectif historiques", async () => {
+    shared.session.current = adminSession;
+    const before = await repository.getAnnualBillingSettings();
+    const result = await submitV2Action({
+      type: "setAnnualBillingSettings",
+      input: {
+        pricePerStudentAnnualXof: 400,
+        studentBracketSize: 50,
+        minimumBracketStudents: 150,
+        bracketChangeThresholdPercent: 20,
+        trialDays: 30,
+        refundDays: 30,
+        graceDays: 30,
+        renewalNoticeDays: 30,
+      },
+    });
+    expect(result.ok).toBe(false);
+    expect(result.error).toContain("historique");
+    expect(await repository.getAnnualBillingSettings()).toEqual(before);
   });
 
   it("ne relance pas de checkout quand la licence et la maintenance sont à jour", async () => {

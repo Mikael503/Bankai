@@ -8,6 +8,7 @@ export const LICENCE_DEFAULTS = {
   maintenanceXof: 30_000,
   maintenancePeriodMonths: 12,
   trialDays: 30,
+  refundDays: 30,
   dataRetentionDays: 60,
   deletionMarkDay: 46,
   deletionWarningDay: 53,

@@ -62,13 +62,13 @@ export default async function ParentPage() {
       <header className="rounded-3xl bg-brand-600 px-5 py-5 text-on-brand">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-on-brand/80">
+            <p className="text-xs font-semibold uppercase tracking-wide text-on-brand">
               Espace parent
             </p>
             <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight">
               {portal?.school.name ?? "Vos enfants"}
             </h1>
-            <p className="mt-1 text-sm text-on-brand/90">
+            <p className="mt-1 text-sm text-on-brand">
               {maskPhone(session.phoneE164)} · lecture seule
             </p>
           </div>

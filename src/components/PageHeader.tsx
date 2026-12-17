@@ -13,7 +13,7 @@ export function PageHeader({ title, subtitle, backHref, action }: PageHeaderProp
       <div className="flex items-start justify-between gap-3">
         <div>
           {backHref ? (
-            <Link href={backHref} className="mb-1 inline-block text-sm font-medium text-brand-600">
+            <Link href={backHref} className="mb-1 inline-block text-sm font-medium text-brand-700">
               ← Retour
             </Link>
           ) : null}

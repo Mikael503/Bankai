@@ -250,7 +250,7 @@ export async function DashboardContent() {
               <li key={step.title} className="flex items-start gap-3">
                 <span
                   className={`flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
-                    step.done ? "bg-paid-bg text-paid-fg" : "bg-brand-50 text-brand-600"
+                    step.done ? "bg-paid-bg text-paid-fg" : "bg-brand-50 text-brand-700"
                   }`}
                   aria-hidden="true"
                 >
@@ -293,7 +293,7 @@ export async function DashboardContent() {
         <section className="card">
           <div className="flex items-center justify-between gap-3">
             <h2 className="font-bold text-ink">Retards par classe</h2>
-            <Link className="text-xs font-medium text-brand-600 hover:underline" href="/retards">
+            <Link className="text-xs font-medium text-brand-700 hover:underline" href="/retards">
               Tout voir
             </Link>
           </div>
@@ -319,7 +319,7 @@ export async function DashboardContent() {
         <section className="card">
           <div className="flex items-center justify-between gap-3">
             <h2 className="font-bold text-ink">Derniers paiements</h2>
-            <Link className="text-xs font-medium text-brand-600 hover:underline" href="/eleves">
+            <Link className="text-xs font-medium text-brand-700 hover:underline" href="/eleves">
               Tous les paiements
             </Link>
           </div>

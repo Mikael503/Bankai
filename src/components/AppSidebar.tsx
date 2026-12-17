@@ -61,14 +61,14 @@ export function AppSidebar({ email, role }: { email: string; role: string }) {
                       aria-current={active ? "page" : undefined}
                       className={`flex min-h-10 items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors ${
                         active
-                          ? "bg-brand-50 text-brand-600"
+                          ? "bg-brand-50 text-brand-700"
                           : "text-ink hover:bg-surface hover:text-ink"
                       }`}
                     >
                       <NavIcon
                         name={link.icon}
                         className={`h-[18px] w-[18px] shrink-0 ${
-                          active ? "text-brand-600" : "text-ink-muted"
+                          active ? "text-brand-700" : "text-ink-muted"
                         }`}
                       />
                       <span className="truncate">{link.label}</span>

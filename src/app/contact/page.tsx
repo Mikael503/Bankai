@@ -50,7 +50,7 @@ export default function ContactPage() {
             </dt>
             <dd className="mt-0.5">
               <a
-                className="font-semibold text-brand-600 underline decoration-brand-100 underline-offset-4 hover:decoration-brand-600"
+                className="font-semibold text-brand-700 underline decoration-brand-100 underline-offset-4 hover:decoration-brand-600"
                 href={`mailto:${publisher.email}`}
               >
                 {publisher.email}
@@ -113,7 +113,7 @@ export default function ContactPage() {
             Le compte passe en lecture seule à la fin de l&apos;essai : la licence et la maintenance
             sont détaillées dans les{" "}
             <Link
-              className="font-semibold text-brand-600 underline"
+              className="font-semibold text-brand-700 underline"
               href="/conditions-generales-de-vente"
             >
               conditions de vente
@@ -130,7 +130,7 @@ export default function ContactPage() {
             .map((link) => (
               <li key={link.href}>
                 <Link
-                  className="inline-flex min-h-9 items-center text-brand-600 underline decoration-brand-100 underline-offset-4 hover:decoration-brand-600"
+                  className="inline-flex min-h-9 items-center text-brand-700 underline decoration-brand-100 underline-offset-4 hover:decoration-brand-600"
                   href={link.href}
                 >
                   {link.label}

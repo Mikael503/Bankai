@@ -1,9 +1,8 @@
-import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
+import { writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { createLocalRepository, readDatabase } from "@/lib/repository/local";
-import type { Session } from "@/lib/types";
 
 const store = join(mkdtempSync(join(tmpdir(), "suivi-frais-")), "store.json");
 process.env.DEMO_STORE_PATH = store;

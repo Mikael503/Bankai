@@ -7,5 +7,8 @@ data/store.json
 *.tsbuildinfo
 .DS_Store
 coverage
+playwright-report/
+test-results/
+blob-report/
 .worktrees/
 supabase/.temp/

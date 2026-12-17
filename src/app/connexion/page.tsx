@@ -24,7 +24,7 @@ export default function LoginPage() {
     <div className="mx-auto mt-6 max-w-md">
       <section className="rounded-3xl bg-brand-600 px-6 py-8 text-on-brand">
         <h1 className="font-display text-3xl font-semibold tracking-[-0.015em]">Connexion</h1>
-        <p className="mt-2 text-sm text-on-brand/90">Espace réservé au directeur et au secrétariat.</p>
+        <p className="mt-2 text-sm text-on-brand">Espace réservé au directeur et au secrétariat.</p>
       </section>
 
       <section className="mt-4 rounded-3xl border border-line bg-card p-6">
@@ -55,7 +55,7 @@ export default function LoginPage() {
               />
               <button
                 type="button"
-                className="absolute right-1.5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-lg text-ink-muted hover:bg-brand-50 hover:text-brand-600"
+                className="absolute right-1.5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-lg text-ink-muted hover:bg-brand-50 hover:text-brand-700"
                 aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
                 aria-pressed={showPassword}
                 title={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
@@ -80,13 +80,13 @@ export default function LoginPage() {
           </button>
           <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
             <Link
-              className="font-semibold text-brand-600 underline underline-offset-2 hover:text-brand-700"
+              className="font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-700"
               href="/connexion/mot-de-passe-oublie"
             >
               Mot de passe oublié ?
             </Link>
             <Link
-              className="font-semibold text-brand-600 underline underline-offset-2 hover:text-brand-700"
+              className="font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-700"
               href="/inscription"
             >
               Créer le compte de mon école

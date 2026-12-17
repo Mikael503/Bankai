@@ -185,7 +185,8 @@ Variable à ajouter en production : `PARENT_SESSION_SECRET` (chaîne aléatoire 
 | `npm run build` / `npm run start` | Build et serveur de production |
 | `npm test` | Tests Vitest (V1 + V2 + V2.1 + V2.2 : idempotence, plafonds, consentement, webhooks, grille annuelle, licence, essai, purge, circuit complet) |
 | `npm run typecheck` | Vérification TypeScript |
-| `npm run lint` | ESLint |
+| `npm run lint` | ESLint CLI (`eslint . --ext .ts,.tsx --max-warnings 0`) |
+| `npm run test:e2e` | Tests E2E Playwright (pages publiques, mentions légales, espace parent) et audit d'accessibilité axe ; nécessite `npm run build` et `npx playwright install chromium` (ou `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` vers un Chrome installé) |
 | `node scripts/purge-schools.mjs` | Purge des écoles en essai terminé depuis ≥ 60 j (dry-run par défaut ; `--apply` exige `PURGE_AUTOMATIQUE=true`) |
 | `select public.export_school_data('<id>')` | Exporte toutes les données d'une école (SQL, `platform_admin`) |
 | `select public.delete_school_data('<id>')` | Supprime toutes les données d'une école (SQL, `platform_admin`) |
@@ -200,7 +201,7 @@ Depuis le 30 novembre 2024, le plan national compte **10 chiffres** (préfixe `0
 
 - Vercel : importer le dépôt, framework Next.js, ajouter les variables Supabase et V2, déployer.
 - Les migrations sont versionnées et peuvent aussi être collées dans l'éditeur SQL Supabase.
-- Avant livraison : `npm run lint && npm run typecheck && npm test && npm run build`.
+- Avant livraison : `npm run lint && npm run typecheck && npm test && npm run build`. La CI GitHub Actions (`.github/workflows/ci.yml`) rejoue ces contrôles puis `npm run test:e2e` sur chaque push et pull request.
 - Aucun service payant n'est nécessaire pour démarrer ; seuls les prestataires WhatsApp/paiement choisis et leur tarif peuvent être payants.
 
 ## 9. Limites connues

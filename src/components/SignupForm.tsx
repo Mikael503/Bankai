@@ -140,15 +140,15 @@ export function SignupForm() {
         />
         <span>
           J&apos;accepte les{" "}
-          <Link className="font-semibold text-brand-600 underline" href="/conditions-generales-de-vente" target="_blank">
+          <Link className="font-semibold text-brand-700 underline" href="/conditions-generales-de-vente" target="_blank">
             conditions de vente
           </Link>
           , les{" "}
-          <Link className="font-semibold text-brand-600 underline" href="/conditions-utilisation" target="_blank">
+          <Link className="font-semibold text-brand-700 underline" href="/conditions-utilisation" target="_blank">
             conditions d&apos;utilisation
           </Link>{" "}
           et la{" "}
-          <Link className="font-semibold text-brand-600 underline" href="/politique-confidentialite" target="_blank">
+          <Link className="font-semibold text-brand-700 underline" href="/politique-confidentialite" target="_blank">
             politique de confidentialité
           </Link>.
         </span>
@@ -166,7 +166,7 @@ export function SignupForm() {
 
       <p className="text-center text-sm text-ink-muted">
         Déjà un compte ?{" "}
-        <Link className="font-semibold text-brand-600 underline" href="/connexion">
+        <Link className="font-semibold text-brand-700 underline" href="/connexion">
           Se connecter
         </Link>
       </p>

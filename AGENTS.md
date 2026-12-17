@@ -18,8 +18,9 @@ Suivi des frais de scolarité V1 pour écoles privées du Bénin, étendu en V2 
 ## Commandes
 - `npm run dev` — développement
 - `npm test` — tests Vitest
+- `npm run test:e2e` — tests Playwright + audit axe (après `npm run build` et `npx playwright install chromium`)
 - `npm run typecheck` — TypeScript
-- `npm run lint` — ESLint
+- `npm run lint` — ESLint CLI
 - `npm run build` — build de production
 
 ## Avant de livrer

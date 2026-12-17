@@ -47,7 +47,7 @@ export function BottomNav() {
                   href={link.href}
                   aria-current={active ? "page" : undefined}
                   className={`flex min-h-14 flex-col items-center justify-center gap-1 px-1 text-[10px] font-semibold ${
-                    active ? "bg-brand-50 text-brand-600" : "text-ink-muted hover:text-ink"
+                    active ? "bg-brand-50 text-brand-700" : "text-ink-muted hover:text-ink"
                   }`}
                 >
                   <NavIcon name={link.icon} className="h-5 w-5" />
@@ -110,7 +110,7 @@ export function BottomNav() {
                       onClick={() => setSheetOpen(false)}
                       aria-current={active ? "page" : undefined}
                       className={`flex min-h-12 items-center gap-2 rounded-xl border border-line px-3 py-2 text-sm font-medium ${
-                        active ? "bg-brand-50 text-brand-600" : "bg-card text-ink hover:bg-surface"
+                        active ? "bg-brand-50 text-brand-700" : "bg-card text-ink hover:bg-surface"
                       }`}
                     >
                       <NavIcon name={link.icon} className="h-[18px] w-[18px] shrink-0" />

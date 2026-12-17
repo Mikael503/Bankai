@@ -54,7 +54,7 @@ export function LegalDocument({
           {entries.map((entry, index) => (
             <li key={entry.id}>
               <a
-                className="inline-flex min-h-9 items-center text-brand-600 underline decoration-brand-100 underline-offset-4 hover:decoration-brand-600"
+                className="inline-flex min-h-9 items-center text-brand-700 underline decoration-brand-100 underline-offset-4 hover:decoration-brand-600"
                 href={`#${entry.id}`}
               >
                 {index + 1}. {entry.heading}

@@ -11,7 +11,7 @@ export function UnlinkedAccount({ email }: UnlinkedAccountProps) {
         <h1 className="font-display text-2xl font-semibold tracking-[-0.015em]">
           Compte non rattaché à une école
         </h1>
-        <p className="mt-2 text-sm text-on-brand/90">
+        <p className="mt-2 text-sm text-on-brand">
           La connexion a réussi, mais ce compte n&apos;est associé à aucune école.
         </p>
       </section>

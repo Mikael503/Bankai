@@ -27,7 +27,7 @@ export default function ForgotPasswordPage() {
         <h1 className="font-display text-3xl font-semibold tracking-[-0.015em]">
           Mot de passe oublié
         </h1>
-        <p className="mt-2 text-sm text-on-brand/90">
+        <p className="mt-2 text-sm text-on-brand">
           Recevez un lien pour choisir un nouveau mot de passe.
         </p>
       </section>
@@ -62,7 +62,7 @@ export default function ForgotPasswordPage() {
         </form>
 
         <p className="mt-5 text-center text-sm text-ink-muted">
-          <Link className="font-semibold text-brand-600 underline" href="/connexion">
+          <Link className="font-semibold text-brand-700 underline" href="/connexion">
             Retour à la connexion
           </Link>
         </p>

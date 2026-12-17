@@ -14,7 +14,7 @@ function LogoMark() {
 
 function CheckIcon({ size = 18 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="text-brand-600" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="text-brand-700" aria-hidden="true">
       <path d="M5 12l4 4 10-10" />
     </svg>
   );
@@ -128,15 +128,15 @@ export function LandingPage() {
           <span className="font-display text-xl font-semibold tracking-[-0.01em]">SchoolHub</span>
         </Link>
         <nav className="flex flex-wrap items-center gap-1.5">
-          <a href="#fonctions" className="min-h-11 px-3.5 py-3 text-[15px] font-medium text-ink hover:text-brand-600">Fonctionnalités</a>
-          <a href="#tarifs" className="min-h-11 px-3.5 py-3 text-[15px] font-medium text-ink hover:text-brand-600">Tarifs</a>
+          <a href="#fonctions" className="min-h-11 px-3.5 py-3 text-[15px] font-medium text-ink hover:text-brand-700">Fonctionnalités</a>
+          <a href="#tarifs" className="min-h-11 px-3.5 py-3 text-[15px] font-medium text-ink hover:text-brand-700">Tarifs</a>
           <Link href="/connexion" className="btn min-h-11 rounded-xl bg-brand-600 px-[22px] py-3 text-[15px] font-semibold text-on-brand hover:bg-brand-700">Se connecter</Link>
         </nav>
       </header>
 
       <section id="accueil" className="mx-auto flex max-w-[1180px] flex-wrap items-center gap-14 px-6 pb-[88px] pt-12">
         <div className="flex min-w-0 flex-1 basis-[460px] flex-col gap-6">
-          <span className="text-[13px] font-semibold uppercase tracking-[0.12em] text-brand-600">Écoles privées du Bénin</span>
+          <span className="text-[13px] font-semibold uppercase tracking-[0.12em] text-brand-700">Écoles privées du Bénin</span>
           <h1 className="m-0 font-display text-[clamp(2.5rem,5.4vw,4.25rem)] font-semibold leading-[1.04] tracking-[-0.02em] text-ink">
             Sachez qui a payé. Relancez les autres, sans y penser.
           </h1>
@@ -167,7 +167,7 @@ export function LandingPage() {
       <section id="fonctions" className="bg-brand-50">
         <div className="mx-auto max-w-[1180px] px-6 py-[88px]">
           <div className="mb-11 flex max-w-[700px] flex-col gap-3.5">
-            <span className="text-[13px] font-semibold uppercase tracking-[0.12em] text-brand-600">Fonctionnalités</span>
+            <span className="text-[13px] font-semibold uppercase tracking-[0.12em] text-brand-700">Fonctionnalités</span>
             <h2 className="m-0 font-display text-[clamp(2rem,4vw,3rem)] font-semibold leading-[1.1] tracking-[-0.015em]">
               Ce dont le secrétariat a besoin. Rien de plus.
             </h2>
@@ -182,7 +182,7 @@ export function LandingPage() {
                 key={feature.title}
                 className={`flex min-w-0 flex-col gap-4 rounded-3xl border border-line bg-card p-8 ${feature.wide ? "md:col-span-2" : ""}`}
               >
-                <div className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-brand-100 text-brand-600">
+                <div className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-brand-100 text-brand-700">
                   {feature.icon}
                 </div>
                 <h3 className="m-0 font-display text-[26px] font-semibold leading-[1.2]">{feature.title}</h3>
@@ -216,7 +216,7 @@ export function LandingPage() {
       <section id="etapes">
         <div className="mx-auto max-w-[1180px] px-6 py-[88px]">
           <div className="mb-12 flex max-w-[700px] flex-col gap-3.5">
-            <span className="text-[13px] font-semibold uppercase tracking-[0.12em] text-brand-600">Mise en route</span>
+            <span className="text-[13px] font-semibold uppercase tracking-[0.12em] text-brand-700">Mise en route</span>
             <h2 className="m-0 font-display text-[clamp(2rem,4vw,3rem)] font-semibold leading-[1.1] tracking-[-0.015em]">
               Prêt en trois étapes.
             </h2>
@@ -224,7 +224,7 @@ export function LandingPage() {
           <div className="flex flex-wrap gap-10">
             {steps.map((step) => (
               <div key={step.number} className="flex min-w-0 flex-1 basis-[280px] flex-col gap-3 border-t-2 border-ink pt-6">
-                <span className="font-display text-5xl font-medium leading-none text-brand-600">{step.number}</span>
+                <span className="font-display text-5xl font-medium leading-none text-brand-700">{step.number}</span>
                 <h3 className="m-0 text-[21px] font-semibold">{step.title}</h3>
                 <p className="m-0 text-base leading-[1.6] text-ink-muted">{step.description}</p>
               </div>
@@ -253,7 +253,7 @@ export function LandingPage() {
       <section id="tarifs" className="bg-brand-50">
         <div className="mx-auto flex max-w-[1180px] flex-wrap items-center gap-14 px-6 py-[88px]">
           <div className="flex min-w-0 flex-1 basis-[400px] flex-col gap-5">
-            <span className="text-[13px] font-semibold uppercase tracking-[0.12em] text-brand-600">Tarifs</span>
+            <span className="text-[13px] font-semibold uppercase tracking-[0.12em] text-brand-700">Tarifs</span>
             <h2 className="m-0 font-display text-[clamp(2rem,4vw,3rem)] font-semibold leading-[1.1] tracking-[-0.015em]">
               Une licence unique. Une maintenance annuelle simple.
             </h2>
@@ -271,14 +271,14 @@ export function LandingPage() {
           </div>
           <div className="flex min-w-0 flex-1 basis-[420px] flex-col gap-4">
             <article className="rounded-3xl border border-line bg-card p-7">
-              <p className="m-0 text-[13px] font-semibold uppercase tracking-[0.12em] text-brand-600">Licence</p>
+              <p className="m-0 text-[13px] font-semibold uppercase tracking-[0.12em] text-brand-700">Licence</p>
               <p className="m-0 mt-2 font-display text-4xl font-semibold">100 000 FCFA</p>
               <p className="m-0 mt-2 text-sm leading-[1.6] text-ink-muted">
                 Paiement unique. Active le compte immédiatement et ouvre les relances WhatsApp.
               </p>
             </article>
             <article className="rounded-3xl border border-line bg-card p-7">
-              <p className="m-0 text-[13px] font-semibold uppercase tracking-[0.12em] text-brand-600">Maintenance</p>
+              <p className="m-0 text-[13px] font-semibold uppercase tracking-[0.12em] text-brand-700">Maintenance</p>
               <p className="m-0 mt-2 font-display text-4xl font-semibold">30 000 FCFA / an</p>
               <p className="m-0 mt-2 text-sm leading-[1.6] text-ink-muted">
                 À partir de la 2e année, pour continuer à recevoir les mises à jour et conserver l&apos;accès complet.
@@ -297,10 +297,10 @@ export function LandingPage() {
             <h2 className="m-0 max-w-[640px] font-display text-[clamp(2rem,4.4vw,3.25rem)] font-semibold leading-[1.08] tracking-[-0.015em]">
               Prêt à voir clair dans vos frais de scolarité ?
             </h2>
-            <p className="m-0 max-w-[520px] text-lg leading-[1.6] text-on-brand/90">
+            <p className="m-0 max-w-[520px] text-lg leading-[1.6] text-on-brand">
               Connectez-vous pour suivre vos élèves, vos paiements et vos retards.
             </p>
-            <p className="m-0 max-w-[520px] text-sm leading-[1.6] text-on-brand/95">
+            <p className="m-0 max-w-[520px] text-sm leading-[1.6] text-on-brand">
               Pas encore de compte ? Créez celui de votre école en quelques minutes.
             </p>
           </div>
@@ -319,11 +319,11 @@ export function LandingPage() {
           </p>
         </div>
         <nav className="flex flex-wrap gap-x-2 gap-y-1" aria-label="Liens de pied de page">
-          <a href="#fonctions" className="px-3 py-2.5 text-sm font-medium text-ink hover:text-brand-600">Fonctionnalités</a>
-          <a href="#tarifs" className="px-3 py-2.5 text-sm font-medium text-ink hover:text-brand-600">Tarifs</a>
-          <Link href="/connexion" className="px-3 py-2.5 text-sm font-medium text-ink hover:text-brand-600">Se connecter</Link>
+          <a href="#fonctions" className="px-3 py-2.5 text-sm font-medium text-ink hover:text-brand-700">Fonctionnalités</a>
+          <a href="#tarifs" className="px-3 py-2.5 text-sm font-medium text-ink hover:text-brand-700">Tarifs</a>
+          <Link href="/connexion" className="px-3 py-2.5 text-sm font-medium text-ink hover:text-brand-700">Se connecter</Link>
           {legalLinks.map((link) => (
-            <Link key={link.href} href={link.href} className="px-3 py-2.5 text-sm font-medium text-ink hover:text-brand-600">
+            <Link key={link.href} href={link.href} className="px-3 py-2.5 text-sm font-medium text-ink hover:text-brand-700">
               {link.label}
             </Link>
           ))}

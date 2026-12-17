@@ -15,7 +15,7 @@ export default function SignupPage() {
         <h1 className="font-display text-3xl font-semibold tracking-[-0.015em]">
           Créer le compte de mon école
         </h1>
-        <p className="mt-2 text-sm text-on-brand/90">
+        <p className="mt-2 text-sm text-on-brand">
           30 jours d&apos;essai gratuit. Les relances WhatsApp sont activées après la souscription.
         </p>
       </section>

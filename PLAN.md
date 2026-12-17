@@ -105,3 +105,10 @@ Point non applicable assumé : le RGPD au sens strict ne s'applique pas (éditeu
 - [x] Tests : code, session signée, isolation inter-parents/inter-écoles, provision, échecs et verrouillage, ancien code et ancienne session invalidés.
 - [x] Migration `0010_parent_access.sql` appliquée dans l’éditeur SQL Supabase et `PARENT_SESSION_SECRET` défini dans `.env.local`.
 - [x] Parcours réel navigateur 390 px puis 1024 px (17 décembre 2026) : inscription, configuration, élève, paiement, génération/copie/`wa.me`, mauvais code, portail, reçu, déconnexion, verrouillage 5 échecs/15 min, régénération et révocation, cookie `sf-parent` httpOnly `/parent`, journaux/audit sans numéro ni code, données de test supprimées. Commit `c89e250` poussé sur `espace-parent` (non fusionné dans `main`).
+
+## Qualité et CI (5.6)
+
+- [x] `npm run lint` passe de `next lint` (déprécié) à l'ESLint CLI : `eslint . --ext .ts,.tsx --max-warnings 0`, avec `.eslintignore` (`.next`, `next-env.d.ts`, rapports E2E) et imports de test inutilisés nettoyés.
+- [x] Tests E2E Playwright (`e2e/public.spec.ts`, `playwright.config.ts`, `npm run test:e2e`) : accueil + JSON-LD, mentions légales (adresse), politique de confidentialité (région Supabase), connexion, espace parent `noindex`, `robots.txt`/`sitemap.xml` et cron protégé (`401`).
+- [x] Audit d'accessibilité automatisé avec axe (`@axe-core/playwright`, règles WCAG A/AA) sur `/`, `/connexion`, `/mentions-legales` et `/parent` ; contrastes corrigés (`text-brand-600` remplacé par `text-brand-700` pour le texte, opacités `text-on-brand/80|90|95` remplacées par `text-on-brand`).
+- [x] CI GitHub Actions (`.github/workflows/ci.yml`) sur push et pull request : `npm ci`, lint, typecheck, Vitest, build, installation de Chromium puis E2E + axe, avec rapport Playwright archivé en cas d'échec.

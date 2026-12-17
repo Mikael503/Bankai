@@ -19,7 +19,7 @@ export default async function VerifyEmailPage({
         <h1 className="font-display text-3xl font-semibold tracking-[-0.015em]">
           Vérifiez votre boîte e-mail
         </h1>
-        <p className="mt-2 text-sm text-on-brand/90">
+        <p className="mt-2 text-sm text-on-brand">
           Un e-mail de confirmation vient d&apos;être envoyé{email ? ` à ${email}` : ""}.
         </p>
       </section>
@@ -37,7 +37,7 @@ export default async function VerifyEmailPage({
         {email ? <ResendConfirmation email={email} /> : null}
 
         <p className="mt-5 text-center text-sm text-ink-muted">
-          <Link className="font-semibold text-brand-600 underline" href="/connexion">
+          <Link className="font-semibold text-brand-700 underline" href="/connexion">
             Aller à la connexion
           </Link>
         </p>

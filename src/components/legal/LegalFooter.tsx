@@ -15,7 +15,7 @@ export function LegalFooter() {
         <ul className="flex flex-wrap gap-x-4 gap-y-1">
           {legalLinks.map((link) => (
             <li key={link.href}>
-              <Link className="inline-flex min-h-9 items-center hover:text-brand-600" href={link.href}>
+              <Link className="inline-flex min-h-9 items-center hover:text-brand-700" href={link.href}>
                 {link.label}
               </Link>
             </li>
@@ -28,11 +28,11 @@ export function LegalFooter() {
       </p>
       <p className="mt-2">
         Courriel :{" "}
-        <a className="underline hover:text-brand-600" href={`mailto:${publisher.email}`}>
+        <a className="underline hover:text-brand-700" href={`mailto:${publisher.email}`}>
           {publisher.email}
         </a>{" "}
         — Téléphone :{" "}
-        <a className="underline hover:text-brand-600" href={`tel:${publisher.phone.replace(/\s+/g, "")}`}>
+        <a className="underline hover:text-brand-700" href={`tel:${publisher.phone.replace(/\s+/g, "")}`}>
           {publisher.phone}
         </a>
       </p>

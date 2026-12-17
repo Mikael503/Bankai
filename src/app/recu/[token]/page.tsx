@@ -36,13 +36,13 @@ export default async function PublicReceiptPage({
   return (
     <article data-receipt="true" className="mx-auto max-w-xl">
       <header className="rounded-3xl bg-brand-600 px-6 py-6 text-on-brand print:bg-white print:text-ink">
-        <p className="text-xs font-semibold uppercase tracking-wide text-on-brand/80 print:text-ink-muted">
+        <p className="text-xs font-semibold uppercase tracking-wide text-on-brand print:text-ink-muted">
           Reçu de paiement
         </p>
         <h1 className="mt-1 font-display text-2xl font-semibold tracking-tight">
           {receipt.school.name}
         </h1>
-        <p className="mt-1 text-sm text-on-brand/90 print:text-ink-muted">
+        <p className="mt-1 text-sm text-on-brand print:text-ink-muted">
           {[receipt.school.city, receipt.school.phone].filter(Boolean).join(" · ")}
         </p>
       </header>

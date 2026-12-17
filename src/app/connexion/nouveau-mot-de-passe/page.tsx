@@ -93,7 +93,7 @@ export default function NewPasswordPage() {
         )}
 
         <p className="mt-5 text-center text-sm text-ink-muted">
-          <Link className="font-semibold text-brand-600 underline" href="/connexion">
+          <Link className="font-semibold text-brand-700 underline" href="/connexion">
             Aller à la connexion
           </Link>
         </p>

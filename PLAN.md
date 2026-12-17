@@ -93,3 +93,14 @@ Point non applicable assumé : le RGPD au sens strict ne s'applique pas (éditeu
 - [x] Correctif `SetupForm` : les listes déroulantes retombent sur le premier élément disponible après création de l'année ou de la classe.
 - [x] `APP_URL` local aligné sur le port 3000 : les liens de reçu envoyés sur WhatsApp pointent vers le bon hôte.
 - [x] Parcours réel vérifié : inscription, confirmation, connexion, année/classe/barème, élève, paiement, reçu, message WhatsApp (adaptateur mock), consentement, navigation complète sur les 12 entrées.
+
+## Jalon 11 — Espace parent en lecture seule
+
+- [x] Migration `0010_parent_access.sql` : table `parent_access`, RLS fermée `service_role`, export sans hachage ni empreinte, suppression avec l'école.
+- [x] `src/lib/parent/` : code 8 caractères sans 0/O/1/I/L, scrypt + sel, empreinte HMAC d'unicité, verrouillage 5 échecs / 15 min, session HMAC 14 jours liée au hachage du code.
+- [x] Actions V2 `generateParentAccess` / `revokeParentAccess` via `submitV2Action` : rôles, école, audit `parent_access.*` sans le code.
+- [x] Bloc « Accès parent » sur la fiche élève : état, dernière connexion, générer/régénérer, copier, lien `wa.me`, révoquer.
+- [x] `/parent` publique en `noindex` : formulaire téléphone + code, enfants du seul numéro dans l'école, soldes, échéance, paiements et liens `/recu/[token]`, déconnexion.
+- [x] Politique de confidentialité, `.env.example`, README, RUNBOOK, DECISIONS mis à jour.
+- [x] Tests : code, session signée, isolation inter-parents/inter-écoles, provision, échecs et verrouillage, ancien code et ancienne session invalidés.
+- [ ] Appliquer `supabase/migrations/0010_parent_access.sql` dans l'éditeur SQL Supabase et définir `PARENT_SESSION_SECRET` avant le parcours navigateur réel.

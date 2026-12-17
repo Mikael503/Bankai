@@ -90,6 +90,16 @@ export const retention = {
   audit: "Conservés avec les données de l'école et supprimés en même temps qu'elles.",
   receipts:
     "Conservés tant que le compte de l'école existe : ils constituent la trace comptable des paiements reçus.",
+  parentAccess:
+    "Tant que l'école maintient l'accès, puis supprimés avec les données de l'école ; une révocation coupe l'accès immédiatement.",
+} as const;
+
+/** Règles publiques de l'espace parent, affichées dans la politique. */
+export const parentAccess = {
+  /** Durée du cookie de session signé, en jours. */
+  sessionDays: 14,
+  /** Longueur du code remis par l'école. */
+  codeLength: 8,
 } as const;
 
 /** Route et libellé de chaque document légal, utilisés par le pied de page. */

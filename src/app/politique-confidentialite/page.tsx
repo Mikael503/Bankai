@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { LegalDocument } from "@/components/legal/LegalDocument";
-import { processors, productName, publisher, retention } from "@/lib/legal";
+import { parentAccess, processors, productName, publisher, retention } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: "Politique de confidentialité",
@@ -36,6 +36,15 @@ export default function PrivacyPage() {
           paragraphs: [
             "Aucune donnée bancaire complète n'est stockée : les paiements sont saisis par le prestataire de paiement, qui renvoie une référence de transaction.",
             "Le service ne collecte ni donnée de santé, ni donnée biométrique, ni donnée de localisation continue.",
+          ],
+        },
+        {
+          heading: "Espace parent",
+          paragraphs: [
+            `Sur la page publique /parent, un responsable peut consulter les soldes, les échéances, les paiements et les reçus de ses enfants. L'accès ne s'ouvre qu'avec un code de ${parentAccess.codeLength} caractères remis par l'école : il n'y a ni mot de passe, ni création de compte.`,
+            "L'école génère, régénère ou révoque ce code depuis la fiche de l'élève. Le code est conservé uniquement sous forme hachée avec un sel ; il n'est affiché qu'une fois au moment de sa création et n'est jamais envoyé par la file de messages automatique.",
+            "La page est en lecture seule : aucun paiement en ligne, aucune modification et aucun accès aux notes. Un même numéro peut suivre plusieurs enfants de la même école ; un même numéro présent dans deux écoles reçoit un code par école.",
+            `La session repose sur un cookie signé, limité à cette page, valable ${parentAccess.sessionDays} jours et supprimé à la déconnexion. La révocation d'un code met fin à l'accès dès la requête suivante.`,
           ],
         },
         {
@@ -84,6 +93,7 @@ export default function PrivacyPage() {
             `Consentements WhatsApp : ${retention.consents}`,
             `Journal d'audit : ${retention.audit}`,
             `Reçus : ${retention.receipts}`,
+            `Accès parent : ${retention.parentAccess}`,
           ],
           paragraphs: [
             "La purge des messages, événements et consentements expirés s'exécute automatiquement chaque jour. La suppression d'une école efface les élèves, les responsables, les paiements, les reçus et le journal d'audit dans la même opération.",
@@ -93,6 +103,7 @@ export default function PrivacyPage() {
           heading: "Cookies et traceurs",
           paragraphs: [
             "Le service dépose deux cookies strictement nécessaires à la session : un jeton d'accès et un jeton de rafraîchissement, tous deux inaccessibles au JavaScript de la page, limités au site et transmis uniquement en HTTPS en production. Ils disparaissent à la déconnexion.",
+            `L'espace parent dépose en plus un cookie de session signé, limité au chemin /parent, valable ${parentAccess.sessionDays} jours et supprimé à la déconnexion. Aucun autre cookie n'est créé par cette page.`,
             "Aucun cookie publicitaire, aucun outil de mesure d'audience et aucun script tiers n'est chargé dans les pages. Les polices de caractères sont intégrées au site et ne provoquent aucune requête vers un service externe.",
             "Ces traceurs étant indispensables au fonctionnement demandé par l'utilisateur, ils ne nécessitent pas de consentement préalable. Aucun bandeau n'est donc affiché.",
           ],
@@ -106,6 +117,7 @@ export default function PrivacyPage() {
             "Journalisation sans données sensibles : les numéros de téléphone, les corps de message et les secrets sont masqués avant écriture.",
             "Limitation du nombre de tentatives d'inscription et de connexion pour freiner les abus.",
             "Reçus publics accessibles uniquement par un jeton non devinable.",
+            "Codes d'accès parent conservés sous forme hachée avec un sel, comparés à temps constant et jamais journalisés ; verrouillage temporaire après cinq essais et limitation de débit par adresse IP et par numéro.",
           ],
         },
         {

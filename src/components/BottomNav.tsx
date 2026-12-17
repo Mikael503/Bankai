@@ -34,6 +34,7 @@ export function BottomNav() {
   return (
     <>
       <nav
+        data-bottom-nav="true"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
         aria-label="Navigation principale"
       >

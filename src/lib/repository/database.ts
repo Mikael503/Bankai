@@ -34,6 +34,7 @@ import type {
   Subscription,
   SubscriptionInvoice,
 } from "@/lib/v2/types";
+import type { ParentAccess } from "@/lib/parent/types";
 
 /** Shape of the JSON store used by the local repository (tests). */
 export interface Database {
@@ -72,4 +73,6 @@ export interface Database {
   emailLog?: EmailLogEntry[];
   /** Reçus de paiement (V2.3) : optionnel pour rester lisible avec les anciennes sauvegardes. */
   paymentReceipts?: PaymentReceipt[];
+  /** Accès parent (espace parent) : optionnel pour les sauvegardes antérieures. */
+  parentAccess?: ParentAccess[];
 }

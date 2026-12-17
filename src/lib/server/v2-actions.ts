@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { canAccessSchool } from "@/lib/domain/access";
 import { dateInTimeZone } from "@/lib/domain/dates";
+import { readParentConfig } from "@/lib/parent/config";
+import { provisionParentAccess } from "@/lib/parent/provision";
 import { getRepository } from "@/lib/repository";
 import { readAnnualConfig } from "@/lib/v2/annual-pricing";
 import { annualAccess, isRefundEligible } from "@/lib/v2/annual-status";
@@ -13,8 +15,7 @@ import {
   OVERRIDE_REASON_MIN_LENGTH,
 } from "@/lib/v2/annual-validation";
 import { readV2Config } from "@/lib/v2/config";
-import { createPaymentGateway } from "@/lib/v2/gateways/payment";
-import { confirmPaidInvoice } from "@/lib/v2/payment";
+import { createPaymentGateway } from "@/lib/v2/gateways/payment";import { confirmPaidInvoice } from "@/lib/v2/payment";
 import { getV2Repository } from "@/lib/v2/repository";
 import type {
   AnnualInvoice,
@@ -87,6 +88,8 @@ const v2ActionSchema = z.discriminatedUnion("type", [
       .max(OVERRIDE_REASON_MAX_LENGTH),
   }),
   z.object({ type: z.literal("requestRefund"), invoiceId: uuid }),
+  z.object({ type: z.literal("generateParentAccess"), guardianId: uuid }),
+  z.object({ type: z.literal("revokeParentAccess"), guardianId: uuid }),
 ]);
 
 export type V2Action = z.infer<typeof v2ActionSchema>;
@@ -156,7 +159,16 @@ function findInvoiceForRequest(
 /** Point d'entrée unique des écritures V2 : zod, session, rôle, repository, audit. */
 export async function submitV2Action(
   raw: unknown,
-): Promise<ActionResult & { url?: string; notice?: string }> {
+): Promise<
+  ActionResult & {
+    url?: string;
+    notice?: string;
+    /** Code d'accès parent : affiché une seule fois, jamais journalisé. */
+    parentCode?: string;
+    parentUrl?: string;
+    parentWhatsappUrl?: string;
+  }
+> {
   let action: V2Action;
   try {
     action = v2ActionSchema.parse(raw);
@@ -434,6 +446,58 @@ export async function submitV2Action(
       details: { source: action.source },
     });
     revalidatePath(`/eleves/${guardian.studentId}`);
+  } else if (action.type === "generateParentAccess") {
+    const guardian = snapshot.guardians.find(
+      (item) => item.id === action.guardianId && item.schoolId === schoolId,
+    );
+    if (!guardian) return { ok: false, error: "Contact parent introuvable." };
+
+    const result = await provisionParentAccess({
+      repository,
+      schoolId,
+      schoolName: snapshot.school.name,
+      guardian: {
+        id: guardian.id,
+        phoneE164: guardian.phoneE164,
+        studentId: guardian.studentId,
+      },
+      userId,
+      secret: readParentConfig().secret,
+    });
+    if (!result.ok) return { ok: false, error: result.error };
+
+    revalidatePath(`/eleves/${guardian.studentId}`);
+    return {
+      ok: true,
+      notice: result.regenerated
+        ? "Nouveau code généré : l'ancien code ne fonctionne plus."
+        : "Code d'accès parent généré. Il ne sera plus affiché.",
+      parentCode: result.code,
+      parentUrl: result.parentUrl,
+      parentWhatsappUrl: result.whatsappUrl,
+    };
+  } else if (action.type === "revokeParentAccess") {
+    const guardian = snapshot.guardians.find(
+      (item) => item.id === action.guardianId && item.schoolId === schoolId,
+    );
+    if (!guardian) return { ok: false, error: "Contact parent introuvable." };
+
+    const access = await repository.revokeParentAccess({
+      schoolId,
+      guardianId: guardian.id,
+    });
+    if (!access) return { ok: false, error: "Aucun accès parent à révoquer." };
+
+    await repository.appendAudit({
+      schoolId,
+      userId,
+      action: "parent_access.revoke",
+      entity: "guardian",
+      entityId: guardian.id,
+      details: { studentId: guardian.studentId },
+    });
+    revalidatePath(`/eleves/${guardian.studentId}`);
+    return { ok: true, notice: "Accès parent révoqué." };
   } else if (action.type === "startCheckout") {
     const plan = snapshot.pricePlan ?? await repository.getPricePlan();
     const today = dateInTimeZone(new Date(), "Africa/Porto-Novo");

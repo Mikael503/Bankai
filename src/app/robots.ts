@@ -29,6 +29,7 @@ const privatePaths = [
   "/reglages",
   "/admin",
   "/recu/",
+  "/parent",
   "/simulateur",
 ];
 

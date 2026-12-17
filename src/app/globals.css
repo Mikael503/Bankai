@@ -39,6 +39,17 @@ body:has([data-receipt]) main {
   padding-bottom: 2.5rem;
 }
 
+/* L'espace parent est un écran autonome : aucun menu de l'école. */
+body:has([data-parent]) aside[data-app-sidebar],
+body:has([data-parent]) nav[data-bottom-nav] {
+  display: none;
+}
+
+body:has([data-parent]) main {
+  max-width: 40rem;
+  margin-inline: auto;
+}
+
 @layer components {
   .card {
     @apply rounded-3xl border border-line bg-card p-4 shadow-sm;

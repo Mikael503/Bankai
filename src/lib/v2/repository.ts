@@ -5,6 +5,8 @@ import { createSupabaseRepository } from "@/lib/repository/supabase";
 
 import type { Database } from "@/lib/repository/database";
 import type { SchoolSnapshot } from "@/lib/types";
+import { buildParentPortal } from "@/lib/parent/portal";
+import type { ParentAccess, ParentPortal } from "@/lib/parent/types";
 import { readAnnualConfig } from "./annual-config";
 import { academicYearLabel } from "./annual-pricing";
 import { defaultPricePlan } from "./licence";
@@ -51,6 +53,7 @@ function normalize(db: Database): Database {
   db.pricePlans ??= [];
   db.emailLog ??= [];
   db.paymentReceipts ??= [];
+  db.parentAccess ??= [];
   return db;
 }
 
@@ -650,6 +653,103 @@ export function createLocalV2Repository(): V2Repository {
         db.paymentReceipts!.filter((item) => item.schoolId === schoolId),
       );
     },
+
+    async listParentAccess(schoolId) {
+      const db = normalize(loadDatabase());
+      return structuredClone(
+        db.parentAccess!.filter((item) => item.schoolId === schoolId),
+      );
+    },
+
+    async listParentAccessByPhone(phoneE164) {
+      const db = normalize(loadDatabase());
+      return structuredClone(
+        db.parentAccess!.filter((item) => item.phoneE164 === phoneE164),
+      );
+    },
+
+    async getParentAccessById(accessId) {
+      const db = normalize(loadDatabase());
+      const entry = db.parentAccess!.find((item) => item.id === accessId);
+      return entry ? structuredClone(entry) : null;
+    },
+
+    async upsertParentAccessCode({
+      schoolId,
+      guardianId,
+      phoneE164,
+      codeHash,
+      codeFingerprint,
+    }) {
+      return mutate((db) => {
+        const guardian = db.guardians.find(
+          (item) => item.id === guardianId && item.schoolId === schoolId,
+        );
+        if (!guardian) return null;
+        // L'empreinte porte l'unicité : deux contacts ne partagent jamais un code.
+        const duplicate = db.parentAccess!.find(
+          (item) =>
+            item.codeFingerprint === codeFingerprint && item.guardianId !== guardianId,
+        );
+        if (duplicate) return null;
+
+        const existing = db.parentAccess!.find(
+          (item) => item.schoolId === schoolId && item.guardianId === guardianId,
+        );
+        if (existing) {
+          existing.phoneE164 = phoneE164;
+          existing.codeHash = codeHash;
+          existing.codeFingerprint = codeFingerprint;
+          existing.revokedAt = null;
+          existing.failedAttempts = 0;
+          existing.lockedUntil = null;
+          return structuredClone(existing);
+        }
+        const entry: ParentAccess = {
+          id: randomUUID(),
+          schoolId,
+          guardianId,
+          phoneE164,
+          codeHash,
+          codeFingerprint,
+          createdAt: now(),
+          revokedAt: null,
+          lastUsedAt: null,
+          failedAttempts: 0,
+          lockedUntil: null,
+        };
+        db.parentAccess!.push(entry);
+        return structuredClone(entry);
+      });
+    },
+
+    async revokeParentAccess({ schoolId, guardianId }) {
+      return mutate((db) => {
+        const entry = db.parentAccess!.find(
+          (item) => item.schoolId === schoolId && item.guardianId === guardianId,
+        );
+        if (!entry) return null;
+        entry.revokedAt = now();
+        entry.lockedUntil = null;
+        entry.failedAttempts = 0;
+        return structuredClone(entry);
+      });
+    },
+
+    async updateParentAccessState({ accessId, failedAttempts, lockedUntil, lastUsedAt }) {
+      mutate((db) => {
+        const entry = db.parentAccess!.find((item) => item.id === accessId);
+        if (!entry) return;
+        entry.failedAttempts = failedAttempts;
+        entry.lockedUntil = lockedUntil;
+        entry.lastUsedAt = lastUsedAt;
+      });
+    },
+
+    async getParentPortalData({ schoolId, phoneE164, today }) {
+      const db = normalize(loadDatabase());
+      return buildLocalParentPortal(db, { schoolId, phoneE164, today });
+    },
   };
 }
 
@@ -700,6 +800,71 @@ function buildLocalPublicReceipt(db: Database, token: string): PublicReceipt | n
         .map((item) => ({ amountXof: item.amountXof, status: item.status })),
     },
   };
+}
+
+/** Portail parent local (tests et démonstration) : filtre école + numéro. */
+function buildLocalParentPortal(
+  db: Database,
+  input: { schoolId: string; phoneE164: string; today: string },
+): ParentPortal | null {
+  const school = db.schools.find((item) => item.id === input.schoolId);
+  if (!school) return null;
+
+  const guardianLinks = db.guardians.filter(
+    (item) => item.schoolId === input.schoolId && item.phoneE164 === input.phoneE164,
+  );
+  const studentIds = new Set(guardianLinks.map((item) => item.studentId));
+  const students = db.students.filter(
+    (item) => item.schoolId === input.schoolId && studentIds.has(item.id),
+  );
+  if (students.length === 0) return null;
+
+  const ids = new Set(students.map((item) => item.id));
+  const years = db.academicYears.filter((item) => item.schoolId === input.schoolId);
+  const currentYear = years.find((item) => item.isCurrent) ?? years.at(-1);
+
+  const installments = db.installments.filter((item) => ids.has(item.studentId));
+  const adjustments = db.adjustments.filter((item) => ids.has(item.studentId));
+  const payments = db.payments.filter((item) => ids.has(item.studentId));
+  const paymentIds = new Set(payments.map((item) => item.id));
+
+  return buildParentPortal({
+    school: { name: school.name, city: school.city, phone: school.phone },
+    students: students.map((item) => ({
+      id: item.id,
+      firstName: item.firstName,
+      lastName: item.lastName,
+      classId: item.classId,
+    })),
+    classes: db.classes
+      .filter((item) => item.schoolId === input.schoolId)
+      .map((item) => ({ id: item.id, name: item.name })),
+    academicYearLabel: currentYear?.label ?? "",
+    installments: installments.map((item) => ({
+      studentId: item.studentId,
+      label: item.label,
+      dueDate: item.dueDate,
+      amountXof: item.amountXof,
+      position: item.position,
+    })),
+    adjustments: adjustments.map((item) => ({
+      studentId: item.studentId,
+      amountXof: item.amountXof,
+    })),
+    payments: payments.map((item) => ({
+      id: item.id,
+      studentId: item.studentId,
+      paidAt: item.paidAt,
+      amountXof: item.amountXof,
+      method: item.method,
+      status: item.status,
+      reference: item.reference,
+    })),
+    receipts: db.paymentReceipts!
+      .filter((item) => paymentIds.has(item.paymentId))
+      .map((item) => ({ paymentId: item.paymentId, token: item.token })),
+    today: input.today,
+  });
 }
 
 function serviceClient(): SupabaseClient {
@@ -903,6 +1068,22 @@ function receiptRow(row: Row): PaymentReceipt {
     token: str(row, "token"),
     number: str(row, "number"),
     createdAt: str(row, "created_at"),
+  };
+}
+
+function parentAccessRow(row: Row): ParentAccess {
+  return {
+    id: str(row, "id"),
+    schoolId: str(row, "school_id"),
+    guardianId: str(row, "guardian_id"),
+    phoneE164: str(row, "phone_e164"),
+    codeHash: str(row, "code_hash"),
+    codeFingerprint: str(row, "code_fingerprint"),
+    createdAt: str(row, "created_at"),
+    revokedAt: nullableStr(row, "revoked_at"),
+    lastUsedAt: nullableStr(row, "last_used_at"),
+    failedAttempts: num(row, "failed_attempts"),
+    lockedUntil: nullableStr(row, "locked_until"),
   };
 }
 
@@ -1878,6 +2059,203 @@ export function createSupabaseV2Repository(): V2Repository {
         .throwOnError();
       if (error) throw error;
       return (data ?? []).map((row) => receiptRow(row as Row));
+    },
+
+    async listParentAccess(schoolId) {
+      const db = serviceClient();
+      const { data, error } = await db
+        .from("parent_access")
+        .select("*")
+        .eq("school_id", schoolId)
+        .throwOnError();
+      if (error) throw error;
+      return (data ?? []).map((row) => parentAccessRow(row as Row));
+    },
+
+    async listParentAccessByPhone(phoneE164) {
+      const db = serviceClient();
+      const { data, error } = await db
+        .from("parent_access")
+        .select("*")
+        .eq("phone_e164", phoneE164)
+        .throwOnError();
+      if (error) throw error;
+      return (data ?? []).map((row) => parentAccessRow(row as Row));
+    },
+
+    async getParentAccessById(accessId) {
+      const db = serviceClient();
+      const { data, error } = await db
+        .from("parent_access")
+        .select("*")
+        .eq("id", accessId)
+        .maybeSingle();
+      if (error) throw error;
+      return data ? parentAccessRow(data as Row) : null;
+    },
+
+    async upsertParentAccessCode(input) {
+      const db = serviceClient();
+      const guardian = await db
+        .from("guardians")
+        .select("id")
+        .eq("id", input.guardianId)
+        .eq("school_id", input.schoolId)
+        .maybeSingle();
+      if (guardian.error) throw guardian.error;
+      if (!guardian.data) return null;
+
+      const inserted = await db
+        .from("parent_access")
+        .upsert(
+          {
+            school_id: input.schoolId,
+            guardian_id: input.guardianId,
+            phone_e164: input.phoneE164,
+            code_hash: input.codeHash,
+            code_fingerprint: input.codeFingerprint,
+            revoked_at: null,
+            failed_attempts: 0,
+            locked_until: null,
+          },
+          { onConflict: "school_id,guardian_id" },
+        )
+        .select("*")
+        .maybeSingle();
+      if (inserted.error) {
+        // 23505 : empreinte déjà attribuée à un autre contact, on retire un code.
+        if (inserted.error.code === "23505") return null;
+        throw inserted.error;
+      }
+      return inserted.data ? parentAccessRow(inserted.data as Row) : null;
+    },
+
+    async revokeParentAccess(input) {
+      const db = serviceClient();
+      const { data, error } = await db
+        .from("parent_access")
+        .update({
+          revoked_at: new Date().toISOString(),
+          failed_attempts: 0,
+          locked_until: null,
+        })
+        .eq("school_id", input.schoolId)
+        .eq("guardian_id", input.guardianId)
+        .select("*")
+        .maybeSingle();
+      if (error) throw error;
+      return data ? parentAccessRow(data as Row) : null;
+    },
+
+    async updateParentAccessState(input) {
+      const db = serviceClient();
+      await db
+        .from("parent_access")
+        .update({
+          failed_attempts: input.failedAttempts,
+          locked_until: input.lockedUntil,
+          last_used_at: input.lastUsedAt,
+        })
+        .eq("id", input.accessId)
+        .throwOnError();
+    },
+
+    async getParentPortalData({ schoolId, phoneE164, today }) {
+      const db = serviceClient();
+      const guardians = await db
+        .from("guardians")
+        .select("student_id")
+        .eq("school_id", schoolId)
+        .eq("phone_e164", phoneE164);
+      if (guardians.error) throw guardians.error;
+      const studentIds = Array.from(
+        new Set((guardians.data ?? []).map((row) => String((row as Row).student_id))),
+      );
+      if (studentIds.length === 0) return null;
+
+      const [school, students, classes, years, installments, adjustments, payments] =
+        await Promise.all([
+          db.from("schools").select("name, city, phone").eq("id", schoolId).maybeSingle(),
+          db
+            .from("students")
+            .select("id, first_name, last_name, class_id")
+            .eq("school_id", schoolId)
+            .in("id", studentIds),
+          db.from("classes").select("id, name").eq("school_id", schoolId),
+          db.from("academic_years").select("label, is_current").eq("school_id", schoolId),
+          db
+            .from("installments")
+            .select("student_id, label, due_date, amount_xof, position")
+            .eq("school_id", schoolId)
+            .in("student_id", studentIds),
+          db
+            .from("adjustments")
+            .select("student_id, amount_xof")
+            .eq("school_id", schoolId)
+            .in("student_id", studentIds),
+          db
+            .from("payments")
+            .select("id, student_id, paid_at, amount_xof, method, status, reference")
+            .eq("school_id", schoolId)
+            .in("student_id", studentIds),
+        ]);
+      if (school.error) throw school.error;
+      if (!school.data) return null;
+
+      const paymentIds = (payments.data ?? []).map((row) => String((row as Row).id));
+      const receipts = paymentIds.length
+        ? await db
+          .from("payment_receipts")
+          .select("payment_id, token")
+          .in("payment_id", paymentIds)
+        : { data: [] as Row[] };
+      const currentYear =
+        (years.data ?? []).find((row) => (row as Row).is_current === true)
+        ?? (years.data ?? []).at(-1);
+
+      return buildParentPortal({
+        school: {
+          name: str(school.data as Row, "name"),
+          city: str(school.data as Row, "city"),
+          phone: str(school.data as Row, "phone"),
+        },
+        students: (students.data ?? []).map((row) => ({
+          id: str(row as Row, "id"),
+          firstName: str(row as Row, "first_name"),
+          lastName: str(row as Row, "last_name"),
+          classId: str(row as Row, "class_id"),
+        })),
+        classes: (classes.data ?? []).map((row) => ({
+          id: str(row as Row, "id"),
+          name: str(row as Row, "name"),
+        })),
+        academicYearLabel: currentYear ? str(currentYear as Row, "label") : "",
+        installments: (installments.data ?? []).map((row) => ({
+          studentId: str(row as Row, "student_id"),
+          label: str(row as Row, "label"),
+          dueDate: str(row as Row, "due_date").slice(0, 10),
+          amountXof: num(row as Row, "amount_xof"),
+          position: num(row as Row, "position"),
+        })),
+        adjustments: (adjustments.data ?? []).map((row) => ({
+          studentId: str(row as Row, "student_id"),
+          amountXof: num(row as Row, "amount_xof"),
+        })),
+        payments: (payments.data ?? []).map((row) => ({
+          id: str(row as Row, "id"),
+          studentId: str(row as Row, "student_id"),
+          paidAt: str(row as Row, "paid_at").slice(0, 10),
+          amountXof: num(row as Row, "amount_xof"),
+          method: str(row as Row, "method"),
+          status: str(row as Row, "status"),
+          reference: nullableStr(row as Row, "reference"),
+        })),
+        receipts: (receipts.data ?? []).map((row) => ({
+          paymentId: str(row as Row, "payment_id"),
+          token: str(row as Row, "token"),
+        })),
+        today,
+      });
     },
   };
 }

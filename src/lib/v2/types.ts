@@ -1,3 +1,4 @@
+import type { ParentAccess, ParentPortal } from "@/lib/parent/types";
 import type { ReminderRuleKey, SchoolSnapshot } from "@/lib/types";
 
 export type V2RuleKey = ReminderRuleKey | "receipt";
@@ -423,6 +424,34 @@ export interface V2Repository {
   /** Reçu public par jeton, sans session : renvoie null si le jeton est inconnu. */
   getPublicReceipt(token: string): Promise<PublicReceipt | null>;
   listPaymentReceipts(schoolId: string): Promise<PaymentReceipt[]>;
+  /** Espace parent : état des accès d'une école et résolution par numéro. */
+  listParentAccess(schoolId: string): Promise<ParentAccess[]>;
+  listParentAccessByPhone(phoneE164: string): Promise<ParentAccess[]>;
+  getParentAccessById(accessId: string): Promise<ParentAccess | null>;
+  /** Crée ou remplace le code d'un contact ; null si l'empreinte est déjà prise. */
+  upsertParentAccessCode(input: {
+    schoolId: string;
+    guardianId: string;
+    phoneE164: string;
+    codeHash: string;
+    codeFingerprint: string;
+  }): Promise<ParentAccess | null>;
+  revokeParentAccess(input: {
+    schoolId: string;
+    guardianId: string;
+  }): Promise<ParentAccess | null>;
+  updateParentAccessState(input: {
+    accessId: string;
+    failedAttempts: number;
+    lockedUntil: string | null;
+    lastUsedAt: string | null;
+  }): Promise<void>;
+  /** Données strictement limitées aux élèves du numéro, dans cette école. */
+  getParentPortalData(input: {
+    schoolId: string;
+    phoneE164: string;
+    today: string;
+  }): Promise<ParentPortal | null>;
 }
 
 export interface Subscription {

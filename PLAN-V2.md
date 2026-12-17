@@ -1315,4 +1315,16 @@ Résumé : limites de débit, journaux masqués, purge automatique, test bout en
 Plan complet enregistré dans `PLAN-V2.md`. Deux modes d’exécution :
 
 1. **Exécution en ligne (recommandé ici)** — utiliser le skill `executing-plans`, exécuter les jalons dans cette session avec des points de revue.
-2. **Sous-agents par tâche** — lancer un agent neuf par jalon avec revue entre chaque jalon ; aucun skill dédié n’est installé localement, je le ferai avec les agents disponibles.
+2. **Sous-agents par tâche** - lancer un agent neuf par jalon avec revue entre chaque jalon ; aucun skill dédié n'est installé localement, je le ferai avec les agents disponibles.
+
+---
+
+## V2.4 — Espace parent en lecture seule (branche `espace-parent`)
+
+- Migration `0010_parent_access.sql` : `parent_access` (école, contact, numéro normalisé, `code_hash` scrypt + sel, `code_fingerprint` HMAC unique, échecs, verrou, dernière connexion), RLS fermée, export sans hachage et suppression avec l'école.
+- `src/lib/parent/` : `code.ts` (alphabet sans 0/O/1/I/L, hachage, verrouillage), `session.ts` (HMAC 14 jours lié au hachage courant), `auth.ts`, `provision.ts`, `portal.ts`, `portal-data` via le dépôt.
+- Dépôt V2 local + Supabase : accès par école/numéro, création/remplacement/révocation, portail filtré par école et par numéro.
+- Actions : `generateParentAccess` / `revokeParentAccess` dans `submitV2Action` (audit sans code) ; connexion et déconnexion via cookie `sf-parent` httpOnly/secure/lax limité à `/parent`.
+- Interface : bloc « Accès parent » sur la fiche élève (état, dernière connexion, copier, `wa.me`, révoquer) ; page publique `/parent` en `noindex` (fuseau `Africa/Porto-Novo`, FCFA entiers, français, sans menu d'école).
+- `PARENT_SESSION_SECRET` absent ⇒ fonctionnalité refusée (génération et connexion). Politique de confidentialité et documentation mises à jour.
+- Tests : `parent-code`, `parent-session`, `parent-repository`, `parent-actions`, `parent-provision`.

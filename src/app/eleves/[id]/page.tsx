@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/PageHeader";
+import { ParentAccessPanel, type GuardianAccessRow } from "@/components/parent/ParentAccessPanel";
 import { StudentActions } from "@/components/StudentActions";
 import { ReceiptLinkButton } from "@/components/v2/ReceiptLinkButton";
 import { computeBalance } from "@/lib/domain/balance";
@@ -30,6 +31,20 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
   const allocated = allocatePaymentsToInstallments(installments, balance.paidTotalXof);
   const className = snapshot.classes.find((item) => item.id === student.classId)?.name ?? "—";
   const v2 = await getV2Repository().getV2Snapshot(snapshot.school.id);
+  const parentAccess = await getV2Repository().listParentAccess(snapshot.school.id);
+  const accessByGuardian = new Map(parentAccess.map((item) => [item.guardianId, item]));
+  const accessRows: GuardianAccessRow[] = guardians.map((guardian) => {
+    const access = accessByGuardian.get(guardian.id);
+    return {
+      guardianId: guardian.id,
+      fullName: guardian.fullName,
+      phoneLabel: guardian.phoneRaw || "Numéro non renseigné",
+      isPrimary: guardian.isPrimary,
+      status: !access ? "none" : access.revokedAt ? "revoked" : "active",
+      lastUsedAt: access?.lastUsedAt ?? null,
+      phoneValid: Boolean(guardian.phoneE164),
+    };
+  });
   const guardianIds = new Set(guardians.map((item) => item.id));
   const inboundMessages = v2.inboundMessages
     .filter((item) => guardianIds.has(item.guardianId))
@@ -62,6 +77,8 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
         <Link className="btn-primary" href={`/paiements/nouveau?studentId=${student.id}`}>Nouveau paiement</Link>
         <Link className="btn-secondary" href={`/eleves/${student.id}/modifier`}>Modifier</Link>
       </div>
+
+      <ParentAccessPanel rows={accessRows} />
 
       <section className="card mt-4">
         <h2 className="font-bold">Échéancier</h2>

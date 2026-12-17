@@ -162,6 +162,20 @@ Chaque paiement enregistré génère **un reçu** (`REC-AAAA-NNNNN`), accessible
 
 Variables concernées : `APP_URL` doit pointer vers l'adresse publique de l'application pour que les liens de reçu fonctionnent hors de la machine locale.
 
+### 5.8 V2.4 — espace parent en lecture seule
+
+Le parent ouvre `/parent` (page `noindex`, absente du plan du site), saisit son numéro et un **code de 8 caractères remis par l'école**, et retrouve les soldes, la prochaine échéance, l'historique des paiements et les liens vers les reçus de ses enfants. Aucun mot de passe, aucun paiement en ligne, aucune modification possible.
+
+- **Côté école** : sur la fiche élève, le bloc « Accès parent » génère, régénère ou révoque un code par contact parent, avec bouton « Copier » et lien WhatsApp pré-rempli. Le code n'est affiché qu'une fois et n'entre jamais dans la file d'envoi automatique. Chaque génération, régénération et révocation est tracée dans `audit_log` sans le code.
+- **Stockage** : `parent_access` contient le numéro normalisé, `code_hash` (scrypt + sel), une empreinte HMAC d'unicité, la date de dernière connexion et un verrou. RLS activée et fermée : seul le serveur (service role) y accède.
+- **Anti-force brute** : limitation de débit par IP et par numéro, comparaison à temps constant, verrouillage du contact après 5 échecs pendant 15 minutes, message d'erreur unique.
+- **Session** : cookie `sf-parent` httpOnly, `sameSite=lax`, `secure` en production, signé HMAC et limité à `/parent`, valable 14 jours. Sans `PARENT_SESSION_SECRET`, la génération et la connexion refusent de s'activer.
+- **Isolation** : chaque lecture filtre par école et par numéro ; le cookie d'un parent ne peut pas atteindre un élève d'un autre contact, ni une autre école.
+- **Cycle de vie** : le code reste utilisable pendant l'essai et la période de grâce (lecture seule), plus après la purge de l'école qui supprime `parent_access` avec le reste des données.
+- **Migration** : `supabase/migrations/0010_parent_access.sql` (table, RLS fermée, export/suppression). L'export exclut `code_hash` et l'empreinte.
+
+Variable à ajouter en production : `PARENT_SESSION_SECRET` (chaîne aléatoire longue, jamais commitée). Vide, l'espace parent est désactivé.
+
 ## 6. Commandes
 
 | Commande | Rôle |

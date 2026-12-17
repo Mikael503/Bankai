@@ -38,7 +38,7 @@ curl -X GET "https://VOTRE-DOMAINE/api/cron/daily" \
 ## Restaurer une sauvegarde
 
 1. **Production Supabase** : utilisez la restauration « point dans le temps » (PITR) du projet ou importez un dump `pg_dump` dans un nouveau projet, puis vérifiez les tables V2 (`outbox_messages`, `message_events`, `consent_events`, `subscription_invoices`).
-2. Appliquez toutes les migrations dans l'ordre après la restauration : `0001_initial.sql`, `0002_rls.sql`, `0003_data_functions.sql`, `0004_v2.sql`, `0005_retention.sql`, `0006_grants.sql`, `0007_v2_1.sql`, `0008_licence.sql`, `0009_recus.sql`.
+2. Appliquez toutes les migrations dans l'ordre après la restauration : `0001_initial.sql`, `0002_rls.sql`, `0003_data_functions.sql`, `0004_v2.sql`, `0005_retention.sql`, `0006_grants.sql`, `0007_v2_1.sql`, `0008_licence.sql`, `0009_recus.sql`, `0010_parent_access.sql`.
 3. Vérifiez que les secrets (CRON_SECRET, webhooks, service_role) sont ceux attendus, que l'interrupteur général reste désactivé, puis testez un envoi avec un seul numéro de `ALLOWED_TEST_NUMBERS` avant toute reprise.
 4. La purge quotidienne conserve 90 jours de messages/événements et 24 mois de consentements (variables `RETENTION_EVENTS_DAYS`, `RETENTION_CONSENT_MONTHS`). Une restauration plus ancienne peut donc faire réapparaître des événements déjà purgés.
 
@@ -98,3 +98,17 @@ La purge cible uniquement les écoles dont l'essai est terminé depuis ≥ `DONN
 4. **Contrôler l'indexation** : `GET /robots.txt`, `GET /sitemap.xml` et `GET /llms.txt` doivent citer le domaine de `APP_URL` (et non `localhost`) en production. Les espaces de gestion restent en `Disallow`.
 
 5. **Après une évolution des sous-traitants** (hébergeur, e-mail, WhatsApp, paiement) : mettre à jour `processors` et `hosting` dans `src/lib/legal.ts`, la section « Transferts hors du Bénin » de la politique de confidentialité, puis la date `LEGAL_UPDATED_AT`.
+
+## Espace parent
+
+1. **Appliquer la migration** : coller `supabase/migrations/0010_parent_access.sql` dans l'éditeur SQL Supabase **après** `0009_recus.sql`. Elle ajoute la table `parent_access` (RLS fermée, grants `service_role` uniquement) et met à jour `export_school_data` (sans `code_hash` ni `code_fingerprint`) et `delete_school_data` (supprime les accès avec l'école).
+
+2. **Configurer le secret de session** : renseigner `PARENT_SESSION_SECRET` (chaîne aléatoire longue, jamais commitée) dans Vercel et en local. Tant que la variable est vide, la génération de code et la connexion répondent « Espace parent indisponible pour le moment. ».
+
+3. **Générer un code** : fiche élève → bloc « Accès parent » → « Générer le code d'accès » (ou « Régénérer »). Le code de 8 caractères est affiché **une seule fois** avec « Copier » et le lien WhatsApp pré-rempli ; il n'entre jamais dans l'outbox. Chaque génération, régénération et révocation écrit `parent_access.generate|regenerate|revoke` dans `audit_log`, sans le code.
+
+4. **Couper un accès** : « Révoquer » coupe la session en cours dès la requête suivante. « Régénérer » invalide l'ancien code et les sessions déjà ouvertes. En cas de force brute : verrouillage 15 minutes après 5 échecs, en plus de la limitation de débit par IP et par numéro.
+
+5. **Vérifier l'indexation** : `/parent` reste hors du `sitemap.xml`, figure en `Disallow` dans `robots.txt` et porte `robots: noindex, nofollow`.
+
+6. **Vérifier la persistance** : un code reste utilisable en essai et en grâce (lecture seule), puis disparaît avec la purge de l'école (`scripts/purge-schools.mjs`).

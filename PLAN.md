@@ -78,8 +78,8 @@ Vérification finale : lint, typecheck, tests Vitest et build de production pass
 - [x] Métadonnées françaises, `metadataBase`, Open Graph ; `robots.ts`, `sitemap.ts`, `/llms.txt`, JSON-LD sur l'accueil.
 - [x] Aucun bandeau cookies : deux cookies de session strictement nécessaires, documentés.
 - [x] `tests/legal.test.ts` : cohérence prix/délais et existence des pages liées.
-- [ ] Compléter les valeurs `[À COMPLÉTER …]` de `src/lib/legal.ts` (IFU, RCCM, adresse, téléphone, e-mail, adresse Supabase, prestataire de paiement) — geste humain.
-- [ ] Vérifier la région du projet Supabase et l'adresse exacte de l'hébergeur avant publication.
+- [ ] Compléter les 4 valeurs `[À COMPLÉTER …]` restantes de `src/lib/legal.ts` (adresse quartier et rue, IFU, RCCM, région du projet Supabase) — geste humain. Téléphone, e-mail, prestataire de paiement et adresse Supabase sont déjà renseignés.
+- [ ] Vérifier l'adresse exacte de l'hébergeur avant publication et faire relire les documents par un juriste.
 
 Point non applicable assumé : le RGPD au sens strict ne s'applique pas (éditeur et clientèle au Bénin). Les textes renvoient au Code du numérique béninois et à l'APDP, avec un niveau d'exigence aligné sur le RGPD.
 
@@ -103,4 +103,5 @@ Point non applicable assumé : le RGPD au sens strict ne s'applique pas (éditeu
 - [x] `/parent` publique en `noindex` : formulaire téléphone + code, enfants du seul numéro dans l'école, soldes, échéance, paiements et liens `/recu/[token]`, déconnexion.
 - [x] Politique de confidentialité, `.env.example`, README, RUNBOOK, DECISIONS mis à jour.
 - [x] Tests : code, session signée, isolation inter-parents/inter-écoles, provision, échecs et verrouillage, ancien code et ancienne session invalidés.
-- [ ] Appliquer `supabase/migrations/0010_parent_access.sql` dans l'éditeur SQL Supabase et définir `PARENT_SESSION_SECRET` avant le parcours navigateur réel.
+- [x] Migration `0010_parent_access.sql` appliquée dans l’éditeur SQL Supabase et `PARENT_SESSION_SECRET` défini dans `.env.local`.
+- [x] Parcours réel navigateur 390 px puis 1024 px (17 décembre 2026) : inscription, configuration, élève, paiement, génération/copie/`wa.me`, mauvais code, portail, reçu, déconnexion, verrouillage 5 échecs/15 min, régénération et révocation, cookie `sf-parent` httpOnly `/parent`, journaux/audit sans numéro ni code, données de test supprimées. Commit `c89e250` poussé sur `espace-parent` (non fusionné dans `main`).

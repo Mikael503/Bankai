@@ -36,6 +36,7 @@ Ouvrez `http://localhost:3000` et connectez-vous avec un compte Supabase Auth do
     - `supabase/migrations/0007_v2_1.sql` (abonnement annuel V2.1 : `subscriptions`, exceptions, alertes, factures étendues ; **appliquer seulement après dry-run et feu vert explicite**)
     - `supabase/migrations/0008_licence.sql` (V2.2 : `price_plans`, `email_log`, inscription libre, essai calculé sur la confirmation, blocage outbox essai/lecture seule ; **additive, appliquer après le dry-run et le feu vert explicite**)
     - `supabase/migrations/0009_recus.sql` (V2.3 : reçus de paiement, page publique, trigger outbox ; **additive**)
+    - `supabase/migrations/0010_parent_access.sql` (V2.4 : espace parent en lecture seule, table `parent_access`, RLS fermée, export/suppression ; **additive**)
 4. Dans **Authentication → Providers → Email**, activez l'authentification par e-mail/mot de passe, puis configurez le SMTP Brevo en suivant `docs/email.md` (confirmation d'inscription).
 5. Copiez `.env.example` vers `.env.local` et renseignez :
    - `NEXT_PUBLIC_SUPABASE_URL`
@@ -189,7 +190,7 @@ Variable à ajouter en production : `PARENT_SESSION_SECRET` (chaîne aléatoire 
 | `select public.export_school_data('<id>')` | Exporte toutes les données d'une école (SQL, `platform_admin`) |
 | `select public.delete_school_data('<id>')` | Supprime toutes les données d'une école (SQL, `platform_admin`) |
 
-Les fonctions SQL `export_school_data(uuid)` et `delete_school_data(uuid)` (migrations 0003, 0004 et 0009) remplissent le rôle d'export/suppression et sont réservées à `platform_admins`.
+Les fonctions SQL `export_school_data(uuid)` et `delete_school_data(uuid)` (migrations 0003, 0004, 0009 et 0010) remplissent le rôle d'export/suppression et sont réservées à `platform_admins`.
 
 ## 7. Numéros de téléphone béninois
 
@@ -204,7 +205,7 @@ Depuis le 30 novembre 2024, le plan national compte **10 chiffres** (préfixe `0
 
 ## 9. Limites connues
 
-- V1 : paiement en ligne des frais par les parents, espace parent, application native, inscriptions en ligne, notes, comptabilité avancée, mode hors ligne, invitation par e-mail et renouvellement automatique du token Supabase (reconnexion nécessaire après expiration).
+- V1 : paiement en ligne des frais par les parents, application native, inscriptions en ligne, notes, comptabilité avancée, mode hors ligne, invitation par e-mail et renouvellement automatique du token Supabase (reconnexion nécessaire après expiration). L'espace parent (V2.4) est en lecture seule : consultation des soldes, échéances, paiements et reçus uniquement, sans paiement en ligne.
 - V2 : le cron quotidien gratuit ne permet pas un envoi à l'heure exacte choisie par l'école ; les relances à +5/+30/+180 minutes ne sont traitées qu'à un passage du cron ou à un déclenchement manuel.
 - Les échéances générées remplacent celles de la classe ; les paiements déjà enregistrés restent conservés et imputés aux plus anciennes échéances.
 - Aucun message promotionnel ni discussion temps réel : la V2 est strictement transactionnelle.
@@ -223,14 +224,14 @@ Cinq pages publiques sont reliées par `LegalFooter` (`src/components/legal/Lega
 - `/politique-confidentialite` — responsable de traitement, données, finalités et bases légales, sous-traitants, transferts, durées, cookies, droits.
 - `/contact` — coordonnées, sujets, renvois vers les documents.
 
-Les informations d'identification, les sous-traitants et les durées de conservation sont centralisés dans `src/lib/legal.ts`. Les valeurs entre crochets (`[À COMPLÉTER …]`) doivent être remplacées avant toute mise en ligne : IFU, RCCM, adresse, téléphone, e-mail de contact, adresse de Supabase et prestataire de paiement. `tests/legal.test.ts` vérifie que les prix et délais publiés correspondent à `LICENCE_DEFAULTS` et `ANNUAL_DEFAULTS`, et que chaque lien du pied de page existe.
+Les informations d'identification, les sous-traitants et les durées de conservation sont centralisés dans `src/lib/legal.ts`. Les valeurs entre crochets (`[À COMPLÉTER …]`) encore présentes doivent être remplacées avant toute mise en ligne : adresse (quartier et rue), IFU, RCCM et région du projet Supabase. `tests/legal.test.ts` vérifie que les prix et délais publiés correspondent à `LICENCE_DEFAULTS` et `ANNUAL_DEFAULTS`, et que chaque lien du pied de page existe.
 
 Le service n'utilise aucun traceur non essentiel : seuls deux cookies de session `httpOnly` sont déposés, donc aucun bandeau de consentement n'est affiché. `robots.txt`, `sitemap.xml` et `/llms.txt` exposent les pages publiques et excluent les espaces de gestion ; la page d'accueil publie un JSON-LD `Organization` + `SoftwareApplication`.
 
 ## 11. Documents
 
 - `AUDIT.md` — audit complet : ce qui fonctionne, ce qui casse, vérifications et actions à mener.
-- `PLAN.md` — plan des jalons V1, conformité légale (jalon 9) et navigation (jalon 10).
+- `PLAN.md` — plan des jalons V1, conformité légale (jalon 9), navigation (jalon 10) et espace parent (jalon 11).
 - `PLAN-V2.md` — plan des 7 jalons V2 et état d'avancement.
 - `PLAN-V2-1.md` — plan et livraison des 7 jalons de l'abonnement annuel.
 - `docs/superpowers/specs/2026-12-01-licence-inscription-design.md` — conception de la licence unique et de l'inscription libre.

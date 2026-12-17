@@ -6,6 +6,13 @@ Audit complet de l'application **SchoolHub** (suivi des frais de scolarité pour
 - Base : Next.js 15 (App Router), React 19, Supabase (PostgreSQL + Auth + RLS), Tailwind, Vitest.
 - 139 fichiers source `src/**/*.ts(x)`, 44 fichiers de tests, 229 tests.
 
+> **Mise à jour au 17 décembre 2026** (l'audit ci-dessous reste l'instantané du 15 décembre, commit `e5ab6af`) :
+> - `86b3a74` — **bug 5.1 corrigé** : la facture de maintenance est désormais rapprochée par période/libellé (`findInvoiceForRequest`), test de régression `tests/v2-2-maintenance-renewal.test.ts` ajouté ; le formulaire annuel historique est retiré de `/admin/abonnements` (5.2) et `tests/legal.test.ts` lit `LICENCE_DEFAULTS`.
+> - `c1f3fe9` — identité de l'éditeur complétée : il ne reste que **4 marqueurs** `[À COMPLÉTER]` dans `src/lib/legal.ts` (adresse quartier/rue, IFU, RCCM, région Supabase) au lieu de 11.
+> - `c89e250` (branche `espace-parent`, poussée, non fusionnée dans `main`) — **V2.4 espace parent en lecture seule** : migration `0010_parent_access.sql`, `/parent`, bloc « Accès parent » sur la fiche élève, tests `tests/parent-*.test.ts`, parcours navigateur réel 390/1024 px déroulé et données de test supprimées.
+> - État vérifié : **51 fichiers de tests, 273/273 tests passés** ; `lint`, `typecheck` et `build` verts sur la branche.
+> - Restent ouverts : 5.3 (recette réelle WhatsApp/paiement/e-mail), 5.4 (configuration production), 5.5 (4 marqueurs légaux + relecture juriste), 5.6 (CI, E2E, accessibilité, ESLint CLI), et la fusion de `espace-parent` dans `main`.
+
 ---
 
 ## 1. Résumé exécutif
@@ -140,7 +147,7 @@ Règles structurantes respectées : interface 100 % française, montants FCFA en
 
 ## 5. Ce qui casse, ce qui est incomplet ou risque
 
-### 5.1 BUG — Renouvellement de la maintenance impossible à partir de la 2e année
+### 5.1 BUG — Renouvellement de la maintenance impossible à partir de la 2e année — **corrigé par `86b3a74`**
 
 - **Où** : `src/lib/server/v2-actions.ts`, fonction `findInvoiceForRequest` (lignes 139-148), utilisée par `startCheckout` (l. 455) et `generateInvoice` (l. 265).
 - **Cause** : la fonction cherche toute facture non annulée du même type (`invoiceKind === "maintenance"`) **sans filtrer sur sa période ou son libellé**. Après le premier paiement de maintenance, cette facture reste « paid » pour toujours. Un an plus tard, quand `maintenanceDueAt` est dépassé, `nextLicenceInvoice` demande bien une maintenance, mais `findInvoiceForRequest` retrouve l'ancienne facture payée et la réponse est « Cette facture est déjà réglée : aucun nouveau paiement n'est nécessaire. » Aucune nouvelle facture n'est créée, donc aucun encaissement n'est possible pour la 2e année de maintenance.
@@ -149,7 +156,7 @@ Règles structurantes respectées : interface 100 % française, montants FCFA en
 - **Non couvert par les tests** : `tests/v2-1-actions.test.ts` vérifie la licence initiale et le cas « licence et maintenance à jour », jamais le renouvellement de la maintenance.
 - **Correctif suggéré** : faire correspondre la facture existante à la demande courante (par exemple par `academicYearLabel` — qui contient déjà la date d'échéance — ou par `periodStart` / `periodEnd`), puis ajouter un test de régression « 2e année de maintenance : une deuxième facture est créée, l'ancienne reste payée ». Non appliqué dans cet audit : à valider.
 
-### 5.2 Incohérence — Tarification annuelle historique encore active dans l'administration
+### 5.2 Incohérence — Tarification annuelle historique encore active dans l'administration — **corrigé par `86b3a74`**
 
 - `/abonnement` et `submitV2Action` facturent bien le plan licence : 100 000 FCFA la 1re année, puis 30 000 FCFA/an (`LICENCE_DEFAULTS`, `price_plans`).
 - Mais `/admin/abonnements` monte encore `AnnualBillingForm` (`src/app/admin/abonnements/page.tsx:107`), avec les réglages par effectif `ANNUAL_DEFAULTS` (`src/lib/v2/annual-config.ts:3-12` : **500 FCFA par élève et par an, tranche de 50, plancher 150 élèves**), et l'action `setAnnualBillingSettings` reste ouverte aux administrateurs. L'action `setSchoolBillingOverride` et `RUNBOOK.md` (§ « Définir une exception par école ») décrivent aussi des exceptions par prix unitaire/tranche/plancher, ce qui ne correspond plus aux exceptions d'un plan licence.

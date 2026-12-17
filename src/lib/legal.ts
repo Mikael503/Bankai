@@ -6,7 +6,7 @@
  * publier une mention légale incomplète sans s'en apercevoir.
  */
 
-export const LEGAL_UPDATED_AT = "12 décembre 2026";
+export const LEGAL_UPDATED_AT = "17 décembre 2026";
 
 export const productName = "SchoolHub";
 
@@ -15,7 +15,7 @@ export const publisher = {
   legalName: "BOHIME Mikael",
   tradeName: productName,
   legalForm: "Entreprise individuelle",
-  address: "[À COMPLÉTER : quartier et rue]",
+  address: "Agla, rue de la Pharmacie Archange",
   city: "Cotonou",
   country: "Bénin",
   ifu: "[À COMPLÉTER]",
@@ -51,7 +51,7 @@ export const processors = [
     name: "Supabase, Inc.",
     purpose: "Base de données PostgreSQL, authentification et stockage des sessions",
     location:
-      "États-Unis (région du projet : [À COMPLÉTER : région affichée dans Supabase > Project Settings])",
+      "Allemagne (région du projet : Central EU / Francfort, eu-central-1)",
   },
   {
     name: "Brevo (Sendinblue SAS)",

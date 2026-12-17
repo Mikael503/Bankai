@@ -8,10 +8,10 @@ Audit complet de l'application **SchoolHub** (suivi des frais de scolarité pour
 
 > **Mise à jour au 17 décembre 2026** (l'audit ci-dessous reste l'instantané du 15 décembre, commit `e5ab6af`) :
 > - `86b3a74` — **bug 5.1 corrigé** : la facture de maintenance est désormais rapprochée par période/libellé (`findInvoiceForRequest`), test de régression `tests/v2-2-maintenance-renewal.test.ts` ajouté ; le formulaire annuel historique est retiré de `/admin/abonnements` (5.2) et `tests/legal.test.ts` lit `LICENCE_DEFAULTS`.
-> - `c1f3fe9` — identité de l'éditeur complétée : il ne reste que **4 marqueurs** `[À COMPLÉTER]` dans `src/lib/legal.ts` (adresse quartier/rue, IFU, RCCM, région Supabase) au lieu de 11.
+> - `c1f3fe9` — identité de l'éditeur complétée : il ne reste que **2 marqueurs** `[À COMPLÉTER]` dans `src/lib/legal.ts` (IFU, RCCM) au lieu de 11. L'adresse (Agla, rue de la Pharmacie Archange, Cotonou) et la région Supabase (Central EU / Francfort, `eu-central-1`) sont renseignées.
 > - `c89e250` (branche `espace-parent`, poussée, non fusionnée dans `main`) — **V2.4 espace parent en lecture seule** : migration `0010_parent_access.sql`, `/parent`, bloc « Accès parent » sur la fiche élève, tests `tests/parent-*.test.ts`, parcours navigateur réel 390/1024 px déroulé et données de test supprimées.
 > - État vérifié : **51 fichiers de tests, 273/273 tests passés** ; `lint`, `typecheck` et `build` verts sur la branche.
-> - Restent ouverts : 5.3 (recette réelle WhatsApp/paiement/e-mail), 5.4 (configuration production), 5.5 (4 marqueurs légaux + relecture juriste), 5.6 (CI, E2E, accessibilité, ESLint CLI), et la fusion de `espace-parent` dans `main`.
+> - Restent ouverts : 5.3 (recette réelle WhatsApp/paiement/e-mail), 5.5 (2 marqueurs légaux : IFU et RCCM + relecture juriste), 5.6 (CI, E2E, accessibilité, ESLint CLI). La configuration production (5.4) est faite : `https://schoolhub-bj.vercel.app`, 14 variables Vercel, domaine public sans SSO, redirect URLs Supabase et cookie parent `Secure` vérifiés.
 
 ---
 

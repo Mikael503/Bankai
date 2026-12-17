@@ -224,7 +224,7 @@ Cinq pages publiques sont reliées par `LegalFooter` (`src/components/legal/Lega
 - `/politique-confidentialite` — responsable de traitement, données, finalités et bases légales, sous-traitants, transferts, durées, cookies, droits.
 - `/contact` — coordonnées, sujets, renvois vers les documents.
 
-Les informations d'identification, les sous-traitants et les durées de conservation sont centralisés dans `src/lib/legal.ts`. Les valeurs entre crochets (`[À COMPLÉTER …]`) encore présentes doivent être remplacées avant toute mise en ligne : adresse (quartier et rue), IFU, RCCM et région du projet Supabase. `tests/legal.test.ts` vérifie que les prix et délais publiés correspondent à `LICENCE_DEFAULTS` et `ANNUAL_DEFAULTS`, et que chaque lien du pied de page existe.
+Les informations d'identification, les sous-traitants et les durées de conservation sont centralisés dans `src/lib/legal.ts`. Les valeurs entre crochets (`[À COMPLÉTER …]`) encore présentes doivent être remplacées avant toute mise en ligne : IFU et RCCM. L'adresse (Agla, rue de la Pharmacie Archange, Cotonou) et la région Supabase (Central EU / Francfort, `eu-central-1`) sont déjà renseignées. `tests/legal.test.ts` vérifie que les prix et délais publiés correspondent à `LICENCE_DEFAULTS` et `ANNUAL_DEFAULTS`, et que chaque lien du pied de page existe.
 
 Le service n'utilise aucun traceur non essentiel : seuls deux cookies de session `httpOnly` sont déposés, donc aucun bandeau de consentement n'est affiché. `robots.txt`, `sitemap.xml` et `/llms.txt` exposent les pages publiques et excluent les espaces de gestion ; la page d'accueil publie un JSON-LD `Organization` + `SoftwareApplication`.
 

@@ -78,7 +78,7 @@ Vérification finale : lint, typecheck, tests Vitest et build de production pass
 - [x] Métadonnées françaises, `metadataBase`, Open Graph ; `robots.ts`, `sitemap.ts`, `/llms.txt`, JSON-LD sur l'accueil.
 - [x] Aucun bandeau cookies : deux cookies de session strictement nécessaires, documentés.
 - [x] `tests/legal.test.ts` : cohérence prix/délais et existence des pages liées.
-- [ ] Compléter les 4 valeurs `[À COMPLÉTER …]` restantes de `src/lib/legal.ts` (adresse quartier et rue, IFU, RCCM, région du projet Supabase) — geste humain. Téléphone, e-mail, prestataire de paiement et adresse Supabase sont déjà renseignés.
+- [ ] Compléter les 2 valeurs `[À COMPLÉTER …]` restantes de `src/lib/legal.ts` (IFU et RCCM) — geste humain. L'adresse (Agla, rue de la Pharmacie Archange, Cotonou) et la région du projet Supabase (Central EU / Francfort, `eu-central-1`) sont renseignées ; téléphone, e-mail, prestataire de paiement et adresse Supabase l'étaient déjà.
 - [ ] Vérifier l'adresse exacte de l'hébergeur avant publication et faire relire les documents par un juriste.
 
 Point non applicable assumé : le RGPD au sens strict ne s'applique pas (éditeur et clientèle au Bénin). Les textes renvoient au Code du numérique béninois et à l'APDP, avec un niveau d'exigence aligné sur le RGPD.

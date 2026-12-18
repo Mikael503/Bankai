@@ -12,14 +12,14 @@ export async function GET() {
     .sort((a, b) => b.balance.overdueXof - a.balance.overdueXof);
 
   const csv = toCsv(
-    ["élève", "classe", "parent", "solde FCFA", "retard FCFA", "consentement WhatsApp"],
+    ["élève", "classe", "parent", "solde FCFA", "retard FCFA", "WhatsApp"],
     rows.map((row) => [
       row.studentName,
       row.className,
       row.guardianName,
       row.balance.balanceXof,
       row.balance.overdueXof,
-      row.hasConsent ? "oui" : "consentement manquant",
+      row.hasConsent ? "activé" : "désinscrit ou numéro absent",
     ]),
   );
 

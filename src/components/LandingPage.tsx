@@ -59,7 +59,7 @@ const features = [
   {
     title: "Relances WhatsApp",
     description:
-      "Un message poli et prêt pour chaque parent en retard, envoyé avec son consentement. Vous gardez la main : aperçu, annulation et plafonds.",
+      "Un message poli et prêt pour chaque parent en retard, envoyé automatiquement sur son numéro WhatsApp. Vous gardez la main : aperçu, annulation, désinscription et plafonds.",
     wide: false,
     icon: (
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

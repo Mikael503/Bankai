@@ -24,7 +24,7 @@ Vérification : la page `/messages` affiche alors « Envoi automatique désactiv
 
 ## Relancer un envoi
 
-1. Vérifiez que l'envoi n'est pas déjà « Envoyé » sur `/messages` et que le consentement est toujours valable sur `/consentements`.
+1. Vérifiez que l'envoi n'est pas déjà « Envoyé » sur `/messages` et que le parent n'est pas désinscrit sur `/consentements`.
 2. Depuis `/envois/apercu`, annulez les messages planifiés concernés s'ils ne doivent plus partir, puis relancez manuellement le planificateur :
 
 ```bash
@@ -38,9 +38,9 @@ curl -X GET "https://VOTRE-DOMAINE/api/cron/daily" \
 ## Restaurer une sauvegarde
 
 1. **Production Supabase** : utilisez la restauration « point dans le temps » (PITR) du projet ou importez un dump `pg_dump` dans un nouveau projet, puis vérifiez les tables V2 (`outbox_messages`, `message_events`, `consent_events`, `subscription_invoices`).
-2. Appliquez toutes les migrations dans l'ordre après la restauration : `0001_initial.sql`, `0002_rls.sql`, `0003_data_functions.sql`, `0004_v2.sql`, `0005_retention.sql`, `0006_grants.sql`, `0007_v2_1.sql`, `0008_licence.sql`, `0009_recus.sql`, `0010_parent_access.sql`.
+2. Appliquez toutes les migrations dans l'ordre après la restauration : `0001_initial.sql`, `0002_rls.sql`, `0003_data_functions.sql`, `0004_v2.sql`, `0005_retention.sql`, `0006_grants.sql`, `0007_v2_1.sql`, `0008_licence.sql`, `0009_recus.sql`, `0010_parent_access.sql`, `0011_whatsapp_no_optin.sql`.
 3. Vérifiez que les secrets (CRON_SECRET, webhooks, service_role) sont ceux attendus, que l'interrupteur général reste désactivé, puis testez un envoi avec un seul numéro de `ALLOWED_TEST_NUMBERS` avant toute reprise.
-4. La purge quotidienne conserve 90 jours de messages/événements et 24 mois de consentements (variables `RETENTION_EVENTS_DAYS`, `RETENTION_CONSENT_MONTHS`). Une restauration plus ancienne peut donc faire réapparaître des événements déjà purgés.
+4. La purge quotidienne conserve 90 jours de messages/événements et 24 mois d'événements de consentement/désinscription (variables `RETENTION_EVENTS_DAYS`, `RETENTION_CONSENT_MONTHS`). Une restauration plus ancienne peut donc faire réapparaître des événements déjà purgés.
 
 ## Exporter ou supprimer une école
 
@@ -51,7 +51,7 @@ select public.export_school_data('UUID_DE_L_ECOLE');
 select public.delete_school_data('UUID_DE_L_ECOLE');
 ```
 
-3. L'export inclut les données V1 et V2 : modèles, file d'envoi, événements, messages reçus, consentements, factures, événements passerelle et `email_log`. La suppression retire toutes ces lignes ainsi que les paiements et l'audit de l'école. Aucune suppression de paiement isolée n'est possible dans l'application.
+3. L'export inclut les données V1 et V2 : modèles, file d'envoi, événements, messages reçus, événements de consentement/désinscription, factures, événements passerelle et `email_log`. La suppression retire toutes ces lignes ainsi que les paiements et l'audit de l'école. Aucune suppression de paiement isolée n'est possible dans l'application.
 4. Avant une suppression définitive, conservez l'export JSON et confirmez que l'école n'a plus d'envoi planifié ni de facture due.
 
 ## Abonnement annuel V2.1
@@ -65,6 +65,12 @@ select public.delete_school_data('UUID_DE_L_ECOLE');
 4. **Ne pas facturer de supplément en cours d'année** : l'alerte « Votre effectif dépasse de plus de 20 % la tranche facturée » n'est qu'informative. Le prix et l'effectif facturés restent figés sur la facture de l'année scolaire, même si l'effectif réel augmente. Le nouveau tarif ne s'applique qu'à la facture de renouvellement.
 
 5. **Migration** : avant toute application sur des données réelles, exécutez `node scripts/migrate-v2-1.mjs --dry-run` et relisez `docs/migration-v2-1.md`. Le rapport indique désormais le nombre d'écoles ayant plusieurs factures non annulées et la présence de la colonne `is_annual` : l'index d'unicité V2.1 ne couvre que les factures annuelles (`is_annual = true`), donc l'historique mensuel V2 reste intact. Après application du DDL `0007_v2_1.sql` dans l'éditeur SQL, le backfill est appelable avec la clé `service_role` (plus aucun contrôle `auth.uid()` interne). L'option `--apply` est **interdite sans feu vert explicite** et nécessite `MIGRATION_V2_1_CONFIRM=APPLIQUER` ; elle n'est jamais utilisée pendant le développement. Aucun paiement réel ni envoi WhatsApp réel n'est déclenché par cette procédure.
+
+## Relances WhatsApp sans accord préalable
+
+1. **Appliquer la migration** : coller `supabase/migrations/0011_whatsapp_no_optin.sql` dans l'éditeur SQL Supabase après `0010_parent_access.sql`. Elle réactive les responsables existants qui n'ont jamais refusé (`whatsapp_consent = true`) et met `true` comme valeur par défaut ; un responsable ayant un événement `withdrawn` reste désinscrit.
+2. **Fonctionnement** : un numéro valide suffit pour recevoir les relances et reçus ; plus aucune case d'accord n'est demandée dans la fiche élève. L'écran `/consentements` devient « Désinscriptions » : il liste les parents désinscrits et permet de les réactiver sur demande.
+3. **Refus** : `STOP`, `ARRET` ou `DESABONNER` reçu par webhook désinscrit immédiatement le parent et annule ses messages planifiés. Un parent peut aussi demander sa désinscription à l'école.
 
 ## Licence unique, essai et purge V2.2
 

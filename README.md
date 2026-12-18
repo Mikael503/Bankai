@@ -2,7 +2,7 @@
 
 Application web légère pour les écoles privées du Bénin : élèves, paiements, soldes, retards, rappels WhatsApp et suivi de leur livraison. Interface 100 % française, montants entiers en FCFA (`10 000 FCFA`), fuseau `Africa/Porto-Novo`.
 
-La V1 et la V2 fonctionnent avec Supabase (PostgreSQL + Auth + RLS) ; aucun mode démo local n'est fourni. La V2 ajoute l'envoi automatique, le consentement, les coûts, les plafonds et les abonnements ; elle reste **désactivée par défaut** et utilise des adaptateurs `mock` tant que les prestataires ne sont pas configurés.
+La V1 et la V2 fonctionnent avec Supabase (PostgreSQL + Auth + RLS) ; aucun mode démo local n'est fourni. La V2 ajoute l'envoi automatique, le suivi des désinscriptions, les coûts, les plafonds et les abonnements ; elle reste **désactivée par défaut** et utilise des adaptateurs `mock` tant que les prestataires ne sont pas configurés.
 
 ## 1. Prérequis
 
@@ -37,6 +37,7 @@ Ouvrez `http://localhost:3000` et connectez-vous avec un compte Supabase Auth do
     - `supabase/migrations/0008_licence.sql` (V2.2 : `price_plans`, `email_log`, inscription libre, essai calculé sur la confirmation, blocage outbox essai/lecture seule ; **additive, appliquer après le dry-run et le feu vert explicite**)
     - `supabase/migrations/0009_recus.sql` (V2.3 : reçus de paiement, page publique, trigger outbox ; **additive**)
     - `supabase/migrations/0010_parent_access.sql` (V2.4 : espace parent en lecture seule, table `parent_access`, RLS fermée, export/suppression ; **additive**)
+    - `supabase/migrations/0011_whatsapp_no_optin.sql` (relances sans accord préalable : les parents existants non désinscrits passent à `whatsapp_consent = true`, défaut `true` ; un refus STOP ou une désinscription reste bloquant)
 4. Dans **Authentication → Providers → Email**, activez l'authentification par e-mail/mot de passe, puis configurez le SMTP Brevo en suivant `docs/email.md` (confirmation d'inscription).
 5. Copiez `.env.example` vers `.env.local` et renseignez :
    - `NEXT_PUBLIC_SUPABASE_URL`
@@ -78,7 +79,7 @@ La page d'accueil publique est servie sur `/` : un visiteur non connecté y voit
 
 Une fois connecté, l'application utilise deux menus qui partagent les mêmes définitions (`src/components/navigation.ts`) et les mêmes icônes SVG locales (`src/components/nav-icons.tsx`) :
 
-- **Ordinateur (≥ 768 px)** : menu latéral fixe à gauche (`src/components/AppSidebar.tsx`), en quatre groupes — Pilotage (Accueil, Élèves, Enregistrer un paiement, Retards, Rappels), Communication (Aperçu des envois, Messages, Consentements), Structure (Années et classes, Importer un CSV), Compte (Abonnement, Réglages). L'écran actif est signalé par `aria-current`. Le compte connecté (e-mail, rôle) et la déconnexion occupent le bas du menu.
+- **Ordinateur (≥ 768 px)** : menu latéral fixe à gauche (`src/components/AppSidebar.tsx`), en quatre groupes — Pilotage (Accueil, Élèves, Enregistrer un paiement, Retards, Rappels), Communication (Aperçu des envois, Messages, Désinscriptions), Structure (Années et classes, Importer un CSV), Compte (Abonnement, Réglages). L'écran actif est signalé par `aria-current`. Le compte connecté (e-mail, rôle) et la déconnexion occupent le bas du menu.
 - **Mobile (< 768 px)** : barre fixe en bas (`src/components/BottomNav.tsx`) avec les cinq écrans du quotidien et une feuille « Plus » pour les sept autres. La déconnexion reste dans l'en-tête du tableau de bord.
 
 Le contenu se centre dans l'espace restant et le pied de page légal demeure atteignable en bas de chaque page. Consultées sans compte, les pages publiques (accueil, connexion, inscription) n'affichent aucun des deux menus ; une fois connecté, les documents légaux conservent le menu pour rester accessibles depuis n'importe quel écran.
@@ -91,14 +92,14 @@ Le reçu public `/recu/[token]` est un document destiné au parent : il masque l
 
 - `/envois/apercu` : aperçu pur des messages prévus et de la raison d'un blocage ; annulation unitaire ou globale.
 - `/messages` : suivi des statuts (planifié, envoyé, échec, annulé), tentatives, erreurs et événements de livraison.
-- `/consentements` : historique des accords/retraits et formulaire imprimable. Un parent peut répondre `STOP`, `ARRET` ou `DESABONNER`.
+- `/consentements` : écran « Désinscriptions » (un parent sans accord préalable reçoit les relances dès qu'un numéro valide est enregistré ; il peut être désinscrit via `STOP`, `ARRET`, `DESABONNER` ou par l'école).
 - `/admin/couts` : interrupteur général, consommation par école, alertes 80 %/100 %, coût estimé et export CSV (administrateur plateforme).
 - `/abonnement` : licence unique, maintenance, échéances, factures et paiement via la passerelle (mock par défaut).
 - `/admin` : administration des écoles, réglage du délai de grâce et accès à la tarification annuelle.
 
 ### 5.2 Règles garanties
 
-Aucun envoi sans consentement enregistré, sans modèle approuvé, sans montant dû, hors heures calmes (20 h–7 h) ou si le compte est suspendu. Clé d'idempotence unique `(école, élève, échéance, règle, date civile Porto-Novo)`. Plafonds quotidien et mensuel par école, arrêt automatique à 100 %. Webhooks signés en HMAC-SHA256, rejeu sans effet, limitation de débit sur la connexion et les webhooks. Aucun numéro de téléphone ni corps de message n'est journalisé en clair.
+Aucun envoi aux parents désinscrits, sans modèle approuvé, sans montant dû, hors heures calmes (20 h–7 h) ou si le compte est suspendu. Un numéro valide suffit : aucun accord préalable n'est demandé. Clé d'idempotence unique `(école, élève, échéance, règle, date civile Porto-Novo)`. Plafonds quotidien et mensuel par école, arrêt automatique à 100 %. Webhooks signés en HMAC-SHA256, rejeu sans effet, limitation de débit sur la connexion et les webhooks. Aucun numéro de téléphone ni corps de message n'est journalisé en clair.
 
 ### 5.3 Configuration
 
@@ -155,7 +156,7 @@ Variables V2.2 dans `.env.example` : `BREVO_API_KEY=`, `EMAIL_FROM=`, `APP_URL=`
 Chaque paiement enregistré génère **un reçu** (`REC-AAAA-NNNNN`), accessible par un lien public imprévisible `/recu/[token]` et envoyé automatiquement au parent sur WhatsApp avec le solde restant. Le parent n'a pas de compte : le jeton suffit, la page est en `noindex` et le document porte la mention « document non fiscal ».
 
 - **Un reçu par paiement** : la table `payment_receipts` garantit l'unicité (`payment_id`, `token`, `school_id + number`) ; un paiement déjà enregistré obtient son reçu à la première ouverture ou au premier envoi.
-- **Envoi transactionnel** : le reçu part même pendant l'essai, mais le consentement, un numéro valide et les plafonds restent vérifiés. En local, la passerelle reste `mock` et l'envoi est simulé puis tracé dans l'outbox (`rule_key = receipt`).
+- **Envoi transactionnel** : le reçu part même pendant l'essai, mais un numéro valide, l'absence de désinscription et les plafonds restent vérifiés. En local, la passerelle reste `mock` et l'envoi est simulé puis tracé dans l'outbox (`rule_key = receipt`).
 - **Secours manuel** : le formulaire de paiement et la fiche élève proposent « Ouvrir le reçu » et « Envoyer sur WhatsApp » si l'envoi automatique est indisponible.
 - **Affichage parent** : la page publique masque le menu de l'école et le pied de page légal, et centre le document sur une colonne lisible ; elle reste accessible sans compte.
 - **Impression** : bouton « Imprimer ou enregistrer en PDF » (impression navigateur, aucune bibliothèque PDF ajoutée).
@@ -183,7 +184,7 @@ Variable à ajouter en production : `PARENT_SESSION_SECRET` (chaîne aléatoire 
 | --- | --- |
 | `npm run dev` | Serveur de développement |
 | `npm run build` / `npm run start` | Build et serveur de production |
-| `npm test` | Tests Vitest (V1 + V2 + V2.1 + V2.2 : idempotence, plafonds, consentement, webhooks, grille annuelle, licence, essai, purge, circuit complet) |
+| `npm test` | Tests Vitest (V1 + V2 + V2.1 + V2.2 : idempotence, plafonds, désinscription, webhooks, grille annuelle, licence, essai, purge, circuit complet) |
 | `npm run typecheck` | Vérification TypeScript |
 | `npm run lint` | ESLint CLI (`eslint . --ext .ts,.tsx --max-warnings 0`) |
 | `npm run test:e2e` | Tests E2E Playwright (pages publiques, mentions légales, espace parent) et audit d'accessibilité axe ; nécessite `npm run build` et `npx playwright install chromium` (ou `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` vers un Chrome installé) |
@@ -213,7 +214,7 @@ Depuis le 30 novembre 2024, le plan national compte **10 chiffres** (préfixe `0
 
 ## 10. Confidentialité
 
-Données minimales : identité de l'élève, classe, contact du parent, consentement WhatsApp et montants. Aucune note, donnée de santé ou information hors périmètre. Les mineurs sont concernés : utilisez l'export/suppression sur simple demande et limitez l'accès aux seuls utilisateurs de l'école. Conservation V2 : 90 jours pour les messages entrants et événements, 24 mois pour les consentements ; purge automatique quotidienne. Pour une école qui ne souscrit pas après l'essai, les données sont conservées 60 jours après la fin de l'essai, puis supprimées (marquage au jour 46, e-mail au jour 53, purge au jour 60) ; une école ayant payé n'est jamais purgée.
+Données minimales : identité de l'élève, classe, contact du parent, état de désinscription WhatsApp et montants. Aucune note, donnée de santé ou information hors périmètre. Les mineurs sont concernés : utilisez l'export/suppression sur simple demande et limitez l'accès aux seuls utilisateurs de l'école. Conservation V2 : 90 jours pour les messages entrants et événements, 24 mois pour les événements de désinscription ; purge automatique quotidienne. Pour une école qui ne souscrit pas après l'essai, les données sont conservées 60 jours après la fin de l'essai, puis supprimées (marquage au jour 46, e-mail au jour 53, purge au jour 60) ; une école ayant payé n'est jamais purgée.
 
 ### 10.1 Documents légaux
 

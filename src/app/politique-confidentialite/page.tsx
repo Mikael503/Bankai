@@ -28,7 +28,7 @@ export default function PrivacyPage() {
           items: [
             "Compte et école : nom de l'école, ville, nom du directeur, adresse e-mail, mot de passe (conservé sous forme chiffrée par le service d'authentification), numéro WhatsApp déclaré, rôle de chaque utilisateur.",
             "Élèves : nom, prénom, classe, année scolaire, statut, échéances et montants dus en francs CFA.",
-            "Responsables : nom, numéro de téléphone, qualité (principal ou secondaire), date et état du consentement WhatsApp, date de retrait éventuel.",
+            "Responsables : nom, numéro de téléphone, qualité (principal ou secondaire), date et état de la désinscription WhatsApp, date de retrait éventuel.",
             "Paiements : montant, date, mode, référence, motif d'annulation, reçus numérotés et journal d'audit des opérations.",
             "Messages : contenu des relances préparées ou envoyées, statut de livraison, événements retournés par le prestataire WhatsApp.",
             "Technique : journaux d'erreurs et de sécurité, adresse IP et horodatage des tentatives d'inscription et de connexion, dans la limite nécessaire à la prévention des abus.",
@@ -53,7 +53,7 @@ export default function PrivacyPage() {
             "Exécuter le contrat : créer le compte, gérer l'école, calculer les soldes, éditer les reçus, envoyer les e-mails de service et permettre l'export ou la suppression des données.",
             "Respecter une obligation légale : conserver les traces de facturation et répondre aux demandes des autorités compétentes.",
             "Intérêt légitime : sécuriser le service, prévenir la fraude et les inscriptions abusives, mesurer les coûts d'envoi et améliorer la fiabilité.",
-            "Consentement : envoyer des relances WhatsApp aux responsables. Ce consentement est recueilli par l'école et peut être retiré à tout moment.",
+            "Exécution du service et intérêt légitime : envoyer les relances et les reçus WhatsApp aux numéros fournis par l'école. Le parent peut s'y opposer à tout moment en répondant STOP ou en demandant sa désinscription à l'école ; aucun message ne lui est plus envoyé ensuite.",
           ],
           paragraphs: [
             "Aucune donnée n'est utilisée pour de la publicité, du profilage commercial ou de la revente à des tiers. Le service n'envoie pas de newsletter.",
@@ -90,13 +90,13 @@ export default function PrivacyPage() {
             `Compte et données de l'école : ${retention.activeAccount}`,
             `Élèves et responsables : ${retention.students}`,
             `Messages et événements : ${retention.messages}`,
-            `Consentements WhatsApp : ${retention.consents}`,
+            `Désinscriptions et événements WhatsApp : ${retention.consents}`,
             `Journal d'audit : ${retention.audit}`,
             `Reçus : ${retention.receipts}`,
             `Accès parent : ${retention.parentAccess}`,
           ],
           paragraphs: [
-            "La purge des messages, événements et consentements expirés s'exécute automatiquement chaque jour. La suppression d'une école efface les élèves, les responsables, les paiements, les reçus et le journal d'audit dans la même opération.",
+            "La purge des messages, événements et désinscriptions expirés s'exécute automatiquement chaque jour. La suppression d'une école efface les élèves, les responsables, les paiements, les reçus et le journal d'audit dans la même opération.",
           ],
         },
         {
@@ -123,7 +123,7 @@ export default function PrivacyPage() {
         {
           heading: "Vos droits",
           paragraphs: [
-            "Toute personne concernée peut demander l'accès à ses données, leur rectification, leur effacement, la limitation d'un traitement, s'opposer à un traitement fondé sur l'intérêt légitime, ou retirer un consentement. Les données fournies peuvent être exportées dans un format lisible.",
+            "Toute personne concernée peut demander l'accès à ses données, leur rectification, leur effacement, la limitation d'un traitement, s'opposer à un traitement fondé sur l'intérêt légitime, ou retirer un consentement. Les relances WhatsApp peuvent être refusées à tout moment (réponse STOP ou demande à l'école). Les données fournies peuvent être exportées dans un format lisible.",
             "Directeurs et secrétariats disposent de l'export et de la suppression depuis l'application. Les parents s'adressent à leur école. À défaut de réponse satisfaisante, une demande peut être envoyée à l'exploitant.",
             `Les demandes sont traitées dans un délai de 30 jours. Contact : ${publisher.email}. Une pièce d'identité peut être demandée en cas de doute raisonnable sur l'identité du demandeur.`,
             "En cas de désaccord persistant, une réclamation peut être adressée à l'Autorité de protection des données personnelles du Bénin (APDP).",

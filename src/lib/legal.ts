@@ -86,7 +86,7 @@ export const retention = {
   students:
     "Tant que l'école est active, puis suppression définitive 60 jours après la fin de l'essai non converti.",
   messages: "90 jours pour les messages, événements de livraison et événements de passerelle.",
-  consents: "24 mois après le dernier événement de consentement ou de retrait.",
+  consents: "24 mois après le dernier événement de consentement, de retrait ou de désinscription.",
   audit: "Conservés avec les données de l'école et supprimés en même temps qu'elles.",
   receipts:
     "Conservés tant que le compte de l'école existe : ils constituent la trace comptable des paiements reçus.",

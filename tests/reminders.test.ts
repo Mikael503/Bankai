@@ -29,14 +29,28 @@ describe("règles de rappel", () => {
     expect(getReminderCandidates(snapshot, TODAY)).toHaveLength(0);
   });
 
-  it("affiche consentement manquant sans proposer de message", () => {
+  it("bloque un parent désinscrit sans proposer de message", () => {
     const snapshot = makeSnapshot({
       guardians: [{ ...makeSnapshot().guardians[0], whatsappConsent: false, consentDate: null }],
     });
     const candidates = getReminderCandidates(snapshot, TODAY);
     expect(candidates).toHaveLength(1);
-    expect(candidates[0].blockedReason).toBe("consentement manquant");
+    expect(candidates[0].blockedReason).toBe("désinscription WhatsApp");
     expect(candidates[0].messageText).toBeNull();
+  });
+
+  it("propose un rappel sans accord préalable dès qu'un numéro est valide", () => {
+    const base = makeSnapshot();
+    const candidates = getReminderCandidates(
+      {
+        ...base,
+        guardians: [{ ...base.guardians[0], consentDate: null }],
+      },
+      TODAY,
+    );
+    expect(candidates).toHaveLength(1);
+    expect(candidates[0].blockedReason).toBeNull();
+    expect(candidates[0].messageText).toContain("Mme Dossou");
   });
 
   it("respecte le maximum de rappels de retard", () => {

@@ -41,7 +41,7 @@ export default async function LatePage() {
                 <span>Solde total</span>
                 <span>{formatXof(row.balance.balanceXof)}</span>
               </div>
-              {!row.hasConsent ? <p className="mt-1 text-xs text-partial-fg">Consentement WhatsApp manquant</p> : null}
+              {!row.hasConsent ? <p className="mt-1 text-xs text-partial-fg">WhatsApp désactivé (désinscription ou numéro absent)</p> : null}
             </Link>
           </li>
         ))}

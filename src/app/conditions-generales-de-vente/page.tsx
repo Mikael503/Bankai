@@ -43,7 +43,7 @@ export default function SalesTermsPage() {
           paragraphs: [
             `Tout nouveau compte bénéficie d'un essai gratuit de ${prices.trialDays} jours. L'essai commence à la confirmation de l'adresse e-mail du directeur, et non à la création du compte.`,
             "Aucun moyen de paiement n'est demandé au moment de l'inscription et aucune facture n'est émise pendant l'essai.",
-            "Pendant l'essai, les relances WhatsApp ne sont pas disponibles : la préparation des messages et le suivi des consentements restent accessibles.",
+            "Pendant l'essai, les relances WhatsApp ne sont pas disponibles : la préparation des messages et la gestion des désinscriptions restent accessibles.",
             "À la fin de l'essai, le compte passe automatiquement en lecture seule : la consultation et l'export restent possibles, les modifications et les envois sont bloqués jusqu'au règlement.",
           ],
         },

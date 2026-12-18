@@ -86,6 +86,11 @@ describe("politique d'envoi V2", () => {
     expect(evaluateSending(snapshot(), candidate, TODAY, config)).toEqual({ ok: true });
   });
 
+  it("n'exige aucun accord préalable : le numéro suffit", () => {
+    expect(evaluateSending(snapshot({ consentEvents: [] }), candidate, TODAY, config))
+      .toEqual({ ok: true });
+  });
+
   it("bloque la nuit", () => {
     const night = new Date("2026-11-25T23:30:00.000Z");
     const result = evaluateSending(snapshot(), candidate, night, config);
@@ -216,7 +221,7 @@ describe("politique d'envoi des reçus", () => {
       .toEqual({ ok: true });
   });
 
-  it("exige un numéro valide et un consentement en cours", () => {
+  it("exige un numéro valide et bloque un parent désinscrit", () => {
     expect(evaluateReceiptSending(snapshot(), { ...receiptMessage, phoneE164: "" }, TODAY, config))
       .toMatchObject({ ok: false, code: "invalid_number" });
 

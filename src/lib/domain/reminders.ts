@@ -16,7 +16,7 @@ export interface ReminderCandidate {
   ruleKey: ReminderRuleKey;
   amountXof: number;
   messageText: string | null;
-  blockedReason: "consentement manquant" | "numéro invalide" | null;
+  blockedReason: "désinscription WhatsApp" | "numéro invalide" | null;
 }
 
 function primaryGuardian(guardians: Guardian[], studentId: string): Guardian | undefined {
@@ -59,9 +59,9 @@ export function getReminderCandidates(
     const guardian = primaryGuardian(snapshot.guardians, student.id);
     const className = snapshot.classes.find((item) => item.id === student.classId)?.name ?? "Classe inconnue";
     const blockedReason =
-      !guardian || !guardian.whatsappConsent
-        ? "consentement manquant"
-        : !guardian.phoneE164
+      guardian && !guardian.whatsappConsent
+        ? "désinscription WhatsApp"
+        : !guardian || !guardian.phoneE164
           ? "numéro invalide"
           : null;
 

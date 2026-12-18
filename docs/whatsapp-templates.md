@@ -40,6 +40,6 @@ Variables dans l’ordre : `ecole`, `montant`, `date`, `eleve`, `solde`, `lien`
 
 - Montants en FCFA entiers, affichés avec un espace comme séparateur de milliers.
 - Dates au format jour/mois/année dans le fuseau `Africa/Porto-Novo`.
-- Aucun modèle n’est utilisé sans consentement WhatsApp enregistré et non retiré.
-- Un parent peut répondre `STOP`, `ARRET`, `ARRÊT` ou `DESABONNER` : le consentement est retiré immédiatement et une confirmation est envoyée.
+- Aucun modèle n'est utilisé sans numéro valide et sans désinscription enregistrée.
+- Un parent peut répondre `STOP`, `ARRET`, `ARRÊT` ou `DESABONNER` : il est désinscrit immédiatement et une confirmation est envoyée.
 - Une fenêtre d’envoi de 24 heures est à respecter selon les règles du prestataire ; l’application limite les envois hors de la plage 20 h – 7 h.

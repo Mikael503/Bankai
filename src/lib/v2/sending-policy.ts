@@ -39,13 +39,18 @@ export function findGuardianForCandidate(
   );
 }
 
-function hasCurrentConsent(snapshot: V2Snapshot, guardian: Guardian | undefined): boolean {
-  if (!guardian) return false;
+/**
+ * Un parent est joignable dès qu'un numéro valide est enregistré ; seul un
+ * refus explicite (dernier événement « withdrawn », ou indicateur à false)
+ * bloque les envois.
+ */
+function hasOptedOut(snapshot: V2Snapshot, guardian: Guardian | undefined): boolean {
+  if (!guardian) return true;
   const latest = snapshot.consentEvents
     .filter((event) => event.guardianId === guardian.id)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
-  if (latest) return latest.action === "granted";
-  return guardian.whatsappConsent;
+  if (latest) return latest.action === "withdrawn";
+  return guardian.whatsappConsent === false;
 }
 
 /**
@@ -110,8 +115,11 @@ export function evaluateSending(
   }
 
   const guardian = findGuardianForCandidate(snapshot, candidate);
-  if (!hasCurrentConsent(snapshot, guardian) || candidate.blockedReason === "consentement manquant") {
-    return { ok: false, code: "consent_missing", reason: "Consentement WhatsApp absent ou retiré." };
+  if (
+    hasOptedOut(snapshot, guardian)
+    || candidate.blockedReason === "désinscription WhatsApp"
+  ) {
+    return { ok: false, code: "consent_missing", reason: "Parent désinscrit de WhatsApp." };
   }
 
   if (!candidate.guardianPhoneE164 || candidate.blockedReason === "numéro invalide") {
@@ -209,8 +217,8 @@ export function evaluateReceiptSending(
     snapshot.guardians.find(
       (item) => item.studentId === message.studentId && item.phoneE164 === phone,
     ) ?? snapshot.guardians.find((item) => item.studentId === message.studentId && item.isPrimary);
-  if (!hasCurrentConsent(snapshot, guardian)) {
-    return { ok: false, code: "consent_missing", reason: "Consentement WhatsApp absent ou retiré." };
+  if (hasOptedOut(snapshot, guardian)) {
+    return { ok: false, code: "consent_missing", reason: "Parent désinscrit de WhatsApp." };
   }
 
   const today = dateInTimeZone(now, BUSINESS_TIME_ZONE);

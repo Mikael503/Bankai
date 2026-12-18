@@ -65,8 +65,8 @@ export default function TermsPage() {
         {
           heading: "Relances WhatsApp",
           paragraphs: [
-            "Les relances ne partent que vers les responsables pour lesquels un accord a été enregistré dans l'écran « Consentements ». L'école tient cet écran à jour et enregistre les retraits.",
-            "Un responsable peut retirer son accord à tout moment. Le retrait est enregistré avec sa date et bloque les envois suivants. L'école reste responsable du contenu des messages qu'elle valide.",
+            "Les relances sont envoyées automatiquement aux numéros de téléphone valides enregistrés par l'école, sans accord préalable du parent. Un responsable peut s'y opposer à tout moment en répondant STOP, ARRET ou DESABONNER, ou en demandant sa désinscription à l'école. La désinscription est enregistrée avec sa date et bloque tous les envois suivants ; l'école peut la réactiver si le parent le demande. L'école reste responsable du contenu des messages qu'elle valide.",
+            "Le parent peut se désinscrire à tout moment. La désinscription est enregistrée avec sa date et bloque les envois suivants. L'école reste responsable du contenu des messages qu'elle valide.",
             "Pendant l'essai gratuit, les envois WhatsApp ne sont pas disponibles. Après souscription, des plafonds quotidiens et mensuels par école s'appliquent afin de maîtriser les coûts et d'éviter les envois en masse.",
             "Le coût d'acheminement des messages peut être refacturé selon les tarifs affichés dans le compte de l'école.",
           ],

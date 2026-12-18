@@ -25,7 +25,6 @@ export async function DashboardContent() {
   const rows = buildStudentRows(snapshot, new Date(), TIME_ZONE);
   const activeRows = rows.filter((row) => row.student.status === "active");
   const rowByStudent = new Map(rows.map((row) => [row.student.id, row]));
-  const missingConsent = activeRows.filter((row) => !row.hasConsent).length;
 
   const monthMessages = v2.outbox.filter(
     (item) => dateInTimeZone(new Date(item.createdAt), TIME_ZONE).slice(0, 7) === today.slice(0, 7),
@@ -111,16 +110,6 @@ export async function DashboardContent() {
       description: "Vous gardez la main avant chaque envoi.",
       href: "/rappels",
       cta: "Rappels du jour",
-    });
-  }
-  if (missingConsent > 0) {
-    actions.push({
-      title: `${missingConsent} parent${missingConsent > 1 ? "s" : ""} n'${
-        missingConsent > 1 ? "ont" : "a"
-      } pas encore donné leur accord`,
-      description: "Sans accord, aucun message ne peut leur être envoyé.",
-      href: "/consentements",
-      cta: "Consentements",
     });
   }
 

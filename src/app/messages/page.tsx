@@ -22,7 +22,7 @@ const errorLabels: Record<string, string> = {
   invalid_number: "Numéro invalide ou aucun compte WhatsApp.",
   no_whatsapp: "Aucun compte WhatsApp pour ce numéro.",
   provider_error: "Prestataire WhatsApp non configuré.",
-  consent_missing: "Consentement WhatsApp absent ou retiré.",
+  consent_missing: "Parent désinscrit de WhatsApp.",
   quiet_hours: "Heures calmes actives.",
   cap_reached: "Plafond d'envoi atteint.",
   template_not_approved: "Modèle de message non approuvé.",

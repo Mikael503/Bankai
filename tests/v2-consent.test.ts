@@ -52,7 +52,7 @@ const candidate = {
   blockedReason: null,
 };
 
-describe("désabonnement et consentement V2", () => {
+describe("désinscription WhatsApp V2", () => {
   it("reconnaît les mots-clés en cas variable et sans accents", () => {
     for (const word of ["STOP", "stop", "Arret", "ARRÊT", "desabonner", "Désabonnez-moi"]) {
       expect(detectOptOut(`Merci, ${word}`)).toBe(true);
@@ -61,7 +61,7 @@ describe("désabonnement et consentement V2", () => {
     expect(detectOptOut("Je stoppe les rappels pour une autre raison")).toBe(false);
   });
 
-  it("enregistre un consentement et met à jour le parent", () => {
+  it("réactive un parent et met à jour sa fiche", () => {
     const now = new Date("2026-11-25T12:00:00.000Z");
     const next = applyConsentChange(v2Snapshot([]), "guardian-1", "granted", "staff", "director-1", now);
     expect(next.guardians[0].whatsappConsent).toBe(true);
@@ -75,7 +75,7 @@ describe("désabonnement et consentement V2", () => {
     });
   });
 
-  it("retire le consentement et bloque tout envoi ultérieur", () => {
+  it("désinscrit un parent et bloque tout envoi ultérieur", () => {
     const granted = applyConsentChange(
       v2Snapshot([]),
       "guardian-1",

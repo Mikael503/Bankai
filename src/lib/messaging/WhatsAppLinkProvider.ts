@@ -15,7 +15,7 @@ export class WhatsAppLinkProvider implements MessageProvider {
       return { ok: false, reason: "Ouverture de WhatsApp désactivée." };
     }
     if (!phoneE164) {
-      return { ok: false, reason: "Numéro invalide ou consentement manquant." };
+      return { ok: false, reason: "Numéro invalide." };
     }
     return { ok: true, url: whatsappUrl(phoneE164, message) };
   }

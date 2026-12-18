@@ -37,13 +37,13 @@ export default async function ConsentementsPage() {
   return (
     <>
       <PageHeader
-        title="Consentements WhatsApp"
-        subtitle="Aucun message automatique sans accord enregistré et non retiré."
+        title="Désinscriptions WhatsApp"
+        subtitle="Les relances partent vers les numéros enregistrés ; un parent peut se désinscrire à tout moment."
       />
-      <ConsentForm rows={rows} schoolName={snapshot.school.name} />
+      <ConsentForm rows={rows} />
 
       <section className="card mt-4">
-        <h2 className="font-bold">Historique des consentements</h2>
+        <h2 className="font-bold">Historique des désinscriptions</h2>
         {history.length === 0 ? (
           <p className="mt-2 text-sm text-ink-muted">Aucun événement enregistré.</p>
         ) : (
@@ -66,7 +66,7 @@ export default async function ConsentementsPage() {
                   </span>
                   <span className="text-right">
                     <span className={event.action === "granted" ? "text-brand-700" : "text-late-fg"}>
-                      {event.action === "granted" ? "Accord enregistré" : "Consentement retiré"}
+                      {event.action === "granted" ? "Messages réactivés" : "Désinscription"}
                     </span>
                     <br />
                     <span className="text-xs text-ink-muted">

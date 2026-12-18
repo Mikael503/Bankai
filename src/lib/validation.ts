@@ -19,10 +19,7 @@ const guardianSchema = z
     isPrimary: z.boolean().optional(),
   })
   .superRefine((value, context) => {
-    if (value.whatsappConsent && !value.consentDate) {
-      context.addIssue({ code: z.ZodIssueCode.custom, path: ["consentDate"], message: "Date de consentement requise." });
-    }
-    if (value.whatsappConsent && value.phoneRaw) {
+    if (value.phoneRaw) {
       const phone = normalizeBeninPhone(value.phoneRaw);
       if (!phone.ok) {
         context.addIssue({ code: z.ZodIssueCode.custom, path: ["phoneRaw"], message: phone.error });

@@ -12,6 +12,7 @@ Audit complet de l'application **SchoolHub** (suivi des frais de scolarité pour
 > - `c89e250` (branche `espace-parent`, poussée, non fusionnée dans `main`) — **V2.4 espace parent en lecture seule** : migration `0010_parent_access.sql`, `/parent`, bloc « Accès parent » sur la fiche élève, tests `tests/parent-*.test.ts`, parcours navigateur réel 390/1024 px déroulé et données de test supprimées.
 > - État vérifié : **51 fichiers de tests, 273/273 tests passés** ; `lint`, `typecheck` et `build` verts sur la branche.
 > - **Qualité et CI (5.6) terminées** : `lint` passe à l'ESLint CLI (`--max-warnings 0`), E2E Playwright (`npm run test:e2e`, 10 tests) et audit axe WCAG A/AA sur les pages publiques (contrastes texte `brand-600` → `brand-700` et `on-brand` pleins corrigés), workflow GitHub Actions `.github/workflows/ci.yml` (lint, typecheck, Vitest, build, E2E).
+> - **Relances WhatsApp sans accord préalable** : migration `0011_whatsapp_no_optin.sql` (à appliquer dans Supabase), envoi dès qu'un numéro valide est enregistré, écran `/consentements` transformé en « Désinscriptions » (`STOP`/`ARRET`/`DESABONNER` toujours bloquant). Détail dans `DECISIONS.md` et `RUNBOOK.md`.
 > - La configuration production (5.4) est faite : `https://schoolhub-bj.vercel.app`, 14 variables Vercel, domaine public sans SSO, redirect URLs Supabase et cookie parent `Secure` vérifiés.
 > - Restent ouverts : 5.3 (recette réelle WhatsApp/paiement/e-mail) et 5.5 (2 marqueurs légaux : IFU et RCCM + relecture juriste).
 

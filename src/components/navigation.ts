@@ -29,7 +29,7 @@ export const navGroups: ReadonlyArray<{ label: string; links: readonly NavLink[]
     links: [
       { href: "/envois/apercu", label: "Aperçu des envois", icon: "outbox" },
       { href: "/messages", label: "Messages", icon: "messages" },
-      { href: "/consentements", label: "Consentements", icon: "consents" },
+      { href: "/consentements", label: "Désinscriptions", icon: "consents" },
     ],
   },
   {

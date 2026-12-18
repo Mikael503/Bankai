@@ -106,6 +106,14 @@ Point non applicable assumé : le RGPD au sens strict ne s'applique pas (éditeu
 - [x] Migration `0010_parent_access.sql` appliquée dans l’éditeur SQL Supabase et `PARENT_SESSION_SECRET` défini dans `.env.local`.
 - [x] Parcours réel navigateur 390 px puis 1024 px (17 décembre 2026) : inscription, configuration, élève, paiement, génération/copie/`wa.me`, mauvais code, portail, reçu, déconnexion, verrouillage 5 échecs/15 min, régénération et révocation, cookie `sf-parent` httpOnly `/parent`, journaux/audit sans numéro ni code, données de test supprimées. Commit `c89e250` poussé sur `espace-parent` (non fusionné dans `main`).
 
+## Jalon 12 — Relances WhatsApp sans accord préalable
+
+- [x] Migration `0011_whatsapp_no_optin.sql` : réactive les parents existants non désinscrits (`whatsapp_consent = true`) et passe le défaut à `true`.
+- [x] Politique d'envoi V2 et rappels V1 : un numéro valide suffit ; seul un parent désinscrit (`withdrawn` / `whatsapp_consent = false`) est bloqué. Code d'erreur conservé `consent_missing` pour compatibilité.
+- [x] Fiche élève : suppression des cases de consentement ; l'écran `/consentements` devient « Désinscriptions » (désinscrire / réactiver, historique) sans formulaire imprimable.
+- [x] Tableau de bord, retards, export CSV, messages et pages légales alignés sur la règle ; migration documentée dans README, RUNBOOK et DECISIONS.
+- [x] Tests : envoi autorisé sans événement de consentement préalable, rappel proposé sans accord, blocage sur désinscription ; `lint`, `typecheck`, `test` et `build` verts.
+
 ## Qualité et CI (5.6)
 
 - [x] `npm run lint` passe de `next lint` (déprécié) à l'ESLint CLI : `eslint . --ext .ts,.tsx --max-warnings 0`, avec `.eslintignore` (`.next`, `next-env.d.ts`, rapports E2E) et imports de test inutilisés nettoyés.

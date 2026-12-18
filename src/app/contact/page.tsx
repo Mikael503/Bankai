@@ -23,7 +23,7 @@ const topics = [
   {
     title: "Données personnelles",
     description:
-      "Accès, rectification, effacement, retrait d'un consentement WhatsApp, incident de sécurité.",
+      "Accès, rectification, effacement, désinscription des relances WhatsApp, incident de sécurité.",
   },
   {
     title: "Signalement",

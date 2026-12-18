@@ -68,7 +68,7 @@ export default async function StudentPage({ params }: { params: Promise<{ id: st
         </div>
         {guardians.length > 0 ? (
           <p className="mt-3 border-t border-line pt-3 text-xs text-ink-muted">
-            Parent : {guardians.map((item) => `${item.fullName}${item.whatsappConsent ? " (WhatsApp ✓)" : " (consentement manquant)"}`).join(" · ")}
+            Parent : {guardians.map((item) => `${item.fullName}${item.whatsappConsent ? " (WhatsApp ✓)" : " (désinscrit WhatsApp)"}`).join(" · ")}
           </p>
         ) : null}
       </section>

@@ -14,10 +14,8 @@ export interface ConsentRow {
 
 export function ConsentForm({
   rows,
-  schoolName,
 }: {
   rows: ConsentRow[];
-  schoolName: string;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -38,66 +36,50 @@ export function ConsentForm({
   }
 
   return (
-    <div className="space-y-4">
-      <section className="rounded-lg border border-line bg-card p-4 print:hidden">
-        <h2 className="font-semibold">Parents et consentements</h2>
-        {error && <p className="mt-2 rounded bg-late-bg p-2 text-sm text-late-fg">{error}</p>}
-        {rows.length === 0 && (
-          <p className="mt-2 text-sm text-ink-muted">Aucun parent enregistré.</p>
-        )}
-        <ul className="mt-3 divide-y divide-line text-sm">
-          {rows.map((row) => (
-            <li key={row.guardianId} className="flex flex-wrap items-center justify-between gap-2 py-2">
-              <div>
-                <p className="font-medium">{row.guardianName}</p>
-                <p className="text-xs text-ink-muted">
-                  Parent de {row.studentName} ·{" "}
-                  {row.hasConsent
-                    ? `Consentement enregistré le ${row.consentDate ?? "—"}`
-                    : "Consentement absent ou retiré"}
-                </p>
-              </div>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  disabled={pending || row.hasConsent}
-                  onClick={() => change(row.guardianId, "granted")}
-                  className="rounded border border-brand-500 px-3 py-1 text-xs font-medium text-brand-700 disabled:opacity-40"
-                >
-                  Enregistrer l&apos;accord
-                </button>
-                <button
-                  type="button"
-                  disabled={pending || !row.hasConsent}
-                  onClick={() => change(row.guardianId, "withdrawn")}
-                  className="rounded border border-line px-3 py-1 text-xs font-medium text-ink disabled:opacity-40"
-                >
-                  Retirer
-                </button>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="rounded-lg border border-line bg-card p-4 print:border-0">
-        <h2 className="font-semibold">Formulaire imprimable</h2>
-        <p className="mt-2 text-sm leading-6">
-          J&apos;accepte que l&apos;école {schoolName} m&apos;envoie des messages WhatsApp concernant
-          uniquement les frais de scolarité de mon enfant. Je peux retirer mon consentement à tout
-          moment en répondant STOP.
-        </p>
-        <p className="mt-6 text-xs text-ink-muted">
-          Nom et prénom du parent : ______________________________ · Signature : ______________________ · Date : ____________
-        </p>
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="mt-4 rounded-lg border border-line px-4 py-2 text-sm font-medium text-ink print:hidden"
-        >
-          Imprimer le formulaire
-        </button>
-      </section>
-    </div>
+    <section className="rounded-lg border border-line bg-card p-4 print:hidden">
+      <h2 className="font-semibold">Parents et désinscriptions</h2>
+      <p className="mt-1 text-sm text-ink-muted">
+        Les relances partent automatiquement vers les numéros enregistrés. Un parent peut demander
+        à ne plus recevoir de messages (réponse STOP ou demande à l&apos;école) : une fois
+        désinscrit, aucun message ne lui est plus envoyé.
+      </p>
+      {error && <p className="mt-2 rounded bg-late-bg p-2 text-sm text-late-fg">{error}</p>}
+      {rows.length === 0 && (
+        <p className="mt-2 text-sm text-ink-muted">Aucun parent enregistré.</p>
+      )}
+      <ul className="mt-3 divide-y divide-line text-sm">
+        {rows.map((row) => (
+          <li key={row.guardianId} className="flex flex-wrap items-center justify-between gap-2 py-2">
+            <div>
+              <p className="font-medium">{row.guardianName}</p>
+              <p className="text-xs text-ink-muted">
+                Parent de {row.studentName} ·{" "}
+                {row.hasConsent
+                  ? "Messages WhatsApp activés"
+                  : `Désinscrit${row.consentDate ? ` le ${row.consentDate}` : ""}`}
+              </p>
+            </div>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                disabled={pending || !row.hasConsent}
+                onClick={() => change(row.guardianId, "withdrawn")}
+                className="rounded border border-line px-3 py-1 text-xs font-medium text-ink disabled:opacity-40"
+              >
+                Désinscrire
+              </button>
+              <button
+                type="button"
+                disabled={pending || row.hasConsent}
+                onClick={() => change(row.guardianId, "granted")}
+                className="rounded border border-brand-500 px-3 py-1 text-xs font-medium text-brand-700 disabled:opacity-40"
+              >
+                Réactiver
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

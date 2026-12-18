@@ -11,8 +11,6 @@ interface Props {
   guardians?: Array<{ fullName: string; phoneRaw: string; whatsappConsent: boolean; consentDate: string | null; isPrimary: boolean }>;
 }
 
-const today = new Date().toISOString().slice(0, 10);
-
 export function StudentForm({ classes, student, guardians = [] }: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -20,14 +18,17 @@ export function StudentForm({ classes, student, guardians = [] }: Props) {
   const [firstName, setFirstName] = useState(student?.firstName ?? "");
   const [lastName, setLastName] = useState(student?.lastName ?? "");
   const [classId, setClassId] = useState(student?.classId ?? classes[0]?.id ?? "");
-  const [primaryName, setPrimaryName] = useState(guardians.find((item) => item.isPrimary)?.fullName ?? "");
-  const [primaryPhone, setPrimaryPhone] = useState(guardians.find((item) => item.isPrimary)?.phoneRaw ?? "");
-  const [primaryConsent, setPrimaryConsent] = useState(guardians.find((item) => item.isPrimary)?.whatsappConsent ?? false);
-  const [primaryConsentDate, setPrimaryConsentDate] = useState(guardians.find((item) => item.isPrimary)?.consentDate ?? today);
-  const [secondaryName, setSecondaryName] = useState(guardians.find((item) => !item.isPrimary)?.fullName ?? "");
-  const [secondaryPhone, setSecondaryPhone] = useState(guardians.find((item) => !item.isPrimary)?.phoneRaw ?? "");
-  const [secondaryConsent, setSecondaryConsent] = useState(guardians.find((item) => !item.isPrimary)?.whatsappConsent ?? false);
-  const [secondaryConsentDate, setSecondaryConsentDate] = useState(guardians.find((item) => !item.isPrimary)?.consentDate ?? today);
+  const primaryExisting = guardians.find((item) => item.isPrimary);
+  const secondaryExisting = guardians.find((item) => !item.isPrimary);
+  const [primaryName, setPrimaryName] = useState(primaryExisting?.fullName ?? "");
+  const [primaryPhone, setPrimaryPhone] = useState(primaryExisting?.phoneRaw ?? "");
+  const [secondaryName, setSecondaryName] = useState(secondaryExisting?.fullName ?? "");
+  const [secondaryPhone, setSecondaryPhone] = useState(secondaryExisting?.phoneRaw ?? "");
+  // Les relances ne demandent plus d'accord préalable : un parent est joignable
+  // dès qu'un numéro est saisi. On conserve toutefois une désinscription déjà
+  // enregistrée (STOP ou déclaration à l'école) lors d'une simple modification.
+  const primaryOptedOut = primaryExisting?.whatsappConsent === false;
+  const secondaryOptedOut = secondaryExisting?.whatsappConsent === false;
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -37,8 +38,8 @@ export function StudentForm({ classes, student, guardians = [] }: Props) {
       {
         fullName: primaryName,
         phoneRaw: primaryPhone,
-        whatsappConsent: primaryConsent,
-        consentDate: primaryConsent ? primaryConsentDate : null,
+        whatsappConsent: !primaryOptedOut,
+        consentDate: primaryExisting?.consentDate ?? null,
         isPrimary: true,
       },
     ];
@@ -46,8 +47,8 @@ export function StudentForm({ classes, student, guardians = [] }: Props) {
       guardiansInput.push({
         fullName: secondaryName,
         phoneRaw: secondaryPhone,
-        whatsappConsent: secondaryConsent,
-        consentDate: secondaryConsent ? secondaryConsentDate : null,
+        whatsappConsent: !secondaryOptedOut,
+        consentDate: secondaryExisting?.consentDate ?? null,
         isPrimary: false,
       });
     }
@@ -100,16 +101,10 @@ export function StudentForm({ classes, student, guardians = [] }: Props) {
           <label className="label" htmlFor="primaryPhone">Téléphone (format béninois)</label>
           <input id="primaryPhone" className="input" inputMode="tel" placeholder="01 96 12 34 56" value={primaryPhone} onChange={(event) => setPrimaryPhone(event.target.value)} />
         </div>
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={primaryConsent} onChange={(event) => setPrimaryConsent(event.target.checked)} />
-          Consentement WhatsApp du parent
-        </label>
-        {primaryConsent ? (
-          <div>
-            <label className="label" htmlFor="primaryConsentDate">Date du consentement</label>
-            <input id="primaryConsentDate" type="date" className="input" value={primaryConsentDate} onChange={(event) => setPrimaryConsentDate(event.target.value)} required />
-          </div>
-        ) : null}
+        <p className="text-xs text-ink-muted">
+          Si le parent possède un numéro valide, il reçoit automatiquement les relances WhatsApp.
+          {primaryOptedOut ? " Ce parent est actuellement désinscrit (STOP ou déclaration à l'école)." : ""}
+        </p>
       </fieldset>
 
       <fieldset className="space-y-3 rounded-lg border border-line p-3">
@@ -122,13 +117,10 @@ export function StudentForm({ classes, student, guardians = [] }: Props) {
           <label className="label" htmlFor="secondaryPhone">Téléphone</label>
           <input id="secondaryPhone" className="input" inputMode="tel" value={secondaryPhone} onChange={(event) => setSecondaryPhone(event.target.value)} />
         </div>
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={secondaryConsent} onChange={(event) => setSecondaryConsent(event.target.checked)} />
-          Consentement WhatsApp
-        </label>
-        {secondaryConsent ? (
-          <input type="date" className="input" aria-label="Date du consentement du second contact" value={secondaryConsentDate} onChange={(event) => setSecondaryConsentDate(event.target.value)} required />
-        ) : null}
+        <p className="text-xs text-ink-muted">
+          Relances WhatsApp activées par défaut avec un numéro valide.
+          {secondaryOptedOut ? " Ce contact est actuellement désinscrit." : ""}
+        </p>
       </fieldset>
 
       {error ? <p role="alert" className="rounded-lg bg-late-bg p-3 text-sm text-late-fg">{error}</p> : null}

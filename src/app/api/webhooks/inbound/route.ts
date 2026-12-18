@@ -1,15 +1,12 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { readV2Config } from "@/lib/v2/config";
-import { createWhatsAppGateway } from "@/lib/v2/gateways/whatsapp";
+import { findGuardianByPhone, handleInboundEvent } from "@/lib/v2/inbound-handler";
 import { consumeRateLimit, requestIp } from "@/lib/v2/rate-limit";
 import { getV2Repository } from "@/lib/v2/repository";
-import type { V2Repository } from "@/lib/v2/types";
-import { detectOptOut } from "@/lib/v2/consent";
 import {
   isMetaWebhookPayload,
   parseMetaInboundMessages,
-  phoneMatchesDigits,
 } from "@/lib/v2/meta-webhooks";
 import { verifyMetaWebhookSignature, verifyWebhookSignature } from "@/lib/v2/webhook";
 
@@ -20,89 +17,6 @@ const payloadSchema = z.object({
   guardian_id: z.string().uuid(),
   body: z.string().min(1).max(2000),
 });
-
-const CONFIRMATION_TEXT = "Votre désabonnement est confirmé. Vous ne recevrez plus de rappels automatiques.";
-
-interface InboundInput {
-  providerEventId: string;
-  schoolId: string;
-  guardianId: string;
-  body: string;
-  phoneE164: string | null;
-}
-
-async function handleInbound(
-  repository: V2Repository,
-  config: ReturnType<typeof readV2Config>,
-  input: InboundInput,
-): Promise<{ duplicate: boolean; optOut: boolean }> {
-  const snapshot = await repository.getV2Snapshot(input.schoolId);
-  if (snapshot.inboundMessages.some((item) => item.providerEventId === input.providerEventId)) {
-    return { duplicate: true, optOut: false };
-  }
-
-  const isOptOut = detectOptOut(input.body);
-  await repository.appendInboundMessage({
-    schoolId: input.schoolId,
-    guardianId: input.guardianId,
-    providerEventId: input.providerEventId,
-    body: input.body,
-    isOptOut,
-  });
-
-  if (!isOptOut) {
-    return { duplicate: false, optOut: false };
-  }
-
-  await repository.recordConsent({
-    schoolId: input.schoolId,
-    guardianId: input.guardianId,
-    action: "withdrawn",
-    source: "inbound",
-    recordedBy: "system",
-  });
-  await repository.updateGuardianConsent(input.guardianId, false, null);
-
-  const refreshed = await repository.getV2Snapshot(input.schoolId);
-  for (const message of refreshed.outbox.filter(
-    (item) => item.guardianId === input.guardianId && item.status === "scheduled",
-  )) {
-    await repository.updateOutbox(message.id, {
-      status: "cancelled",
-      lastErrorCode: "consent_missing",
-    });
-  }
-
-  await repository.appendAudit({
-    schoolId: input.schoolId,
-    userId: "system",
-    action: "consent.withdrawn",
-    entity: "guardian",
-    entityId: input.guardianId,
-    details: { source: "inbound" },
-  });
-
-  const allowed =
-    config.productionSending
-    || (input.phoneE164 !== null && config.allowedTestNumbers.includes(input.phoneE164));
-  if (allowed && input.phoneE164) {
-    const gateway = createWhatsAppGateway({
-      adapter: config.whatsappAdapter,
-      enabled: true,
-      url: config.whatsappApiUrl,
-      token: config.whatsappApiToken,
-      phoneNumberId: config.whatsappPhoneNumberId,
-    });
-    await gateway.send({
-      idempotencyKey: `optout-${input.providerEventId}`,
-      phoneE164: input.phoneE164,
-      message: CONFIRMATION_TEXT,
-      schoolName: "",
-    });
-  }
-
-  return { duplicate: false, optOut: true };
-}
 
 export async function POST(request: Request) {
   const config = readV2Config();
@@ -149,19 +63,9 @@ export async function POST(request: Request) {
     }
     let processed = 0;
     for (const event of events) {
-      let match: { schoolId: string; guardianId: string; phoneE164: string | null } | null = null;
-      for (const id of await repository.listSchoolIds()) {
-        const snapshot = await repository.getV2Snapshot(id);
-        const guardian = snapshot.guardians.find((item) =>
-          phoneMatchesDigits(item.phoneE164, event.phoneDigits),
-        );
-        if (guardian) {
-          match = { schoolId: id, guardianId: guardian.id, phoneE164: guardian.phoneE164 };
-          break;
-        }
-      }
+      const match = await findGuardianByPhone(repository, event.phoneDigits);
       if (!match) continue;
-      const result = await handleInbound(repository, config, {
+      const result = await handleInboundEvent(repository, config, {
         providerEventId: event.providerEventId,
         schoolId: match.schoolId,
         guardianId: match.guardianId,
@@ -207,7 +111,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, ignored: true });
   }
 
-  const result = await handleInbound(repository, config, {
+  const result = await handleInboundEvent(repository, config, {
     providerEventId: parsed.data.provider_event_id,
     schoolId,
     guardianId,

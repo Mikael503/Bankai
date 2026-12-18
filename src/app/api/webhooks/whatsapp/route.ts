@@ -3,8 +3,10 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { nextAttempt } from "@/lib/v2/delivery";
 import { readV2Config } from "@/lib/v2/config";
+import { findGuardianByPhone, handleInboundEvent } from "@/lib/v2/inbound-handler";
 import {
   isMetaWebhookPayload,
+  parseMetaInboundMessages,
   parseMetaStatusEvents,
   type MetaDeliveryEventType,
 } from "@/lib/v2/meta-webhooks";
@@ -88,72 +90,132 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "Corps JSON invalide." }, { status: 400 });
   }
 
-  let events: DeliveryEvent[];
+  const repository = getV2Repository();
+
   if (isMetaWebhookPayload(body)) {
-    events = parseMetaStatusEvents(body).map((item) => ({
+    const statusEvents: DeliveryEvent[] = parseMetaStatusEvents(body).map((item) => ({
       providerEventId: item.providerEventId,
       providerMessageId: item.providerMessageId,
       event: item.event,
       errorCode: item.errorCode ?? null,
     }));
-    if (events.length === 0) {
+    const inboundEvents = parseMetaInboundMessages(body);
+    if (statusEvents.length === 0 && inboundEvents.length === 0) {
       return NextResponse.json({ ok: true, ignored: true });
     }
-  } else {
-    const parsed = payloadSchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json({ ok: false, error: "Événement invalide." }, { status: 400 });
-    }
-    const eventType = parsed.data.event ?? parsed.data.status;
-    if (!eventType) {
-      return NextResponse.json({ ok: false, error: "Type d'événement manquant." }, { status: 400 });
-    }
-    events = [{
-      providerEventId: parsed.data.provider_event_id,
-      providerMessageId: parsed.data.provider_message_id,
-      event: eventType,
-      errorCode: parsed.data.error_code ?? null,
-    }];
-  }
 
-  const repository = getV2Repository();
-  for (const event of events) {
-    let found: { schoolId: string; messageId: string; attempts: number } | null = null;
-    for (const schoolId of await repository.listSchoolIds()) {
-      const snapshot = await repository.getV2Snapshot(schoolId);
-      const message = snapshot.outbox.find(
-        (item) => item.providerMessageId === event.providerMessageId,
-      );
-      if (message) {
-        found = { schoolId, messageId: message.id, attempts: message.attempts };
-        break;
+    for (const event of statusEvents) {
+      let found: { schoolId: string; messageId: string; attempts: number } | null = null;
+      for (const schoolId of await repository.listSchoolIds()) {
+        const snapshot = await repository.getV2Snapshot(schoolId);
+        const message = snapshot.outbox.find(
+          (item) => item.providerMessageId === event.providerMessageId,
+        );
+        if (message) {
+          found = { schoolId, messageId: message.id, attempts: message.attempts };
+          break;
+        }
+      }
+      if (!found) continue;
+
+      const recorded = await repository.appendMessageEvent({
+        schoolId: found.schoolId,
+        outboxMessageId: found.messageId,
+        providerEventId: event.providerEventId,
+        eventType: event.event,
+        errorCode: event.errorCode,
+      });
+      if (!recorded) continue;
+
+      if (event.event === "failed") {
+        const code = event.errorCode ?? "temporary";
+        const next = nextAttempt({ status: "failed", attempts: found.attempts }, code);
+        await repository.updateOutbox(found.messageId, {
+          status: next.status,
+          attempts: next.attempts,
+          lastErrorCode: code,
+          scheduledFor: next.retryAt ?? new Date().toISOString(),
+        });
+      } else {
+        await repository.updateOutbox(found.messageId, { status: event.event });
       }
     }
 
-    if (!found) continue;
-
-    const recorded = await repository.appendMessageEvent({
-      schoolId: found.schoolId,
-      outboxMessageId: found.messageId,
-      providerEventId: event.providerEventId,
-      eventType: event.event,
-      errorCode: event.errorCode,
-    });
-    if (!recorded) continue;
-
-    if (event.event === "failed") {
-      const code = event.errorCode ?? "temporary";
-      const next = nextAttempt({ status: "failed", attempts: found.attempts }, code);
-      await repository.updateOutbox(found.messageId, {
-        status: next.status,
-        attempts: next.attempts,
-        lastErrorCode: code,
-        scheduledFor: next.retryAt ?? new Date().toISOString(),
+    let inboundProcessed = 0;
+    for (const event of inboundEvents) {
+      const match = await findGuardianByPhone(repository, event.phoneDigits);
+      if (!match) continue;
+      const result = await handleInboundEvent(repository, config, {
+        providerEventId: event.providerEventId,
+        schoolId: match.schoolId,
+        guardianId: match.guardianId,
+        body: event.body,
+        phoneE164: match.phoneE164,
       });
-    } else {
-      await repository.updateOutbox(found.messageId, { status: event.event });
+      if (!result.duplicate) inboundProcessed += 1;
     }
+
+    return NextResponse.json({
+      ok: true,
+      statuses: statusEvents.length,
+      inbound: inboundProcessed,
+    });
   }
 
-  return NextResponse.json({ ok: true, processed: events.length });
+  const parsed = payloadSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ ok: false, error: "Événement invalide." }, { status: 400 });
+  }
+  const eventType = parsed.data.event ?? parsed.data.status;
+  if (!eventType) {
+    return NextResponse.json({ ok: false, error: "Type d'événement manquant." }, { status: 400 });
+  }
+
+  const event: DeliveryEvent = {
+    providerEventId: parsed.data.provider_event_id,
+    providerMessageId: parsed.data.provider_message_id,
+    event: eventType,
+    errorCode: parsed.data.error_code ?? null,
+  };
+
+  let found: { schoolId: string; messageId: string; attempts: number } | null = null;
+  for (const schoolId of await repository.listSchoolIds()) {
+    const snapshot = await repository.getV2Snapshot(schoolId);
+    const message = snapshot.outbox.find(
+      (item) => item.providerMessageId === event.providerMessageId,
+    );
+    if (message) {
+      found = { schoolId, messageId: message.id, attempts: message.attempts };
+      break;
+    }
+  }
+  if (!found) {
+    return NextResponse.json({ ok: true, ignored: true });
+  }
+
+  const recorded = await repository.appendMessageEvent({
+    schoolId: found.schoolId,
+    outboxMessageId: found.messageId,
+    providerEventId: event.providerEventId,
+    eventType: event.event,
+    errorCode: event.errorCode,
+  });
+  if (!recorded) {
+    return NextResponse.json({ ok: true, duplicate: true });
+  }
+
+  if (event.event === "failed") {
+    const code = event.errorCode ?? "temporary";
+    const next = nextAttempt({ status: "failed", attempts: found.attempts }, code);
+    await repository.updateOutbox(found.messageId, {
+      status: next.status,
+      attempts: next.attempts,
+      lastErrorCode: code,
+      scheduledFor: next.retryAt ?? new Date().toISOString(),
+    });
+  } else {
+    await repository.updateOutbox(found.messageId, { status: event.event });
+  }
+
+  return NextResponse.json({ ok: true, duplicate: false });
 }

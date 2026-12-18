@@ -201,7 +201,7 @@ export function evaluateReceiptSending(
 
   // L'interrupteur global coupe les envois réels ; le mode mock reste utilisable
   // pour vérifier le circuit complet sans envoi.
-  if (config.whatsappAdapter === "http" && !snapshot.platformSettings.globalSendingEnabled) {
+  if (config.whatsappAdapter !== "mock" && !snapshot.platformSettings.globalSendingEnabled) {
     return {
       ok: false,
       code: "global_disabled",

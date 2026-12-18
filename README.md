@@ -105,15 +105,17 @@ Aucun envoi aux parents désinscrits, sans modèle approuvé, sans montant dû, 
 
 Toutes les variables sont documentées dans `.env.example`. Valeurs par défaut : `PRODUCTION_SENDING=false`, `WHATSAPP_ADAPTER=mock`, `PAYMENT_GATEWAY=mock`, `ALLOWED_TEST_NUMBERS=` vide. Aucun envoi réel ni paiement réel n'est possible dans cette configuration.
 
-À compléter avant production : `WHATSAPP_PROVIDER_NAME` (nom du prestataire retenu), `PAYMENT_GATEWAY_NAME` (`FedaPay` ou `KKiaPay`), `TARIF_PAR_MESSAGE_XOF` et `PLAFOND_MESSAGES_PAR_ECOLE_PAR_MOIS`. `PRIX_ABONNEMENT_MENSUEL_XOF` ne concerne plus que l'historique des factures mensuelles V2 : le tarif courant est annuel (voir 5.5). Tant que ces valeurs sont vides ou à zéro, les adaptateurs restent `mock` et les montants sont affichés comme « non tarifés ». Les modèles transactionnels sont décrits dans `docs/whatsapp-templates.md` ; ils doivent être approuvés par le prestataire avant activation.
+À compléter avant production : `PAYMENT_GATEWAY_NAME` (`FedaPay` ou `KKiaPay`), `TARIF_PAR_MESSAGE_XOF` et `PLAFOND_MESSAGES_PAR_ECOLE_PAR_MOIS`. `PRIX_ABONNEMENT_MENSUEL_XOF` ne concerne plus que l'historique des factures mensuelles V2 : le tarif courant est annuel (voir 5.5). Tant que ces valeurs sont vides ou à zéro, les adaptateurs restent `mock` et les montants sont affichés comme « non tarifés ». Les modèles transactionnels sont décrits dans `docs/whatsapp-templates.md` ; ils doivent être approuvés par le prestataire avant activation.
 
-Test d'envoi réel : renseignez `PRODUCTION_SENDING=true`, l'adaptateur `http`, les identifiants côté serveur et **uniquement** les numéros de `ALLOWED_TEST_NUMBERS`. Aucun autre numéro ne peut être contacté. Ne jamais utiliser de numéro réel d'élève pendant le développement.
+Pour WhatsApp, le prestataire retenu est **Meta Cloud API** : renseignez `WHATSAPP_ADAPTER=meta`, `WHATSAPP_API_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_WEBHOOK_SECRET` (App Secret Meta) et `WHATSAPP_WEBHOOK_VERIFY_TOKEN`. L'adaptateur envoie les modèles approuvés (`rappel_avant_echeance_fr_v1`, `rappel_jour_echeance_fr_v1`, `rappel_retard_fr_v1`, `recu_paiement_fr_v1`) et gère les webhooks Meta (`X-Hub-Signature-256`, vérification `hub.challenge`, statuts et réponses `STOP`).
+
+Test d'envoi réel : renseignez `PRODUCTION_SENDING=true`, l'adaptateur `meta`, les identifiants côté serveur et **uniquement** les numéros de `ALLOWED_TEST_NUMBERS`. Aucun autre numéro ne peut être contacté. Ne jamais utiliser de numéro réel d'élève pendant le développement.
 
 ### 5.4 Cron et webhooks
 
 `vercel.json` programme `GET /api/cron/daily` à `0 7 * * *` (8 h à Porto-Novo). La route exige `Authorization: Bearer <CRON_SECRET>` ; elle planifie les messages de toutes les écoles, purge les données expirées puis décharge la file. Le cron Vercel Hobby ne passe qu'une fois par jour : une heure d'envoi personnalisée est traitée au passage suivant (limite documentée).
 
-Routes de webhooks : `/api/webhooks/whatsapp` (livraison), `/api/webhooks/inbound` (STOP/ARRET/DESABONNER), `/api/webhooks/payment` (paiement d'abonnement). Chacune vérifie la signature HMAC-SHA256 avec son secret, est idempotente par identifiant d'événement et est protégée par limitation de débit.
+Routes de webhooks : `/api/webhooks/whatsapp` (livraison), `/api/webhooks/inbound` (STOP/ARRET/DESABONNER), `/api/webhooks/payment` (paiement d'abonnement). Chacune vérifie la signature HMAC-SHA256 avec son secret (format interne `x-webhook-signature` ou signature Meta officielle `X-Hub-Signature-256`), est idempotente par identifiant d'événement et est protégée par limitation de débit.
 
 Les procédures d'incident sont dans `RUNBOOK.md` (coupure des envois, prestataire en panne, relance, restauration, export/suppression).
 

@@ -2,6 +2,7 @@ import { getReminderCandidates, type ReminderCandidate } from "@/lib/domain/remi
 import { dateInTimeZone } from "@/lib/domain/dates";
 import { nextAttempt } from "./delivery";
 import type { WhatsAppGateway } from "./gateways/whatsapp";
+import { buildMetaTemplate } from "./meta-templates";
 import { makeIdempotencyKey } from "./idempotency";
 import { purgeExpiredData, type PurgeResult } from "./retention";
 import { BUSINESS_TIME_ZONE, evaluateReceiptSending, evaluateSending, findGuardianForCandidate, type SendDecision } from "./sending-policy";
@@ -175,11 +176,16 @@ export async function dispatchDueMessages(
         continue;
       }
 
+      const template =
+        config.whatsappAdapter === "meta"
+          ? buildMetaTemplate(snapshot, message, now, config.whatsappTemplateLanguage) ?? undefined
+          : undefined;
       const result = await gateway.send({
         idempotencyKey: message.idempotencyKey,
         phoneE164: message.phoneE164,
         message: message.messageText,
         schoolName: snapshot.school.name,
+        template,
       });
 
       if (result.ok) {

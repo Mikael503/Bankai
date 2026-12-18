@@ -130,6 +130,7 @@ export async function issuePaymentReceipt(input: {
     enabled: config.productionSending || config.allowedTestNumbers.length > 0,
     url: config.whatsappApiUrl,
     token: config.whatsappApiToken,
+    phoneNumberId: config.whatsappPhoneNumberId,
   });
   const dispatched = await dispatchDueMessages(repository, gateway, config, now, {
     schoolId: input.snapshot.school.id,

@@ -114,6 +114,16 @@ Point non applicable assumé : le RGPD au sens strict ne s'applique pas (éditeu
 - [x] Tableau de bord, retards, export CSV, messages et pages légales alignés sur la règle ; migration documentée dans README, RUNBOOK et DECISIONS.
 - [x] Tests : envoi autorisé sans événement de consentement préalable, rappel proposé sans accord, blocage sur désinscription ; `lint`, `typecheck`, `test` et `build` verts.
 
+## Jalon 13 — Meta Cloud API (WhatsApp Business)
+
+- [x] Adaptateur `meta` (`src/lib/v2/gateways/whatsapp.ts`) : envoi `type: "template"` (nom, langue, paramètres du corps), repli texte libre, traduction des codes d'erreur Meta (`131026`, `131009`, `131031`, `429`, `5xx`, etc.).
+- [x] Construction des paramètres des quatre modèles approuvés (`src/lib/v2/meta-templates.ts`) dans l'ordre documenté, avec surcharge possible par `message_templates.variables`.
+- [x] Configuration `WHATSAPP_ADAPTER=meta`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_TEMPLATE_LANGUAGE`, `WHATSAPP_WEBHOOK_VERIFY_TOKEN` ; câblage cron, reçus et webhook entrant.
+- [x] Webhooks Meta : `GET hub.challenge`, signature `X-Hub-Signature-256`, statuts de livraison et messages entrants (`STOP`) rattachés par numéro ; format interne signé conservé.
+- [x] Modèles `rappel_avant_echeance_fr_v1`, `rappel_jour_echeance_fr_v1`, `rappel_retard_fr_v1`, `recu_paiement_fr_v1` soumis dans le compte WhatsApp Business de test (`PENDING`) ; docs (`docs/whatsapp-templates.md`, README, RUNBOOK, DECISIONS) mises à jour.
+- [x] Tests : adaptateur Meta, construction des modèles, signatures et payloads Meta ; `lint`, `typecheck`, `test` (293) et `build` verts.
+- [ ] Premier envoi réel : bloqué par le bug Meta `+229` (destinataires de test béninois refusés) et l'absence de numéro étranger ; jeton permanent via utilisateur système à créer ; migration `0011` à appliquer en production.
+
 ## Qualité et CI (5.6)
 
 - [x] `npm run lint` passe de `next lint` (déprécié) à l'ESLint CLI : `eslint . --ext .ts,.tsx --max-warnings 0`, avec `.eslintignore` (`.next`, `next-env.d.ts`, rapports E2E) et imports de test inutilisés nettoyés.

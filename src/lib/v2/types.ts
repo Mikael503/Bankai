@@ -275,9 +275,11 @@ export interface V2Snapshot extends SchoolSnapshot {
 export interface V2Config {
   productionSending: boolean;
   allowedTestNumbers: string[];
-  whatsappAdapter: "mock" | "http";
+  whatsappAdapter: "mock" | "http" | "meta";
   whatsappApiUrl: string;
   whatsappApiToken: string;
+  whatsappPhoneNumberId: string;
+  whatsappTemplateLanguage: string;
   paymentGateway: "mock" | "http";
   paymentApiUrl: string;
   paymentApiKey: string;
@@ -292,6 +294,7 @@ export interface V2Config {
   rateLimitMaxRequests: number;
   cronSecret: string;
   whatsappWebhookSecret: string;
+  whatsappWebhookVerifyToken: string;
   paymentWebhookSecret: string;
 }
 

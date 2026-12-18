@@ -29,3 +29,21 @@ export function verifyWebhookSignature(
   const expected = createHmac("sha256", secret).update(`${timestamp}.${rawBody}`).digest("hex");
   return timingSafeEqual(Buffer.from(expected, "utf8"), Buffer.from(received, "utf8"));
 }
+
+/**
+ * Signature officielle Meta Cloud API : en-tête `X-Hub-Signature-256: sha256=<hex>`,
+ * HMAC-SHA256 du corps brut avec l'App Secret Meta. Pas d'horodatage dans l'en-tête.
+ */
+export function verifyMetaWebhookSignature(
+  rawBody: string,
+  header: string | null,
+  appSecret: string,
+): boolean {
+  if (!header || !appSecret) return false;
+  const prefix = "sha256=";
+  if (!header.startsWith(prefix)) return false;
+  const received = header.slice(prefix.length).trim().toLowerCase();
+  if (!HEX_SHA256.test(received)) return false;
+  const expected = createHmac("sha256", appSecret).update(rawBody, "utf8").digest("hex");
+  return timingSafeEqual(Buffer.from(expected, "utf8"), Buffer.from(received, "utf8"));
+}

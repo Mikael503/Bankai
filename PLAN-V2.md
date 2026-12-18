@@ -187,7 +187,12 @@ export function readV2Config(env: NodeJS.ProcessEnv = process.env): V2Config {
   return {
     productionSending: env.PRODUCTION_SENDING === "true",
     allowedTestNumbers: numbers,
-    whatsappAdapter: env.WHATSAPP_ADAPTER === "http" ? "http" : "mock",
+    whatsappAdapter:
+      env.WHATSAPP_ADAPTER === "meta"
+        ? "meta"
+        : env.WHATSAPP_ADAPTER === "http"
+          ? "http"
+          : "mock",
     paymentGateway: env.PAYMENT_GATEWAY === "http" ? "http" : "mock",
     messageRateXof: intEnv(env.TARIF_PAR_MESSAGE_XOF, 0),
     subscriptionPriceXof: intEnv(env.PRIX_ABONNEMENT_MENSUEL_XOF, 0),
@@ -797,10 +802,10 @@ export function verifyWebhookSignature(
 
 `docs/whatsapp-templates.md` contient les quatre modèles suivants, avec variables dans l’ordre indiqué :
 
-- `before_due_fr_v1` : `Bonjour {parent}, rappel de l'école {ecole} : la tranche de {montant} FCFA pour {eleve} ({classe}) est due le {echeance}. Merci.` — variables `parent, ecole, montant, eleve, classe, echeance`.
-- `due_day_fr_v1` : `Bonjour {parent}, la tranche de {montant} FCFA pour {eleve} ({classe}) est due aujourd'hui à l'école {ecole}. Merci.` — variables `parent, montant, eleve, classe, ecole`.
-- `late_fr_v1` : `Bonjour {parent}, sauf erreur de notre part, il reste {montant} FCFA à régler pour {eleve} ({classe}) à l'école {ecole}. Merci de passer régulariser ou de nous contacter.` — variables `parent, montant, eleve, classe, ecole`.
-- `receipt_fr_v1` : `École {ecole} : paiement de {montant} FCFA reçu le {date} pour {eleve}. Solde restant : {solde} FCFA. Merci.` — variables `ecole, montant, date, eleve, solde`.
+- `rappel_avant_echeance_fr_v1` : `Bonjour {parent}, rappel de l'école {ecole} : la tranche de {montant} FCFA pour {eleve} ({classe}) est due le {echeance}. Merci.` — variables `parent, ecole, montant, eleve, classe, echeance`.
+- `rappel_jour_echeance_fr_v1` : `Bonjour {parent}, la tranche de {montant} FCFA pour {eleve} ({classe}) est due aujourd'hui à l'école {ecole}. Merci.` — variables `parent, montant, eleve, classe, ecole`.
+- `rappel_retard_fr_v1` : `Bonjour {parent}, sauf erreur de notre part, il reste {montant} FCFA à régler pour {eleve} ({classe}) à l'école {ecole}. Merci de passer régulariser ou de nous contacter.` — variables `parent, montant, eleve, classe, ecole`.
+- `recu_paiement_fr_v1` : `École {ecole} : paiement de {montant} FCFA reçu le {date} pour {eleve}. Solde restant : {solde} FCFA. Votre reçu : {lien}. Merci.` — variables `ecole, montant, date, eleve, solde, lien`.
 
 `src/app/messages/page.tsx` affiche un tableau filtrable par statut et par école pour l’admin. Chaque échec affiche `errorLabel` en français et deux actions : « Corriger le numéro » vers la fiche élève, « Ouvrir le lien WhatsApp » via le `MessageProvider` V1. Aucun bouton « Réessayer » n’apparaît pour une erreur définitive.
 

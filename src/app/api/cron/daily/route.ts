@@ -30,6 +30,7 @@ export async function GET(request: Request) {
     enabled: config.productionSending || config.allowedTestNumbers.length > 0,
     url: config.whatsappApiUrl,
     token: config.whatsappApiToken,
+    phoneNumberId: config.whatsappPhoneNumberId,
   });
   const dispatched = await dispatchDueMessages(repository, gateway, config, now);
   return NextResponse.json({ ok: true, trial, annual, planned, dispatched });

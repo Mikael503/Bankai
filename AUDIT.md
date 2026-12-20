@@ -15,6 +15,7 @@ Audit complet de l'application **SchoolHub** (suivi des frais de scolarité pour
 > - **Relances WhatsApp sans accord préalable** : migration `0011_whatsapp_no_optin.sql` (à appliquer dans Supabase), envoi dès qu'un numéro valide est enregistré, écran `/consentements` transformé en « Désinscriptions » (`STOP`/`ARRET`/`DESABONNER` toujours bloquant). Détail dans `DECISIONS.md` et `RUNBOOK.md`.
 > - La configuration production (5.4) est faite : `https://schoolhub-bj.vercel.app`, 14 variables Vercel, domaine public sans SSO, redirect URLs Supabase et cookie parent `Secure` vérifiés.
 > - Restent ouverts : 5.3 (recette réelle WhatsApp/paiement/e-mail) et 5.5 (2 marqueurs légaux : IFU et RCCM + relecture juriste).
+> - **Migrations sur base vierge et RLS (P2, 20 décembre 2026)** : `tests/supabase-migrations-rls.test.ts` rejoue `0001` à `0011` sur une base PostgreSQL vierge (PGlite) et teste l'isolation RLS des deux rôles (directeur et secrétariat), entre écoles, ainsi que les tables serveur (`payment_receipts`, `parent_access`, `email_log`), l'export admin et la suppression complète d'une école. 10 tests ajoutés : **54 fichiers, 303/303 tests passés** ; `lint`, `typecheck` et `build` verts.
 
 ---
 

@@ -30,7 +30,7 @@ function addDays(date: string, days: number): string {
 export default async function AbonnementPage({
   searchParams,
 }: {
-  searchParams: Promise<{ paid?: string }>;
+  searchParams: Promise<{ paid?: string; status?: string }>;
 }) {
   const { snapshot } = await getSchoolData();
   const repository = getV2Repository();
@@ -92,6 +92,16 @@ export default async function AbonnementPage({
 
   const params = await searchParams;
   const mockMode = config.paymentGateway === "mock";
+  const paymentStatus = (params.status ?? "").toLowerCase();
+  const paymentConfirmed = params.paid === "1" && (!paymentStatus || paymentStatus === "approved");
+  const paymentStatusLabel =
+    paymentStatus === "pending"
+      ? "en attente"
+      : paymentStatus === "declined"
+        ? "refusé"
+        : paymentStatus === "canceled"
+          ? "annulé"
+          : "non confirmé";
 
   return (
     <>
@@ -118,9 +128,15 @@ export default async function AbonnementPage({
           Maintenance en retard : l&apos;accès complet reste ouvert pendant le délai de grâce.
         </div>
       )}
-      {params.paid === "1" && (
+      {paymentConfirmed && (
         <p role="status" className="rounded-lg bg-brand-50 p-3 text-sm text-brand-700">
           Paiement enregistré.
+        </p>
+      )}
+      {params.paid === "1" && !paymentConfirmed && (
+        <p role="status" className="rounded-lg bg-late-bg p-3 text-sm text-late-fg">
+          Paiement {paymentStatusLabel}. La facture reste à régler tant que la confirmation
+          n&apos;est pas reçue.
         </p>
       )}
 

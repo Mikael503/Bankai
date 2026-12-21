@@ -1502,7 +1502,7 @@ Commit: `feat(v2.1): complete annual billing, webhooks and delivery docs`
 - Valider les règles de remboursement (délai, montant, pièces justificatives, responsable).
 - Vérifier les obligations de facturation et fiscales avec le comptable : le reçu généré n'est pas une facture fiscale.
 - Appliquer `0007_v2_1.sql` sur une copie, exécuter le dry-run, relire `docs/migration-v2-1.md`, puis demander un feu vert explicite avant toute application sur les données réelles.
-- Configurer la passerelle réelle et les secrets webhook. FedaPay Sandbox est intégré côté code et documenté dans `RUNBOOK.md` ; dérouler la recette Sandbox puis basculer live uniquement après validation du compte, avant réactivation de `PRODUCTION_SENDING`.
+- Configurer la passerelle réelle et les secrets webhook. FedaPay Sandbox est intégré côté code et documenté dans `RUNBOOK.md` ; **recette Sandbox validée en production le 21 décembre 2026** (paiement, échec, webhook signé, idempotence, anti-double-paiement). Basculer live uniquement après validation du compte FedaPay, avant réactivation de `PRODUCTION_SENDING`.
 
 ---
 

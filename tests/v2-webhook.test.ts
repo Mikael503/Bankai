@@ -14,6 +14,21 @@ describe("signature de webhook", () => {
     expect(verifyWebhookSignature(body, `t=${now},v1=${sign("secret")}`, "secret", now * 1000)).toBe(true);
   });
 
+  it("accepte la signature FedaPay avec le schéma s", () => {
+    const signature = sign("secret");
+    expect(verifyWebhookSignature(body, `t=${now},s=${signature}`, "secret", now * 1000, "s")).toBe(true);
+    expect(
+      verifyWebhookSignature(
+        body,
+        `t=${now},v1=${"0".repeat(64)},s=${signature}`,
+        "secret",
+        now * 1000,
+        "s",
+      ),
+    ).toBe(true);
+    expect(verifyWebhookSignature(body, `t=${now},v1=${signature}`, "secret", now * 1000, "s")).toBe(false);
+  });
+
   it("rejette une charge altérée", () => {
     expect(verifyWebhookSignature(`${body} `, `t=${now},v1=${sign("secret")}`, "secret", now * 1000)).toBe(false);
   });

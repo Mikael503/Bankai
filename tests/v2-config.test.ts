@@ -34,4 +34,16 @@ describe("configuration V2", () => {
     expect(config.messageRateXof).toBe(0);
     expect(config.dailyCap).toBe(20);
   });
+
+  it("reconnaît la passerelle FedaPay explicite", () => {
+    const config = readV2Config({
+      PAYMENT_GATEWAY: "fedapay",
+      PAYMENT_API_URL: "https://sandbox-api.fedapay.com/v1",
+      PAYMENT_API_KEY: "sk_sandbox_test",
+      PAYMENT_WEBHOOK_SECRET: "wh_sandbox_test",
+    });
+    expect(config.paymentGateway).toBe("fedapay");
+    expect(config.paymentApiUrl).toBe("https://sandbox-api.fedapay.com/v1");
+    expect(readV2Config({ PAYMENT_GATEWAY: "autre" }).paymentGateway).toBe("mock");
+  });
 });

@@ -94,7 +94,7 @@ Le reçu public `/recu/[token]` est un document destiné au parent : il masque l
 - `/messages` : suivi des statuts (planifié, envoyé, échec, annulé), tentatives, erreurs et événements de livraison.
 - `/consentements` : écran « Désinscriptions » (un parent sans accord préalable reçoit les relances dès qu'un numéro valide est enregistré ; il peut être désinscrit via `STOP`, `ARRET`, `DESABONNER` ou par l'école).
 - `/admin/couts` : interrupteur général, consommation par école, alertes 80 %/100 %, coût estimé et export CSV (administrateur plateforme).
-- `/abonnement` : licence unique, maintenance, échéances, factures et paiement via la passerelle (mock par défaut).
+- `/abonnement` : licence unique, maintenance, échéances, factures et paiement via FedaPay (ou `mock` par défaut).
 - `/admin` : administration des écoles, réglage du délai de grâce et accès à la tarification annuelle.
 
 ### 5.2 Règles garanties
@@ -105,7 +105,9 @@ Aucun envoi aux parents désinscrits, sans modèle approuvé, sans montant dû, 
 
 Toutes les variables sont documentées dans `.env.example`. Valeurs par défaut : `PRODUCTION_SENDING=false`, `WHATSAPP_ADAPTER=mock`, `PAYMENT_GATEWAY=mock`, `ALLOWED_TEST_NUMBERS=` vide. Aucun envoi réel ni paiement réel n'est possible dans cette configuration.
 
-À compléter avant production : `PAYMENT_GATEWAY_NAME` (`FedaPay` ou `KKiaPay`), `TARIF_PAR_MESSAGE_XOF` et `PLAFOND_MESSAGES_PAR_ECOLE_PAR_MOIS`. `PRIX_ABONNEMENT_MENSUEL_XOF` ne concerne plus que l'historique des factures mensuelles V2 : le tarif courant est annuel (voir 5.5). Tant que ces valeurs sont vides ou à zéro, les adaptateurs restent `mock` et les montants sont affichés comme « non tarifés ». Les modèles transactionnels sont décrits dans `docs/whatsapp-templates.md` ; ils doivent être approuvés par le prestataire avant activation.
+Pour le paiement d'abonnement, `PAYMENT_GATEWAY=fedapay` active FedaPay (`PAYMENT_API_URL`, `PAYMENT_API_KEY`, `PAYMENT_WEBHOOK_SECRET`) ; `http` reste disponible pour une API générique et `mock` reste la valeur par défaut.
+
+À compléter avant production : `TARIF_PAR_MESSAGE_XOF` et `PLAFOND_MESSAGES_PAR_ECOLE_PAR_MOIS`. `PRIX_ABONNEMENT_MENSUEL_XOF` ne concerne plus que l'historique des factures mensuelles V2 : le tarif courant est annuel (voir 5.5). Tant que ces valeurs sont vides ou à zéro, les coûts sont affichés comme « non tarifés ». Les modèles transactionnels sont décrits dans `docs/whatsapp-templates.md` ; ils doivent être approuvés par le prestataire avant activation.
 
 Pour WhatsApp, le prestataire retenu est **Meta Cloud API** : renseignez `WHATSAPP_ADAPTER=meta`, `WHATSAPP_API_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_WEBHOOK_SECRET` (App Secret Meta) et `WHATSAPP_WEBHOOK_VERIFY_TOKEN`. L'adaptateur envoie les modèles approuvés (`rappel_avant_echeance_fr_v1`, `rappel_jour_echeance_fr_v1`, `rappel_retard_fr_v1`, `recu_paiement_fr_v1`) et gère les webhooks Meta (`X-Hub-Signature-256`, vérification `hub.challenge`, statuts et réponses `STOP`).
 
@@ -115,7 +117,7 @@ Test d'envoi réel : renseignez `PRODUCTION_SENDING=true`, l'adaptateur `meta`, 
 
 `vercel.json` programme `GET /api/cron/daily` à `0 7 * * *` (8 h à Porto-Novo). La route exige `Authorization: Bearer <CRON_SECRET>` ; elle planifie les messages de toutes les écoles, purge les données expirées puis décharge la file. Le cron Vercel Hobby ne passe qu'une fois par jour : une heure d'envoi personnalisée est traitée au passage suivant (limite documentée).
 
-Routes de webhooks : `/api/webhooks/whatsapp` (livraison), `/api/webhooks/inbound` (STOP/ARRET/DESABONNER), `/api/webhooks/payment` (paiement d'abonnement). Chacune vérifie la signature HMAC-SHA256 avec son secret (format interne `x-webhook-signature` ou signature Meta officielle `X-Hub-Signature-256`), est idempotente par identifiant d'événement et est protégée par limitation de débit.
+Routes de webhooks : `/api/webhooks/whatsapp` (livraison), `/api/webhooks/inbound` (STOP/ARRET/DESABONNER), `/api/webhooks/payment` (paiement d'abonnement). Elles vérifient la signature HMAC-SHA256 sur le corps brut avec horodatage et tolérance de 5 minutes : format interne `x-webhook-signature` (`t=...,v1=...`), signature Meta `X-Hub-Signature-256` pour WhatsApp et signature FedaPay `X-FEDAPAY-SIGNATURE` (`t=...,s=...`) pour le paiement. Chaque route est idempotente par identifiant d'événement et protégée par limitation de débit.
 
 Les procédures d'incident sont dans `RUNBOOK.md` (coupure des envois, prestataire en panne, relance, restauration, export/suppression).
 
@@ -180,6 +182,14 @@ Le parent ouvre `/parent` (page `noindex`, absente du plan du site), saisit son 
 
 Variable à ajouter en production : `PARENT_SESSION_SECRET` (chaîne aléatoire longue, jamais commitée). Vide, l'espace parent est désactivé.
 
+### 5.9 Paiement d'abonnement — FedaPay
+
+L'adaptateur **FedaPay** (`src/lib/v2/gateways/payment.ts`, `PAYMENT_GATEWAY=fedapay`) crée une transaction XOF via `POST /v1/transactions` avec `custom_metadata` (`school_id`, `invoice_id`) et `callback_url` (`APP_URL/abonnement?paid=1`), puis utilise `payment_url` ou demande un jeton de paiement (`POST /v1/transactions/{id}/token`). La référence de transaction est enregistrée sur la facture ; une facture déjà soldée n'est jamais écrasée ni recréditée.
+
+Le webhook `/api/webhooks/payment` vérifie `X-FEDAPAY-SIGNATURE` (HMAC-SHA256 de `${timestamp}.${corps brut}`, tolérance 5 minutes). `transaction.approved` et `transaction.transferred` soldent la facture et activent l'abonnement une seule fois (`provider_event_id = fedapay:<référence>`) ; `transaction.declined` et `transaction.canceled` sont tracés sans changer le statut ; le montant doit correspondre exactement à la facture. Les autres événements sont ignorés avec une réponse 200.
+
+Variables : `PAYMENT_GATEWAY=fedapay`, `PAYMENT_API_URL=https://sandbox-api.fedapay.com/v1` (Sandbox) ou `https://api.fedapay.com/v1` (live), `PAYMENT_API_KEY` (clé secrète `sk_...`, jamais côté client) et `PAYMENT_WEBHOOK_SECRET` (secret `wh_...` du webhook déclaré dans FedaPay, URL `APP_URL/api/webhooks/payment`). Les clés Sandbox et live ne se mélangent pas. Procédure détaillée et recette dans `RUNBOOK.md`.
+
 ## 6. Commandes
 
 | Commande | Rôle |
@@ -234,7 +244,7 @@ Le service n'utilise aucun traceur non essentiel : seuls deux cookies de session
 
 ## 11. Documents
 
-- `AUDIT.md` — audit complet : ce qui fonctionne, ce qui casse, vérifications et actions à mener.
+- `AUDIT.md` — audit complet : ce qui fonctionne, ce qui casse, vérifications et actions à mener. Les constats historiques non revérifiés sont datés ; les prestataires configurés depuis (Meta WhatsApp, Brevo, FedaPay Sandbox) sont détaillés dans `RUNBOOK.md` et `DECISIONS.md`.
 - `PLAN.md` — plan des jalons V1, conformité légale (jalon 9), navigation (jalon 10) et espace parent (jalon 11).
 - `PLAN-V2.md` — plan des 7 jalons V2 et état d'avancement.
 - `PLAN-V2-1.md` — plan et livraison des 7 jalons de l'abonnement annuel.

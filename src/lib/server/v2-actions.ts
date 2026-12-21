@@ -15,7 +15,9 @@ import {
   OVERRIDE_REASON_MIN_LENGTH,
 } from "@/lib/v2/annual-validation";
 import { readV2Config } from "@/lib/v2/config";
-import { createPaymentGateway } from "@/lib/v2/gateways/payment";import { confirmPaidInvoice } from "@/lib/v2/payment";
+import { createPaymentGateway } from "@/lib/v2/gateways/payment";
+import { confirmPaidInvoice } from "@/lib/v2/payment";
+import { appUrlFromEnv } from "@/lib/v2/receipt";
 import { getV2Repository } from "@/lib/v2/repository";
 import type {
   AnnualInvoice,
@@ -535,7 +537,7 @@ export async function submitV2Action(
       planVersion: plan.version,
     });
     if (!invoice) return { ok: false, error: "Impossible de créer la facture." };
-    if (config.paymentGateway === "http" && invoice.amountXof <= 0) {
+    if (config.paymentGateway !== "mock" && invoice.amountXof <= 0) {
       return { ok: false, error: "Montant non configuré." };
     }
 
@@ -543,11 +545,14 @@ export async function submitV2Action(
       gateway: config.paymentGateway,
       url: config.paymentApiUrl,
       apiKey: config.paymentApiKey,
+      callbackUrl: `${appUrlFromEnv()}/abonnement?paid=1`,
     });
     const checkout = await gateway.createCheckout({
       schoolId,
       invoiceId: invoice.id,
       amountXof: invoice.amountXof,
+      description:
+        request.kind === "licence" ? "Licence SchoolHub" : "Maintenance SchoolHub",
     });
     if (!checkout.ok) {
       return { ok: false, error: checkout.error ?? "Paiement indisponible." };

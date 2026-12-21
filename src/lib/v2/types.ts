@@ -280,7 +280,7 @@ export interface V2Config {
   whatsappApiToken: string;
   whatsappPhoneNumberId: string;
   whatsappTemplateLanguage: string;
-  paymentGateway: "mock" | "http";
+  paymentGateway: "mock" | "http" | "fedapay";
   paymentApiUrl: string;
   paymentApiKey: string;
   messageRateXof: number;

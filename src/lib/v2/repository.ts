@@ -223,7 +223,7 @@ export function createLocalV2Repository(): V2Repository {
         const invoice =
           db.invoices!.find((item) => item.id === invoiceId)
           ?? db.annualInvoices!.find((item) => item.id === invoiceId);
-        if (invoice) invoice.gatewayReference = reference;
+        if (invoice && invoice.status !== "paid") invoice.gatewayReference = reference;
       });
     },
 
@@ -1408,6 +1408,7 @@ export function createSupabaseV2Repository(): V2Repository {
         .from("subscription_invoices")
         .update({ gateway_reference: reference })
         .eq("id", invoiceId)
+        .neq("status", "paid")
         .throwOnError();
     },
 

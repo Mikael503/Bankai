@@ -20,8 +20,15 @@ export function CheckoutButton({ label = "Payer maintenant" }: { label?: string 
         return;
       }
       if (result.notice) setNotice(result.notice);
-      if (result.url) router.push(result.url);
-      else router.refresh();
+      if (result.url) {
+        if (/^https?:\/\//i.test(result.url)) {
+          window.location.assign(result.url);
+        } else {
+          router.push(result.url);
+        }
+      } else {
+        router.refresh();
+      }
     });
   }
 

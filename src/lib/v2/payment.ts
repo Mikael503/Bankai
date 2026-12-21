@@ -20,6 +20,8 @@ export async function confirmPaidInvoice(
   providerEventId: string,
   settings: AnnualBillingSettings,
 ): Promise<boolean> {
+  // Une facture déjà soldée n'est jamais recréditée par une seconde transaction.
+  if (invoice.status === "paid" || invoice.paidAt) return false;
   const paid = await repository.markAnnualInvoicePaid({
     providerEventId,
     gatewayReference: invoice.gatewayReference ?? providerEventId,
@@ -86,6 +88,7 @@ export async function confirmLegacyPaidInvoice(
   providerEventId: string,
   config: V2Config,
 ): Promise<boolean> {
+  if (invoice.status === "paid" || invoice.paidAt) return false;
   const paid = await repository.markInvoicePaid({
     providerEventId,
     gatewayReference: invoice.gatewayReference ?? providerEventId,

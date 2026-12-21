@@ -9,25 +9,32 @@ export function verifyWebhookSignature(
   header: string | null,
   secret: string,
   nowMs: number,
+  scheme: "v1" | "s" = "v1",
 ): boolean {
   if (!header || !secret) return false;
 
-  const parts: Record<string, string> = {};
+  let timestamp = NaN;
+  const signatures: string[] = [];
   for (const segment of header.split(",")) {
     const separator = segment.indexOf("=");
-    if (separator > 0) {
-      parts[segment.slice(0, separator).trim()] = segment.slice(separator + 1).trim();
-    }
+    if (separator <= 0) continue;
+    const key = segment.slice(0, separator).trim();
+    const value = segment.slice(separator + 1).trim();
+    if (key === "t") timestamp = Number(value);
+    else if (key === scheme) signatures.push(value);
   }
 
-  const timestamp = Number(parts.t);
-  const received = parts.v1 ?? "";
   if (!Number.isInteger(timestamp)) return false;
   if (Math.abs(nowMs - timestamp * 1000) > TOLERANCE_MS) return false;
-  if (!HEX_SHA256.test(received)) return false;
+  if (signatures.length === 0) return false;
 
   const expected = createHmac("sha256", secret).update(`${timestamp}.${rawBody}`).digest("hex");
-  return timingSafeEqual(Buffer.from(expected, "utf8"), Buffer.from(received, "utf8"));
+  const expectedBytes = Buffer.from(expected, "utf8");
+  return signatures.some(
+    (received) =>
+      HEX_SHA256.test(received)
+      && timingSafeEqual(expectedBytes, Buffer.from(received, "utf8")),
+  );
 }
 
 /**

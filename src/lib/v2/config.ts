@@ -31,7 +31,12 @@ export function readV2Config(
     whatsappApiToken: env.WHATSAPP_API_TOKEN ?? "",
     whatsappPhoneNumberId: env.WHATSAPP_PHONE_NUMBER_ID ?? "",
     whatsappTemplateLanguage: env.WHATSAPP_TEMPLATE_LANGUAGE?.trim() || "fr",
-    paymentGateway: env.PAYMENT_GATEWAY === "http" ? "http" : "mock",
+    paymentGateway:
+      env.PAYMENT_GATEWAY === "fedapay"
+        ? "fedapay"
+        : env.PAYMENT_GATEWAY === "http"
+          ? "http"
+          : "mock",
     paymentApiUrl: env.PAYMENT_API_URL ?? "",
     paymentApiKey: env.PAYMENT_API_KEY ?? "",
     messageRateXof: intEnv(env.TARIF_PAR_MESSAGE_XOF, 0),

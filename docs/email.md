@@ -29,7 +29,7 @@ par Supabase Auth, via le SMTP Brevo.
    - **Username** : l'identifiant SMTP Brevo (souvent l'e-mail du compte)
    - **Password** : la clé SMTP Brevo
    - **Sender email** : l'adresse vérifiée, par exemple `contact@votredomaine.bj`
-   - **Sender name** : `Suivi des frais de scolarité`
+   - **Sender name** : `SchoolHub`
 4. Enregistrer.
 
 ## 3. Activer la confirmation d'e-mail
@@ -54,7 +54,7 @@ projet Vercel :
 | Variable | Rôle |
 |---|---|
 | `BREVO_API_KEY` | clé API Brevo pour les e-mails applicatifs |
-| `EMAIL_FROM` | expéditeur vérifié, ex. `Suivi des frais de scolarité <contact@votredomaine.bj>` |
+| `EMAIL_FROM` | expéditeur vérifié, ex. `SchoolHub <contact@votredomaine.bj>` |
 | `APP_URL` | URL publique utilisée dans les liens des e-mails |
 | `DUREE_ESSAI_JOURS` | durée de l'essai (30) |
 | `DONNEES_CONSERVEES_JOURS_APRES_ESSAI` | conservation après l'essai (60) |

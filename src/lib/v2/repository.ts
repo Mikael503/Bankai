@@ -1657,7 +1657,6 @@ export function createSupabaseV2Repository(): V2Repository {
           prorated: input.prorated,
           invoice_kind: invoiceKind,
           plan_id: input.planId ?? null,
-          plan_version: input.planVersion ?? null,
           status: "due",
           is_annual: true,
         })

@@ -253,6 +253,52 @@ describe("webhook de paiement FedaPay", () => {
     expect((await repository.getV2Snapshot(schoolId)).gatewayEvents).toHaveLength(0);
   });
 
+  it("active la licence d'une école sans abonnement préalable", async () => {
+    const base = fixture();
+    writeFileSync(
+      store,
+      JSON.stringify({
+        ...base,
+        schools: [{ id: schoolId, subscriptionStatus: "trial", trialEndsAt: "2027-01-20" }],
+        subscriptions: [],
+      }),
+      "utf8",
+    );
+    const licence = await repository.createAnnualInvoice({
+      schoolId,
+      academicYearLabel: "Licence v1",
+      periodStart: "2026-12-21",
+      periodEnd: "2027-12-21",
+      amountXof: 100_000,
+      billedStudents: 0,
+      unitPriceXof: 100_000,
+      bracketSize: 0,
+      prorated: false,
+      invoiceKind: "licence",
+      planId: null,
+      planVersion: 1,
+    });
+    await repository.setInvoiceGatewayReference(licence!.id, "trx_licence_1");
+    const response = await POST(
+      signedRequest(
+        fedapayEvent({
+          entity: {
+            reference: "trx_licence_1",
+            custom_metadata: { school_id: schoolId, invoice_id: licence!.id },
+          },
+        }),
+      ),
+    );
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ ok: true, duplicate: false });
+    const snapshot = await repository.getV2Snapshot(schoolId);
+    expect(snapshot.school.subscriptionStatus).toBe("active");
+    expect(snapshot.school.licencePaidAt).toBeTruthy();
+    expect(snapshot.school.maintenanceDueAt).toBeTruthy();
+    expect((await repository.getSubscription(schoolId))?.status).toBe("active");
+    expect(snapshot.annualInvoices?.find((item) => item.id === licence!.id)?.status).toBe("paid");
+  });
+
   it("retrouve la facture par métadonnées après un second checkout", async () => {
     await repository.setInvoiceGatewayReference(invoiceId, "trx_fedapay_2");
     const response = await POST(

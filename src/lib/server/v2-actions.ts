@@ -16,13 +16,12 @@ import {
 } from "@/lib/v2/annual-validation";
 import { readV2Config } from "@/lib/v2/config";
 import { createPaymentGateway } from "@/lib/v2/gateways/payment";
-import { confirmPaidInvoice } from "@/lib/v2/payment";
+import { confirmPaidInvoice, provisionalSubscription } from "@/lib/v2/payment";
 import { appUrlFromEnv } from "@/lib/v2/receipt";
 import { getV2Repository } from "@/lib/v2/repository";
 import type {
   AnnualInvoice,
   PricePlan,
-  Subscription,
   V21SubscriptionStatus,
 } from "@/lib/v2/types";
 import { firstValidationMessage } from "@/lib/validation";
@@ -562,20 +561,14 @@ export async function submitV2Action(
     await repository.setInvoiceGatewayReference(invoice.id, reference);
     let notice: string | undefined;
     if (config.paymentGateway === "mock") {
-      const currentSubscription: Subscription = subscription ?? {
-        id: "",
-        schoolId,
-        academicYearId: null,
-        academicYearLabel: request.label,
-        status: "trial",
-        trialEndsAt: snapshot.school.trialEndsAt ?? null,
-        periodStart: null,
-        periodEnd: null,
-        billedStudents: 0,
-        billedAmountXof: invoice.amountXof,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
+      const currentSubscription =
+        subscription
+        ?? provisionalSubscription({
+          schoolId,
+          academicYearLabel: request.label,
+          trialEndsAt: snapshot.school.trialEndsAt ?? null,
+          billedAmountXof: invoice.amountXof,
+        });
       const confirmed = await confirmPaidInvoice(
         repository,
         { ...invoice, gatewayReference: reference },

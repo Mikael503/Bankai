@@ -10,6 +10,34 @@ import type {
 } from "./types";
 
 /**
+ * Abonnement provisoire d'une école qui vient de s'inscrire et n'a pas encore
+ * de ligne `subscriptions` : le premier paiement (mock ou webhook FedaPay)
+ * l'upserte en actif.
+ */
+export function provisionalSubscription(input: {
+  schoolId: string;
+  academicYearLabel: string;
+  trialEndsAt: string | null;
+  billedAmountXof: number;
+}): Subscription {
+  const timestamp = new Date().toISOString();
+  return {
+    id: "",
+    schoolId: input.schoolId,
+    academicYearId: null,
+    academicYearLabel: input.academicYearLabel,
+    status: "trial",
+    trialEndsAt: input.trialEndsAt,
+    periodStart: null,
+    periodEnd: null,
+    billedStudents: 0,
+    billedAmountXof: input.billedAmountXof,
+    createdAt: timestamp,
+    updatedAt: timestamp,
+  };
+}
+
+/**
  * Confirmation d'un paiement annuel : événement idempotent, facture soldée,
  * abonnement activé et prolongé. Partagé entre le webhook et le checkout mock.
  */

@@ -434,6 +434,7 @@ export function createLocalV2Repository(): V2Repository {
         const existing = db.annualInvoices!.find(
           (item) =>
             item.schoolId === input.schoolId
+            && (item.invoiceKind ?? "annual") === (input.invoiceKind ?? "annual")
             && item.academicYearLabel === input.academicYearLabel
             && item.status !== "cancelled",
         );
@@ -1630,10 +1631,12 @@ export function createSupabaseV2Repository(): V2Repository {
 
     async createAnnualInvoice(input) {
       const db = serviceClient();
+      const invoiceKind = input.invoiceKind ?? "annual";
       const existing = await db
         .from("subscription_invoices")
         .select("*")
         .eq("school_id", input.schoolId)
+        .eq("invoice_kind", invoiceKind)
         .eq("academic_year_label", input.academicYearLabel)
         .eq("is_annual", true)
         .neq("status", "cancelled")
@@ -1652,6 +1655,9 @@ export function createSupabaseV2Repository(): V2Repository {
           unit_price_xof: input.unitPriceXof,
           bracket_size: input.bracketSize,
           prorated: input.prorated,
+          invoice_kind: invoiceKind,
+          plan_id: input.planId ?? null,
+          plan_version: input.planVersion ?? null,
           status: "due",
           is_annual: true,
         })
@@ -1663,6 +1669,7 @@ export function createSupabaseV2Repository(): V2Repository {
             .from("subscription_invoices")
             .select("*")
             .eq("school_id", input.schoolId)
+            .eq("invoice_kind", invoiceKind)
             .eq("academic_year_label", input.academicYearLabel)
             .eq("is_annual", true)
             .neq("status", "cancelled")

@@ -3,7 +3,11 @@ import { z } from "zod";
 import { readAnnualConfig } from "@/lib/v2/annual-pricing";
 import { readV2Config } from "@/lib/v2/config";
 import { classifyFedaPayEvent, fedapayEventSchema } from "@/lib/v2/fedapay";
-import { confirmLegacyPaidInvoice, confirmPaidInvoice } from "@/lib/v2/payment";
+import {
+  confirmLegacyPaidInvoice,
+  confirmPaidInvoice,
+  provisionalSubscription,
+} from "@/lib/v2/payment";
 import { consumeRateLimit, requestIp } from "@/lib/v2/rate-limit";
 import { getV2Repository } from "@/lib/v2/repository";
 import type { V2Repository } from "@/lib/v2/types";
@@ -137,8 +141,14 @@ export async function POST(request: Request) {
         });
         return NextResponse.json({ ok: true, failed: true, duplicate: !recorded });
       }
-      const subscription = await repository.getSubscription(found.schoolId);
-      if (!subscription) return NextResponse.json({ ok: true, ignored: true });
+      const subscription =
+        await repository.getSubscription(found.schoolId)
+        ?? provisionalSubscription({
+          schoolId: found.schoolId,
+          academicYearLabel: invoice.academicYearLabel,
+          trialEndsAt: snapshot.school.trialEndsAt ?? null,
+          billedAmountXof: invoice.amountXof,
+        });
       const confirmed = await confirmPaidInvoice(
         repository,
         invoice,
@@ -199,10 +209,17 @@ export async function POST(request: Request) {
 
   if (found.annual) {
     const invoice = (snapshot.annualInvoices ?? []).find((item) => item.id === found.invoiceId);
-    const subscription = await repository.getSubscription(found.schoolId);
-    if (!invoice || !subscription) {
+    if (!invoice) {
       return NextResponse.json({ ok: true, ignored: true });
     }
+    const subscription =
+      await repository.getSubscription(found.schoolId)
+      ?? provisionalSubscription({
+        schoolId: found.schoolId,
+        academicYearLabel: invoice.academicYearLabel,
+        trialEndsAt: snapshot.school.trialEndsAt ?? null,
+        billedAmountXof: invoice.amountXof,
+      });
     const confirmed = await confirmPaidInvoice(
       repository,
       invoice,

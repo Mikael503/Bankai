@@ -87,6 +87,26 @@ d'unicité `(school_id, type)` : un même e-mail n'est jamais envoyé deux fois.
 5. Dans Supabase, contrôler `schools.trial_ends_at` et la ligne `email_log`
    après le premier passage du cron.
 
+### 6.1 Recette réelle des six e-mails applicatifs (22 décembre 2026)
+
+Les six modèles ont été envoyés via l'API Brevo réelle vers le compte de test
+(`EMAIL_FROM` = `SchoolHub <mikaelbohime8@gmail.com>`) puis contrôlés dans les
+événements Brevo :
+
+| Type | Sujet | Statut Brevo |
+|---|---|---|
+| `welcome` | Votre essai gratuit a commencé | `delivered` |
+| `trial_reminder_7` | Votre essai se termine dans 7 jours | `delivered` |
+| `trial_reminder_1` | Votre essai se termine demain | `delivered` |
+| `trial_ended` | Votre essai est terminé : le compte passe en lecture seule | `delivered` |
+| `deletion_warning_30` | Vos données seront supprimées dans 30 jours | `delivered` |
+| `deletion_warning_7` | Suppression définitive de vos données dans 7 jours | `delivered` |
+
+Pour refaire cette vérification, envoyer chaque modèle via `createEmailProvider`
++ `buildEmailTemplate` avec les variables `BREVO_API_KEY` et `EMAIL_FROM`
+locales (jamais en clair dans un journal ou un commit), puis suivre les
+événements dans Brevo. Ne pas laisser de script temporaire dans le dépôt.
+
 ## 7. Dépannage
 
 - **Aucun e-mail reçu** : vérifier le dossier spam, l'authentification du
